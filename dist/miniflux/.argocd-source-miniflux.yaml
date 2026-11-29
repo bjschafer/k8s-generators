@@ -1,3 +1,3 @@
 kustomize:
   images:
-  - ghcr.io/miniflux/miniflux:latest-distroless@sha256:c826edc9c2284a8181e297d22a5ade1482bd9a8a4beabb2b6356bd22ce731310
+  - ghcr.io/miniflux/miniflux:latest-distroless@sha256:97d6c1b53be499b90293f4e0f1e1506ff2bce934fba959ace8df8569c061e087
