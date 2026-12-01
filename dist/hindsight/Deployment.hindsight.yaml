@@ -47,6 +47,16 @@ spec:
               value: "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
             - name: HINDSIGHT_API_LLM_STRICT_SCHEMA
               value: "true"
+            - name: HINDSIGHT_API_LLM_MAX_CONCURRENT
+              value: "4"
+            - name: HINDSIGHT_API_RETAIN_LLM_MAX_CONCURRENT
+              value: "2"
+            - name: HINDSIGHT_API_CONSOLIDATION_LLM_MAX_CONCURRENT
+              value: "1"
+            - name: HINDSIGHT_API_LLM_MAX_RETRIES
+              value: "5"
+            - name: HINDSIGHT_API_LLM_INITIAL_BACKOFF
+              value: "2"
             - name: HINDSIGHT_API_WORKER_ID
               value: hindsight
             - name: HINDSIGHT_CP_DATAPLANE_API_KEY

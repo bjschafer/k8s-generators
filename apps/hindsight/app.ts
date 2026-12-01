@@ -123,6 +123,18 @@ const hindsight = new AppPlus(app, name, {
     // Grammar-enforced json_schema (strict: true) rather than schema-in-prompt
     // plus json_object; the model honoured it in testing.
     HINDSIGHT_API_LLM_STRICT_SCHEMA: EnvValue.fromValue("true"),
+    // Workers AI enforces a requests-per-minute limit (429, code 3021), and
+    // the default of 32 concurrent LLM calls blew through it on the first bulk
+    // import. Upstream's recipe for a rate-limited provider: a small global
+    // cap, with retain and consolidation held below it so live recall and
+    // reflect keep a free slot.
+    HINDSIGHT_API_LLM_MAX_CONCURRENT: EnvValue.fromValue("4"),
+    HINDSIGHT_API_RETAIN_LLM_MAX_CONCURRENT: EnvValue.fromValue("2"),
+    HINDSIGHT_API_CONSOLIDATION_LLM_MAX_CONCURRENT: EnvValue.fromValue("1"),
+    // 2+4+8+16+32s of backoff outlasts a one-minute rate window, where the
+    // default (3 retries from 1s) gives up after 7.
+    HINDSIGHT_API_LLM_MAX_RETRIES: EnvValue.fromValue("5"),
+    HINDSIGHT_API_LLM_INITIAL_BACKOFF: EnvValue.fromValue("2"),
 
     // Claimed tasks are tracked under the worker's id, which defaults to the
     // hostname. A pod's changes on every restart, which would strand whatever
