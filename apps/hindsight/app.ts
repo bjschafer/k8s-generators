@@ -149,12 +149,19 @@ const hindsight = new AppPlus(app, name, {
     // each CFS period and sat throttled for the rest: 45% of periods were
     // throttled and one recall spent 79s reranking 138 candidates.
     OMP_NUM_THREADS: EnvValue.fromValue(`${cpuLimit}`),
-    // The default local reranker, hindsight-ai/hs-rerank-1, is an XLM-RoBERTa
-    // cross-encoder: ~0.2s per candidate on these two threads, so a mid-budget
-    // recall (300 candidates) took over a minute, twice omp's recall timeout.
-    // FlashRank's MiniLM is an ONNX cross-encoder built for CPU, already in the
-    // image; it downloads its model on first use.
+    // The default local reranker, hindsight-ai/hs-rerank-1, is a large
+    // XLM-RoBERTa cross-encoder; FlashRank's MiniLM is a small ONNX one built
+    // for CPU, already in the image (it downloads its model on first use).
     HINDSIGHT_API_RERANKER_PROVIDER: EnvValue.fromValue("flashrank"),
+    // Even so, a recall took ~70s: the worker VMs present an Ivy Bridge CPU
+    // (AVX, no AVX2/FMA), about 10x slower at this than a modern core. On top
+    // of that, FlashRank pads each batch to its longest passage, and recall
+    // candidates vary from ~40 to ~1200 characters. Benchmarked on 300 real
+    // candidates, batch 1 was 4x faster than the default 32, and 100
+    // candidates instead of 300 keeps a recall well inside omp's 30s timeout.
+    // Revisit both if the VMs' CPU type changes.
+    HINDSIGHT_API_RERANKER_FLASHRANK_BATCH_SIZE: EnvValue.fromValue("1"),
+    HINDSIGHT_API_RERANKER_MAX_CANDIDATES: EnvValue.fromValue("100"),
 
     ...secrets.toEnvValues(),
   },

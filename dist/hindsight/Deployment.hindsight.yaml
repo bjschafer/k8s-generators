@@ -60,6 +60,10 @@ spec:
               value: "2"
             - name: HINDSIGHT_API_RERANKER_PROVIDER
               value: flashrank
+            - name: HINDSIGHT_API_RERANKER_FLASHRANK_BATCH_SIZE
+              value: "1"
+            - name: HINDSIGHT_API_RERANKER_MAX_CANDIDATES
+              value: "100"
             - name: HINDSIGHT_CP_DATAPLANE_API_KEY
               valueFrom:
                 secretKeyRef:
