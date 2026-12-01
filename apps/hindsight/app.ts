@@ -1,5 +1,5 @@
 import { App, Duration, Size } from "cdk8s";
-import { Cpu, EnvValue, Probe } from "cdk8s-plus-34";
+import { Cpu, DeploymentStrategy, EnvValue, Probe } from "cdk8s-plus-34";
 import { IntOrString } from "../../imports/k8s";
 import { AppPlus } from "../../lib/app-plus";
 import { NewArgoApp } from "../../lib/argo";
@@ -145,6 +145,10 @@ const hindsight = new AppPlus(app, name, {
   },
   // Upstream wants up to 60s to hand in-flight tasks back on SIGTERM.
   terminationGracePeriod: Duration.seconds(75),
+  // HINDSIGHT_API_WORKER_ID is fixed, and two live workers under one id would
+  // each treat the other's claimed tasks as their own. A rolling update runs
+  // old and new side by side, so the old pod has to be gone first.
+  deploymentStrategy: DeploymentStrategy.recreate(),
   // /health checks the database, so it gates traffic; /health/live does not,
   // so a database blip never restarts the pod.
   livenessProbe: Probe.fromHttpGet("/health/live", { port: apiPort }),
