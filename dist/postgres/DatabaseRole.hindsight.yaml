@@ -1,0 +1,14 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: hindsight
+  namespace: postgres
+spec:
+  cluster:
+    name: immich
+  comment: Hindsight agent memory database owner
+  connectionLimit: 30
+  login: true
+  name: hindsight
+  passwordSecret:
+    name: hindsight-db-credentials

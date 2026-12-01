@@ -1,0 +1,9 @@
+resources:
+  - Certificate.hindsight-ui.yaml
+  - Deployment.hindsight.yaml
+  - ExternalSecret.hindsight-db-credentials.yaml
+  - ExternalSecret.secrets.yaml
+  - Ingress.hindsight.yaml
+  - IngressRoute.hindsight-ui.yaml
+  - Service.hindsight.yaml
+  - VMServiceScrape.hindsight.yaml

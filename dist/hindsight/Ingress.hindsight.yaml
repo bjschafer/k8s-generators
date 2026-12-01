@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+  labels:
+    app.kubernetes.io/instance: hindsight
+  name: hindsight
+  namespace: hindsight
+spec:
+  rules:
+    - host: memory-api.cmdcentral.xyz
+      http:
+        paths:
+          - backend:
+              service:
+                name: hindsight
+                port:
+                  number: 8888
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - memory-api.cmdcentral.xyz
+      secretName: hindsight-tls

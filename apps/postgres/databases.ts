@@ -149,6 +149,25 @@ export const DATABASES: DatabaseConfig[] = [
   },
 
   {
+    name: "hindsight",
+    comment: "Hindsight agent memory database owner",
+    appNamespace: "hindsight",
+    // On `immich` for the same reason as bookorbit above: the initial schema
+    // needs pgvector, and this cluster already ships it, where prod would
+    // first need the catalog's pgvector extension image enabled -- a rolling
+    // restart of every prod instance. Move it with bookorbit if that happens.
+    cluster: "immich",
+    // `vector` is required before the first migration. pg_trgm and btree_gin
+    // are optional to Hindsight -- without them it silently falls back to
+    // unindexed fuzzy entity matching -- so they are declared here rather than
+    // left to a CREATE EXTENSION the non-superuser owner may not be allowed.
+    extensions: ["vector", "pg_trgm", "btree_gin"],
+    // Hindsight takes a single postgresql:// URL, so keep the password
+    // URL-safe. Same reasoning as `bambuddy` below.
+    passwordGeneration: { length: 40, digits: 8, symbols: 0 },
+  },
+
+  {
     name: "hass",
     comment: "Home Assistant recorder database owner",
     appNamespace: "hass",

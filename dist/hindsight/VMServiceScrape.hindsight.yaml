@@ -1,0 +1,14 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: hindsight
+  namespace: hindsight
+spec:
+  endpoints:
+    - port: http
+  namespaceSelector:
+    matchNames:
+      - hindsight
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: hindsight

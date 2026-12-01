@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/instance: hindsight
+  name: hindsight
+  namespace: hindsight
+spec:
+  externalIPs: []
+  ports:
+    - name: http
+      port: 8888
+      targetPort: 8888
+    - name: http-1
+      port: 9999
+      targetPort: 9999
+  selector:
+    cdk8s.io/metadata.addr: hindsight-hindsight-deployment-c839c8ad
+  type: ClusterIP

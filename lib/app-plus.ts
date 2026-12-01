@@ -1,4 +1,4 @@
-import { ApiObject, Chart, JsonPatch, Size } from "cdk8s";
+import { ApiObject, Chart, Duration, JsonPatch, Size } from "cdk8s";
 import {
   ConfigMap,
   ConfigMapVolumeOptions,
@@ -126,6 +126,9 @@ export interface AppPlusProps {
   // see broadcast/multicast traffic on the LAN, e.g. device discovery.
   readonly hostNetwork?: boolean;
   readonly deploymentStrategy?: DeploymentStrategy;
+  // for apps that need longer than the kubelet's 30s default to shut down
+  // cleanly, e.g. ones that hand in-flight work back to a queue on SIGTERM.
+  readonly terminationGracePeriod?: Duration;
   readonly enableServiceLinks?: boolean;
   readonly disableService?: boolean;
   // overrides for lib/consts.ts DEFAULT_SECURITY_CONTEXT, e.g. to opt an
@@ -218,6 +221,7 @@ export class AppPlus extends Chart {
       automountServiceAccountToken: props.automountServiceAccount,
       dockerRegistryAuth: props.dockerRegistryAuth,
       enableServiceLinks: props.enableServiceLinks,
+      terminationGracePeriod: props.terminationGracePeriod,
       dns: props.dns,
       hostNetwork: props.hostNetwork,
       containers: [
