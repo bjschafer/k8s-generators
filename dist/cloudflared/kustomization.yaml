@@ -1,4 +1,7 @@
 resources:
+  - Deployment.cloudflared-seafile.yaml
   - Deployment.cloudflared.yaml
+  - ExternalSecret.cloudflared-seafile.yaml
   - ExternalSecret.cloudflared.yaml
+  - VMPodScrape.cloudflared-seafile.yaml
   - VMPodScrape.cloudflared.yaml
