@@ -25,6 +25,9 @@ const image = "ghcr.io/vectorize-io/hindsight";
 const majorVersion = "1";
 const apiPort = 8888;
 const uiPort = 9999;
+// Whole cores, and also the thread count for the local models (see
+// OMP_NUM_THREADS below), so the two can't drift apart.
+const cpuLimit = 2;
 
 // Named for what is served, not the product (see apps/bookorbit/app.ts). The
 // API is guarded by its own bearer key, which omp sends; the UI has no auth
@@ -81,7 +84,7 @@ const hindsight = new AppPlus(app, name, {
   resources: {
     cpu: {
       request: Cpu.millis(250),
-      limit: Cpu.units(2),
+      limit: Cpu.units(cpuLimit),
     },
     memory: {
       // Upstream: idle RSS settles around 0.8-1.0 GiB with the local models
@@ -140,6 +143,12 @@ const hindsight = new AppPlus(app, name, {
     // hostname. A pod's changes on every restart, which would strand whatever
     // it was working on under an id nothing answers to anymore.
     HINDSIGHT_API_WORKER_ID: EnvValue.fromValue(name),
+
+    // torch sizes its thread pool from the node's cores (12), not the cgroup
+    // quota, so the reranker burned the whole 2-CPU quota in a fraction of
+    // each CFS period and sat throttled for the rest: 45% of periods were
+    // throttled and one recall spent 79s reranking 138 candidates.
+    OMP_NUM_THREADS: EnvValue.fromValue(`${cpuLimit}`),
 
     ...secrets.toEnvValues(),
   },
