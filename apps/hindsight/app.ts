@@ -149,6 +149,12 @@ const hindsight = new AppPlus(app, name, {
     // each CFS period and sat throttled for the rest: 45% of periods were
     // throttled and one recall spent 79s reranking 138 candidates.
     OMP_NUM_THREADS: EnvValue.fromValue(`${cpuLimit}`),
+    // The default local reranker, hindsight-ai/hs-rerank-1, is an XLM-RoBERTa
+    // cross-encoder: ~0.2s per candidate on these two threads, so a mid-budget
+    // recall (300 candidates) took over a minute, twice omp's recall timeout.
+    // FlashRank's MiniLM is an ONNX cross-encoder built for CPU, already in the
+    // image; it downloads its model on first use.
+    HINDSIGHT_API_RERANKER_PROVIDER: EnvValue.fromValue("flashrank"),
 
     ...secrets.toEnvValues(),
   },

@@ -58,6 +58,8 @@ spec:
               value: hindsight
             - name: OMP_NUM_THREADS
               value: "2"
+            - name: HINDSIGHT_API_RERANKER_PROVIDER
+              value: flashrank
             - name: HINDSIGHT_CP_DATAPLANE_API_KEY
               valueFrom:
                 secretKeyRef:
