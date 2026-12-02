@@ -59,11 +59,15 @@ spec:
             - name: OMP_NUM_THREADS
               value: "2"
             - name: HINDSIGHT_API_RERANKER_PROVIDER
-              value: flashrank
-            - name: HINDSIGHT_API_RERANKER_FLASHRANK_BATCH_SIZE
-              value: "1"
-            - name: HINDSIGHT_API_RERANKER_MAX_CANDIDATES
-              value: "100"
+              value: cohere
+            - name: HINDSIGHT_API_RERANKER_COHERE_BASE_URL
+              value: https://rerank.cmdcentral.net/v1/rerank
+            - name: HINDSIGHT_API_RERANKER_COHERE_MODEL
+              value: "@cf/baai/bge-reranker-base"
+            - name: HINDSIGHT_API_RERANKER_COHERE_TIMEOUT
+              value: "10"
+            - name: HINDSIGHT_API_RERANKER_1_PROVIDER
+              value: rrf
             - name: HINDSIGHT_CP_DATAPLANE_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -83,6 +87,11 @@ spec:
               valueFrom:
                 secretKeyRef:
                   key: HINDSIGHT_API_LLM_API_KEY
+                  name: secrets
+            - name: HINDSIGHT_API_RERANKER_COHERE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: HINDSIGHT_API_RERANKER_COHERE_API_KEY
                   name: secrets
           image: ghcr.io/vectorize-io/hindsight
           imagePullPolicy: IfNotPresent

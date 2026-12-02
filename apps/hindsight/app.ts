@@ -25,7 +25,7 @@ const image = "ghcr.io/vectorize-io/hindsight";
 const majorVersion = "1";
 const apiPort = 8888;
 const uiPort = 9999;
-// Whole cores, and also the thread count for the local models (see
+// Whole cores, and also the thread count for the local embedder (see
 // OMP_NUM_THREADS below), so the two can't drift apart.
 const cpuLimit = 2;
 
@@ -55,12 +55,18 @@ NewArgoApp(name, {
 const dbCreds = createAppDatabaseSecret(app, name);
 
 // In OpenBao rather than generated: the API key also has to be known by every
-// omp client, and the LLM credentials are an upstream Cloudflare token.
-// kv/kubernetes/hindsight/secrets needs these three fields before first sync.
+// omp client, the LLM credentials are an upstream Cloudflare token, and the
+// reranker key is shared with the workers-ai-rerank Worker (its API_KEY secret).
+// kv/kubernetes/hindsight/secrets needs these four fields before first sync.
 const secrets = new OpenBaoSecret(app, "secrets", {
   name: "secrets",
   namespace: namespace,
-  keys: ["HINDSIGHT_API_TENANT_API_KEY", "HINDSIGHT_API_LLM_BASE_URL", "HINDSIGHT_API_LLM_API_KEY"],
+  keys: [
+    "HINDSIGHT_API_TENANT_API_KEY",
+    "HINDSIGHT_API_LLM_BASE_URL",
+    "HINDSIGHT_API_LLM_API_KEY",
+    "HINDSIGHT_API_RERANKER_COHERE_API_KEY",
+  ],
   refs: {
     // The control plane is just another API client, so it presents the same key.
     HINDSIGHT_CP_DATAPLANE_API_KEY: {
@@ -78,8 +84,7 @@ const hindsight = new AppPlus(app, name, {
   // image ships USER hindsight, uid/gid 1000
   securityContext: NONROOT_SECURITY_CONTEXT_UID(1000, 1000),
   containerSecurityContext: NONROOT_SECURITY_CONTEXT_UID(1000, 1000),
-  // The full image (~4.5 GB) runs the embedder and the cross-encoder reranker
-  // on CPU, and the reranker is the slow step of every recall. Not a Pi job.
+  // The full image (~4.5 GB) runs the embedder on CPU. Not a Pi job.
   limitToAMD64: true,
   resources: {
     cpu: {
@@ -145,23 +150,29 @@ const hindsight = new AppPlus(app, name, {
     HINDSIGHT_API_WORKER_ID: EnvValue.fromValue(name),
 
     // torch sizes its thread pool from the node's cores (12), not the cgroup
-    // quota, so the reranker burned the whole 2-CPU quota in a fraction of
-    // each CFS period and sat throttled for the rest: 45% of periods were
-    // throttled and one recall spent 79s reranking 138 candidates.
+    // quota, so a local model burns the whole 2-CPU quota in a fraction of
+    // each CFS period and sits throttled for the rest: with the old local
+    // reranker, 45% of periods were throttled and one recall spent 79s
+    // reranking 138 candidates.
     OMP_NUM_THREADS: EnvValue.fromValue(`${cpuLimit}`),
-    // The default local reranker, hindsight-ai/hs-rerank-1, is a large
-    // XLM-RoBERTa cross-encoder; FlashRank's MiniLM is a small ONNX one built
-    // for CPU, already in the image (it downloads its model on first use).
-    HINDSIGHT_API_RERANKER_PROVIDER: EnvValue.fromValue("flashrank"),
-    // Even so, a recall took ~70s: the worker VMs present an Ivy Bridge CPU
-    // (AVX, no AVX2/FMA), about 10x slower at this than a modern core. On top
-    // of that, FlashRank pads each batch to its longest passage, and recall
-    // candidates vary from ~40 to ~1200 characters. Benchmarked on 300 real
-    // candidates, batch 1 was 4x faster than the default 32, and 100
-    // candidates instead of 300 keeps a recall well inside omp's 30s timeout.
-    // Revisit both if the VMs' CPU type changes.
-    HINDSIGHT_API_RERANKER_FLASHRANK_BATCH_SIZE: EnvValue.fromValue("1"),
-    HINDSIGHT_API_RERANKER_MAX_CANDIDATES: EnvValue.fromValue("100"),
+    // Reranking runs on Workers AI (@cf/baai/bge-reranker-base), through the
+    // workers-ai-rerank Worker (github.com/bjschafer/workers-ai-rerank), which
+    // translates Cohere's rerank wire format to Workers AI's. On this
+    // cluster's Ivy Bridge CPUs (no AVX2/FMA) even FlashRank's small ONNX
+    // MiniLM took 10-14s for 100 candidates; the Worker scores 300 in ~1.3s.
+    HINDSIGHT_API_RERANKER_PROVIDER: EnvValue.fromValue("cohere"),
+    // The full endpoint URL: with a base URL set, hindsight posts to it as-is.
+    HINDSIGHT_API_RERANKER_COHERE_BASE_URL: EnvValue.fromValue(
+      "https://rerank.cmdcentral.net/v1/rerank",
+    ),
+    // Ignored by the Worker, which has one model; set so logs name it.
+    HINDSIGHT_API_RERANKER_COHERE_MODEL: EnvValue.fromValue("@cf/baai/bge-reranker-base"),
+    // Down from 60s, so a hung Worker fails over well inside omp's 30s
+    // recall timeout instead of outlasting it.
+    HINDSIGHT_API_RERANKER_COHERE_TIMEOUT: EnvValue.fromValue("10"),
+    // Failover member: if the Worker errors or times out, keep the fused
+    // (RRF) retrieval order rather than failing the recall.
+    HINDSIGHT_API_RERANKER_1_PROVIDER: EnvValue.fromValue("rrf"),
 
     ...secrets.toEnvValues(),
   },
