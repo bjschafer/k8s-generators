@@ -52,8 +52,6 @@ spec:
               value: k8s
             - name: AUTHENTIK_ERROR_REPORTING__SEND_PII
               value: "false"
-            - name: AUTHENTIK_EVENTS__CONTEXT_PROCESSORS__GEOIP
-              value: /geoip/GeoLite2-City.mmdb
             - name: AUTHENTIK_LOG_LEVEL
               value: info
             - name: AUTHENTIK_OUTPOSTS__CONTAINER_IMAGE_BASE
@@ -76,7 +74,7 @@ spec:
                 secretKeyRef:
                   key: AUTHENTIK_POSTGRESQL__PASSWORD
                   name: creds
-          image: ghcr.io/goauthentik/server:2026.8.0
+          image: ghcr.io/goauthentik/server:2026.11.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3

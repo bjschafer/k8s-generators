@@ -37,7 +37,7 @@ const app = new App(DEFAULT_APP_PROPS(namespace));
 // would ever mention 2026.9 on its own. Renovate does -- as a PR to read, since
 // an authentik minor runs migrations.
 // renovate: datasource=docker depName=ghcr.io/goauthentik/server
-const version = "2026.8.0";
+const version = "2026.11.0";
 
 NewArgoApp(namespace, {
   namespace: namespace,
@@ -150,7 +150,6 @@ const commonEnv: Record<string, EnvValue> = {
   AUTHENTIK_ERROR_REPORTING__ENABLED: EnvValue.fromValue("false"),
   AUTHENTIK_ERROR_REPORTING__ENVIRONMENT: EnvValue.fromValue("k8s"),
   AUTHENTIK_ERROR_REPORTING__SEND_PII: EnvValue.fromValue("false"),
-  AUTHENTIK_EVENTS__CONTEXT_PROCESSORS__GEOIP: EnvValue.fromValue("/geoip/GeoLite2-City.mmdb"),
   AUTHENTIK_LOG_LEVEL: EnvValue.fromValue("info"),
   AUTHENTIK_OUTPOSTS__CONTAINER_IMAGE_BASE: EnvValue.fromValue(
     "ghcr.io/goauthentik/%(type)s:%(version)s",

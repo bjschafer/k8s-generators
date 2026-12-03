@@ -10,7 +10,7 @@ data:
       name: cmdcentral branding
       labels:
         blueprints.goauthentik.io/description: cmdcentral brand, theme and flow titles
-        cmdcentral.xyz/authentik-version: 2026.8.0
+        cmdcentral.xyz/authentik-version: 2026.11.0
     entries:
       - model: authentik_blueprints.metaapplyblueprint
         attrs:
