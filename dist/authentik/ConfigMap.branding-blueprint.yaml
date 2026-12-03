@@ -10,13 +10,7 @@ data:
       name: cmdcentral branding
       labels:
         blueprints.goauthentik.io/description: cmdcentral brand, theme and flow titles
-        cmdcentral.xyz/authentik-version: 2026.11.0
     entries:
-      - model: authentik_blueprints.metaapplyblueprint
-        attrs:
-          identifiers:
-            name: Default - Authentication flow
-          required: false
       - model: authentik_brands.brand
         identifiers:
           domain: cmdcentral.xyz
@@ -123,10 +117,9 @@ data:
                 base: dark
       - model: authentik_flows.flow
         identifiers:
-          slug: default-authentication-flow
+          slug: cmdcentral-authentication-flow
         attrs:
           background: branding/background.svg
-          title: cmdcentral login
       - model: authentik_flows.flow
         identifiers:
           slug: default-enrollment-flow

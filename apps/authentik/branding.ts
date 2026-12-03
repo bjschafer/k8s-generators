@@ -123,10 +123,13 @@ const customCss = `
 /**
  * Flows that were on authentik's stock background photo, which changes from
  * release to release. Titles are only set where they named authentik or used
- * the old "Cmdcentral Login" brand.
+ * the old "Cmdcentral Login" brand. The brand's login flow is
+ * cmdcentral-authentication-flow, owned by tf/authentik (title included), not
+ * default-authentication-flow, whose title authentik's default blueprints
+ * reset whenever any of them re-runs it.
  */
 const flowOverrides: { slug: string; title?: string }[] = [
-  { slug: "default-authentication-flow", title: `${BRAND.name} login` },
+  { slug: "cmdcentral-authentication-flow" },
   { slug: "default-enrollment-flow", title: `Welcome to ${BRAND.name}` },
   { slug: "book-club-registration" },
   { slug: "print-dis-registration" },
@@ -134,8 +137,6 @@ const flowOverrides: { slug: string; title?: string }[] = [
 
 export interface AuthentikBrandingProps {
   readonly namespace: string;
-  // the authentik version, embedded so every upgrade re-applies this blueprint
-  readonly version: string;
 }
 
 /**
@@ -166,22 +167,9 @@ export class AuthentikBranding extends Chart {
         name: `${BRAND.name} branding`,
         labels: {
           "blueprints.goauthentik.io/description": `${BRAND.name} brand, theme and flow titles`,
-          // authentik's own blueprint for default-authentication-flow sets the
-          // stock title and re-applies whenever an upgrade changes that file.
-          // Changing this label with every version re-applies this blueprint
-          // too, and the meta entry below runs the default first, so the
-          // override always lands last.
-          "cmdcentral.xyz/authentik-version": props.version,
         },
       },
       entries: [
-        {
-          model: "authentik_blueprints.metaapplyblueprint",
-          attrs: {
-            identifiers: { name: "Default - Authentication flow" },
-            required: false,
-          },
-        },
         {
           model: "authentik_brands.brand",
           identifiers: { domain: "cmdcentral.xyz" },

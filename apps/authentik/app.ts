@@ -136,7 +136,7 @@ const creds = new OpenBaoSecret(app, "creds", {
   keys: ["AUTHENTIK_SECRET_KEY", "AUTHENTIK_POSTGRESQL__PASSWORD"],
 });
 
-const branding = new AuthentikBranding(app, "authentik-branding", { namespace, version });
+const branding = new AuthentikBranding(app, "authentik-branding", { namespace });
 
 // Common environment variables
 const commonEnv: Record<string, EnvValue> = {
