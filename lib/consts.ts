@@ -11,7 +11,7 @@ export const DEFAULT_MEM_LIMIT = Quantity.fromString("256Mi");
 // kubectl pin carries the same Renovate annotation, so both move in one PR, and
 // lib/helm.ts refuses to render if they ever disagree.
 // renovate: datasource=custom.k3s depName=k3s versioning=loose
-export const K3S_VERSION = "v1.37.2+k3s1";
+export const K3S_VERSION = "v1.37.3+k3s1";
 
 // `v1.36.3+k3s1` -> `v1.36.3`. k3s appends its own build number to the upstream
 // Kubernetes version, and a container tag cannot contain `+`.
