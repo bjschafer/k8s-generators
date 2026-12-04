@@ -9,7 +9,7 @@ bun = "latest"
 # extractVersion turns `v1.37.2+k3s1` into `1.37.2`. lib/helm.ts fails the build
 # if this and K3S_VERSION ever disagree.
 # renovate: datasource=custom.k3s depName=k3s extractVersion=^v(?<version>[0-9.]+)
-kubectl = "1.37.2"
+kubectl = "1.37.3"
 # Must stay on 3.x: cdk8s's HelmApp shells out to this binary and is built
 # against the Helm 3 CLI. Constrained in renovate.json rather than left to a
 # comment.
