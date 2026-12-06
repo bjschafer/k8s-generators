@@ -1,2 +1,3 @@
 resources:
+  - HelmChartConfig.gateway-api-crd.yaml
   - HelmChartConfig.traefik.yaml
