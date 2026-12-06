@@ -2,7 +2,7 @@ kustomize:
   images:
   - ghcr.io/navidrome/navidrome:latest@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4
   - ghcr.io/linuxserver/sonarr:latest@sha256:8f4571cb63ab8f187723a0aa23c9346f5d12b85352e864267e1885ccbafca535
-  - ghcr.io/linuxserver/radarr:latest@sha256:77dff080a4596fc5d13ed3af0753aa34747d7b600b8d7b831b6f5bb9e1cbeb9b
+  - ghcr.io/linuxserver/radarr:latest@sha256:aadd795db4c32fd8a94afce373491d37e8030a1c876b845b5eb37f18e79b9bda
   - ghcr.io/linuxserver/lidarr:latest@sha256:3f8b3852b29be71c5cc3d070350d9993931323c96d0fadfbc64235794b3fc1af
   - ghcr.io/linuxserver/sabnzbd:latest@sha256:a3f7aef32b8c534b85ebe4880423c2c9d783f0b23be8402c6c9593779bf44b52
   - ghcr.io/linuxserver/prowlarr:latest@sha256:5411875d60114c4cedeb0a681b531da790b22e1901d7b15563a742dccea6e628
