@@ -1,4 +1,4 @@
 kustomize:
   images:
-  - ghcr.io/home-assistant/home-assistant:2026.12.0
+  - ghcr.io/home-assistant/home-assistant:2026.12.1
   - ghcr.io/matter-js/matterjs-server:stable@sha256:5591f9f65926ca4b13b34cfd9c9888cb9d9ee9f147fe0b04c8e025cbeeee0eb7
