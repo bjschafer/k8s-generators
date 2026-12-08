@@ -6,8 +6,8 @@ metadata:
     app.kubernetes.io/instance: metrics
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: victoria-metrics-k8s-stack
-    app.kubernetes.io/version: v0.0.18
-    helm.sh/chart: victoria-metrics-k8s-stack-0.99.1
+    app.kubernetes.io/version: v0.0.19
+    helm.sh/chart: victoria-metrics-k8s-stack-0.100.0
   name: metrics-victoria-metrics-k8s-stack-sync-job-config
   namespace: metrics
 data:
@@ -27,6 +27,8 @@ data:
       dashboards: 
         alertmanager-overview:
           enabled: false
+        apiserver:
+          enabled: false
         controller-manager:
           enabled: false
         etcd:
@@ -35,10 +37,52 @@ data:
               query: label_values(etcd_server_has_leader, cluster)
         grafana-overview:
           enabled: false
+        k8s-resources-cluster:
+          enabled: false
+        k8s-resources-multicluster:
+          enabled: false
+        k8s-resources-namespace:
+          enabled: false
+        k8s-resources-node:
+          enabled: false
+        k8s-resources-nodes-overview:
+          enabled: false
+        k8s-resources-pod:
+          enabled: false
+        k8s-resources-windows-cluster:
+          enabled: false
+        k8s-resources-windows-namespace:
+          enabled: false
+        k8s-resources-windows-pod:
+          enabled: false
+        k8s-resources-workload:
+          enabled: false
+        k8s-resources-workloads-namespace:
+          enabled: false
+        k8s-windows-cluster-rsrc-use:
+          enabled: false
+        k8s-windows-node-rsrc-use:
+          enabled: false
+        node-cluster-rsrc-use:
+          enabled: false
         node-exporter-full:
           variables:
             cluster:
               query: label_values(node_uname_info, cluster)
+        node-rsrc-use:
+          enabled: false
+        nodes:
+          enabled: false
+        nodes-aix:
+          enabled: false
+        nodes-darwin:
+          enabled: false
+        persistentvolumesusage:
+          enabled: false
+        prometheus:
+          enabled: false
+        prometheus-remote-write:
+          enabled: false
         proxy:
           enabled: false
         scheduler:

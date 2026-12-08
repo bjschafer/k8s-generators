@@ -8,8 +8,8 @@ metadata:
     app.kubernetes.io/instance: metrics
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: victoria-metrics-operator
-    app.kubernetes.io/version: v0.75.2
-    helm.sh/chart: victoria-metrics-operator-0.68.2
+    app.kubernetes.io/version: v0.76.0
+    helm.sh/chart: victoria-metrics-operator-0.69.0
   name: metrics-victoria-metrics-operator-admission
 webhooks:
   - admissionReviewVersions:
@@ -389,6 +389,33 @@ webhooks:
           - UPDATE
         resources:
           - vmdistributed
+    sideEffects: None
+  - admissionReviewVersions:
+      - v1
+    clientConfig:
+      service:
+        name: metrics-victoria-metrics-operator
+        namespace: metrics
+        path: /validate-operator-victoriametrics-com-v1-vmestimator
+        port: 9443
+    failurePolicy: Ignore
+    name: vmestimators.operator.victoriametrics.com
+    objectSelector:
+      matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: NotIn
+          values:
+            - victoria-metrics-operator
+    rules:
+      - apiGroups:
+          - operator.victoriametrics.com
+        apiVersions:
+          - v1
+        operations:
+          - CREATE
+          - UPDATE
+        resources:
+          - vmestimators
     sideEffects: None
   - admissionReviewVersions:
       - v1
