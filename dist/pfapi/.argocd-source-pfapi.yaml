@@ -1,3 +1,3 @@
 kustomize:
   images:
-  - ghcr.io/bjschafer/pfapi:main@sha256:5bec0e0cd2d3d103d4ed870f11afac551cf83dd45079f886bb6bd9c5435d97eb
+  - ghcr.io/bjschafer/pfapi:main@sha256:b51405cc85f83fb338d224c49ac4e2ef90c6195474f1ecba38273775394e97f4
