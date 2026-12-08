@@ -1,3 +1,3 @@
 kustomize:
   images:
-  - lscr.io/linuxserver/bookstack:latest@sha256:d7d8ec7e1833ad27062475edbe18a234c15ed65033cea94a7aa7638fd3ae0f02
+  - lscr.io/linuxserver/bookstack:latest@sha256:bdee00a7d882e3cedc70aee7b2c66dcdca4d0008a1f92f764f3f6396516fa7be
