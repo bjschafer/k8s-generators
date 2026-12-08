@@ -96,6 +96,8 @@ spec:
                   type: array
                 license:
                   properties:
+                    acceptEULA:
+                      type: boolean
                     forceOffline:
                       type: boolean
                     key:
@@ -2730,8 +2732,6 @@ spec:
                       type: boolean
                     vmBackup:
                       properties:
-                        acceptEULA:
-                          type: boolean
                         concurrency:
                           format: int32
                           type: integer
