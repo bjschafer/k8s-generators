@@ -223,12 +223,9 @@ new HelmApp(app, "stack", {
           operator: "Exists",
         },
       ],
-      extraArgs: [
-        // first two are default
-        "--collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/kubelet/pods/.+)($|/)",
-        "--collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs)$",
-        "--collector.netdev.address-info",
-      ],
+      // The chart (>= 6.0.0) already sets filesystem mount-points-exclude and
+      // fs-types-exclude; node-exporter refuses repeated flags.
+      extraArgs: ["--collector.netdev.address-info"],
       resources: {
         requests: {
           cpu: "250m",
