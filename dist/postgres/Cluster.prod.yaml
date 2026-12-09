@@ -14,31 +14,7 @@ spec:
                 values:
                   - arm64
           weight: 1
-  bootstrap:
-    recovery:
-      source: prod-pg17
   enableSuperuserAccess: true
-  externalClusters:
-    - connectionParameters:
-        dbname: postgres
-        host: prod-pg17-rw.postgres.svc
-        sslmode: verify-full
-        user: streaming_replica
-      name: prod-pg17
-      plugin:
-        name: barman-cloud.cloudnative-pg.io
-        parameters:
-          barmanObjectName: prod-pg17
-          serverName: prod-pg18
-      sslCert:
-        key: tls.crt
-        name: prod-pg17-replication
-      sslKey:
-        key: tls.key
-        name: prod-pg17-replication
-      sslRootCert:
-        key: ca.crt
-        name: prod-pg17-ca
   imageCatalogRef:
     apiGroup: postgresql.cnpg.io
     kind: ClusterImageCatalog
@@ -66,9 +42,6 @@ spec:
       max_slot_wal_keep_size: 1GB
   primaryUpdateMethod: switchover
   priorityClassName: homelab-critical
-  replica:
-    enabled: false
-    source: prod-pg17
   resources:
     limits:
       cpu: "1"

@@ -61,93 +61,6 @@ const s3Creds = new OpenBaoSecret(app, "s3-creds", {
 
 const barmanPluginName = "barman-cloud.cloudnative-pg.io";
 
-/**
- * Spec shared by `prod-pg17` and its successor `prod` while both exist, so the
- * successor comes up as an exact twin and promotion changes nothing but the
- * name.
- */
-const PROD_CLUSTER_SPEC: ClusterSpec = {
-  instances: 3,
-  priorityClassName: HOMELAB_CRITICAL_PRIORITY_CLASS,
-  // Bumping this major is an offline in-place `pg_upgrade`, not an image
-  // swap: the operator shuts every instance down, runs pg_upgrade
-  // --link, then destroys and re-clones both replica PVCs. Only ever
-  // move it one major at a time, and only between images of the same OS
-  // family -- CNPG refuses to upgrade across distributions, and this
-  // catalog is trixie top to bottom.
-  imageCatalogRef: {
-    apiGroup: "postgresql.cnpg.io",
-    kind: "ClusterImageCatalog",
-    major: 18,
-    name: "postgresql-minimal-trixie",
-  },
-  // Promote an already-updated replica rather than restarting the primary in
-  // place. In-place restarts cost the full 180s smartShutdownTimeout -- the
-  // session-mode pooler holds server connections open, so a smart shutdown
-  // never finishes early -- and then a cold image pull with nothing serving
-  // writes. The 18.4 -> 18.7 roll on 2026-11-24 was a ~4 minute outage that
-  // crashlooped half a dozen apps; a switchover is seconds.
-  //
-  // Catch: with switchover the operator rejects a single change that touches
-  // both the image and postgresql.parameters. Land those as separate commits.
-  primaryUpdateMethod: ClusterSpecPrimaryUpdateMethod.SWITCHOVER,
-  monitoring: {
-    enablePodMonitor: false,
-  },
-  // prefer to schedule on non-pis
-  affinity: {
-    nodeAffinity: {
-      preferredDuringSchedulingIgnoredDuringExecution: [
-        {
-          weight: 1,
-          preference: {
-            matchExpressions: [
-              {
-                key: "kubernetes.io/arch",
-                operator: "NotIn",
-                values: ["arm64"],
-              },
-            ],
-          },
-        },
-      ],
-    },
-  },
-  resources: {
-    requests: {
-      cpu: Quantity.fromString("1"),
-      memory: Quantity.fromString("4Gi"),
-    },
-    limits: {
-      cpu: Quantity.fromString("1"),
-      memory: Quantity.fromString("4Gi"),
-    },
-  },
-  inheritedMetadata: {
-    labels: { [BACKUP_ANNOTATION_EXCLUDE]: "true" },
-  },
-  storage: {
-    size: "15Gi",
-    storageClass: StorageClass.CEPH_RBD,
-  },
-  enableSuperuserAccess: true,
-  postgresql: {
-    parameters: {
-      max_slot_wal_keep_size: "1GB",
-      // Steady state is ~140. Headroom for bursts on top of the per-role
-      // caps in databases.ts (DEFAULT_CONNECTION_LIMIT); idle backends
-      // cost a few MB each against the 4Gi limit. Changing this restarts
-      // every instance, ending in a switchover (see primaryUpdateMethod).
-      max_connections: "300",
-      // minimal-trixie image has no locales installed; must use C
-      lc_messages: "C",
-      lc_monetary: "C",
-      lc_numeric: "C",
-      lc_time: "C",
-    },
-  },
-};
-
 // Barman server name for the prod lineage. Pinned rather than defaulted to the
 // cluster name, because it has to move with every major upgrade. pg_upgrade
 // assigns a new system identifier and resets the timeline to 1, so an upgraded
@@ -173,65 +86,6 @@ function prodWalArchiver(objectStoreName: string): ClusterSpecPlugins {
   };
 }
 
-/**
- * `prod-pg17`, retired by the 2026-11-24 rename to `prod`.
- *
- * Hibernated rather than deleted: its PVCs are the rollback path until `prod`
- * has proven itself, and its `-replication`/`-ca` secrets back the inert
- * `externalClusters` entry on `prod`.
- *
- * Its archive moved to an ObjectStore of its own name so `prod` could take the
- * `prod` name for a fresh one. Same S3 path as before, so nothing moved in the
- * bucket. Retention is enforced by a running cluster's sidecar, and this one
- * has no pods, so the prefix never ages out on its own: purge
- * `s3://postgres/k8s/prod-pg17/` by hand when this chart goes.
- */
-class RetiredProdPg17 extends Chart {
-  static readonly NAME = "prod-pg17";
-
-  constructor(scope: Construct, id: string) {
-    super(scope, id);
-
-    const name = RetiredProdPg17.NAME;
-
-    new PostgresObjectStore(scope, `${id}-object-store`, name);
-
-    new Cluster(this, "cluster", {
-      metadata: {
-        namespace: namespace,
-        name: name,
-        annotations: { "cnpg.io/hibernation": "on" },
-      },
-      spec: {
-        ...PROD_CLUSTER_SPEC,
-        plugins: [prodWalArchiver(name)],
-      },
-    });
-
-    // Suspended rather than repointed or deleted: `spec.cluster` is immutable,
-    // and with `backupOwnerReference: self` deleting it garbage-collects every
-    // Backup it ever made. Goes with the cluster.
-    new ScheduledBackup(this, "nightly", {
-      metadata: {
-        name: "nightly",
-        namespace: namespace,
-      },
-      spec: {
-        cluster: {
-          name: name,
-        },
-        suspend: true,
-        schedule: "0 0 1 * * *",
-        backupOwnerReference: ScheduledBackupSpecBackupOwnerReference.SELF,
-        method: ScheduledBackupSpecMethod.PLUGIN,
-        pluginConfiguration: {
-          name: barmanPluginName,
-        },
-      },
-    });
-  }
-}
-
 class ProdPostgres extends Chart {
   readonly Cluster: Cluster;
 
@@ -239,7 +93,6 @@ class ProdPostgres extends Chart {
     super(scope, id);
 
     const name = "prod";
-    const retired = RetiredProdPg17.NAME;
 
     // Sibling chart, not a child: an ObjectStore outlives the Cluster that
     // filled it. See PostgresObjectStore.
@@ -251,46 +104,87 @@ class ProdPostgres extends Chart {
         name: name,
       },
       spec: {
-        ...PROD_CLUSTER_SPEC,
-        // Promoted 2026-11-24 from a standalone replica of prod-pg17: seeded
-        // from its last base backup, kept current by streaming from its
-        // primary, and promoted once prod-pg17 was hibernated and the stream
-        // had delivered its shutdown checkpoint. `bootstrap`, `replica` and
-        // `externalClusters` now only record that lineage and are inert; they
-        // go when prod-pg17 does.
-        bootstrap: {
-          recovery: {
-            source: retired,
-          },
+        instances: 3,
+        priorityClassName: HOMELAB_CRITICAL_PRIORITY_CLASS,
+        // Bumping this major is an offline in-place `pg_upgrade`, not an image
+        // swap: the operator shuts every instance down, runs pg_upgrade
+        // --link, then destroys and re-clones both replica PVCs. Only ever
+        // move it one major at a time, and only between images of the same OS
+        // family -- CNPG refuses to upgrade across distributions, and this
+        // catalog is trixie top to bottom.
+        imageCatalogRef: {
+          apiGroup: "postgresql.cnpg.io",
+          kind: "ClusterImageCatalog",
+          major: 18,
+          name: "postgresql-minimal-trixie",
         },
-        replica: {
-          enabled: false,
-          source: retired,
+        // Promote an already-updated replica rather than restarting the
+        // primary in place. In-place restarts cost the full 180s
+        // smartShutdownTimeout -- the session-mode pooler holds server
+        // connections open, so a smart shutdown never finishes early -- and
+        // then a cold image pull with nothing serving writes. The 18.4 -> 18.7
+        // roll on 2026-11-24 was a ~4 minute outage that crashlooped half a
+        // dozen apps; a switchover is seconds.
+        //
+        // Catch: with switchover the operator rejects a single change that
+        // touches both the image and postgresql.parameters. Land those as
+        // separate commits.
+        primaryUpdateMethod: ClusterSpecPrimaryUpdateMethod.SWITCHOVER,
+        monitoring: {
+          enablePodMonitor: false,
         },
-        externalClusters: [
-          {
-            name: retired,
-            plugin: {
-              name: barmanPluginName,
-              parameters: {
-                barmanObjectName: retired,
-                serverName: PROD_SERVER_NAME,
+        // prefer to schedule on non-pis
+        affinity: {
+          nodeAffinity: {
+            preferredDuringSchedulingIgnoredDuringExecution: [
+              {
+                weight: 1,
+                preference: {
+                  matchExpressions: [
+                    {
+                      key: "kubernetes.io/arch",
+                      operator: "NotIn",
+                      values: ["arm64"],
+                    },
+                  ],
+                },
               },
-            },
-            connectionParameters: {
-              host: `${retired}-rw.${namespace}.svc`,
-              user: "streaming_replica",
-              sslmode: "verify-full",
-              dbname: "postgres",
-            },
-            sslKey: { name: `${retired}-replication`, key: "tls.key" },
-            sslCert: { name: `${retired}-replication`, key: "tls.crt" },
-            sslRootCert: { name: `${retired}-ca`, key: "ca.crt" },
+            ],
           },
-        ],
-        // A fresh lineage in its own store, starting at the promotion
-        // timeline. barman requires the destination to be empty, which is why
-        // nothing was archived before promotion.
+        },
+        resources: {
+          requests: {
+            cpu: Quantity.fromString("1"),
+            memory: Quantity.fromString("4Gi"),
+          },
+          limits: {
+            cpu: Quantity.fromString("1"),
+            memory: Quantity.fromString("4Gi"),
+          },
+        },
+        inheritedMetadata: {
+          labels: { [BACKUP_ANNOTATION_EXCLUDE]: "true" },
+        },
+        storage: {
+          size: "15Gi",
+          storageClass: StorageClass.CEPH_RBD,
+        },
+        enableSuperuserAccess: true,
+        postgresql: {
+          parameters: {
+            max_slot_wal_keep_size: "1GB",
+            // Steady state is ~140. Headroom for bursts on top of the per-role
+            // caps in databases.ts (DEFAULT_CONNECTION_LIMIT); idle backends
+            // cost a few MB each against the 4Gi limit. Changing this restarts
+            // every instance, ending in a switchover (see primaryUpdateMethod).
+            max_connections: "300",
+            // minimal-trixie image has no locales installed; must use C
+            lc_messages: "C",
+            lc_monetary: "C",
+            lc_numeric: "C",
+            lc_time: "C",
+          },
+        },
         plugins: [prodWalArchiver(name)],
       },
     });
@@ -447,8 +341,8 @@ class VectorImageCatalog extends Chart {
     // next to 17.10-1.1.1. So each entry is pinned to its own const with a
     // depName scoped to one major line, and renovate.json caps each with
     // `allowedVersions`. Without that ceiling Renovate would read these as
-    // ordinary versions and happily offer 18.x here, which is not an image
-    // bump but an in-place Postgres major upgrade of a live database.
+    // ordinary versions and happily offer the next major, which is not an
+    // image bump but an in-place Postgres major upgrade of a live database.
     // Those rules also switch automerge off: everything else in this repo
     // automerges minor/patch on green, and a Postgres image is not something
     // to let through unread.
@@ -456,8 +350,6 @@ class VectorImageCatalog extends Chart {
     // The vectorchord version is also bounded by immich, which checks it at
     // startup and refuses to boot outside `>=0.3.0 <2.0.0`; the bundled
     // pgvector must stay `>=0.7 <0.9`.
-    // renovate: datasource=docker depName=vectorchord-pg17 packageName=ghcr.io/tensorchord/cloudnative-vectorchord versioning=loose
-    const vectorchordPg17 = "17.11-1.1.1";
     // renovate: datasource=docker depName=vectorchord-pg18 packageName=ghcr.io/tensorchord/cloudnative-vectorchord versioning=loose
     const vectorchordPg18 = "18.6-1.1.1";
 
@@ -468,18 +360,13 @@ class VectorImageCatalog extends Chart {
       },
       spec: {
         // Add a major only when a cluster actually asks for it, so every
-        // entry stays exercised. Both images are debian:bookworm-slim, which
-        // CNPG requires across a major upgrade.
+        // entry stays exercised. Every image must be debian:bookworm-slim:
+        // CNPG refuses a major upgrade across distributions.
         //
-        // 17 is no longer selected: immich went 17 -> 18 on 2026-11-24. It
-        // stays as the rollback path -- CNPG recovers a failed pg_upgrade by
-        // reverting `major`, which needs the old image to resolve -- and goes
-        // once immich has proven itself on 18.
+        // After a major upgrade, keep the old major's entry until the cluster
+        // has proven itself on the new one. CNPG recovers a failed pg_upgrade
+        // by reverting `major`, which needs the old image to resolve.
         images: [
-          {
-            image: `${imageBase}:${vectorchordPg17}`,
-            major: 17,
-          },
           {
             image: `${imageBase}:${vectorchordPg18}`,
             major: 18,
@@ -742,8 +629,6 @@ class VectorPostgres extends Chart {
 const prod = new ProdPostgres(app, "prod");
 // Export the ProdPostgres instance so other apps can register databases
 export const PROD_CLUSTER = prod;
-
-new RetiredProdPg17(app, "prod-pg17");
 
 // Import database provisioning functions
 import {
