@@ -1,4 +1,4 @@
 kustomize:
   images:
   - ghcr.io/rommapp/romm:latest@sha256:2a25d29b01e74189b6d64565a9a71ca4c5bd578a2acf45abdc13477599da7076
-  - ghcr.io/valkey-io/valkey:8-alpine@sha256:c3b7a10e8080c9de0c61791a78c791b293fa440e791d7b67bcd2be968f3446a7
+  - ghcr.io/valkey-io/valkey:8-alpine@sha256:bed06242130285d540e3ab29a3a4128b72a05aeef0753d89320d5c1bd9a3998f
