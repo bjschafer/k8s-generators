@@ -43,7 +43,7 @@ spec:
               value: 10.0.10.85
             - name: VIRTUAL_PRINTER_PASV_ADDRESS
               value: 10.0.10.85
-          image: ghcr.io/maziggy/bambuddy:latest
+          image: ghcr.io/maziggy/bambuddy:daily
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3

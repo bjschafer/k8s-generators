@@ -34,7 +34,7 @@ spec:
         - alias: bambuddy
           commonUpdateSettings:
             updateStrategy: digest
-          imageName: ghcr.io/maziggy/bambuddy:latest
+          imageName: ghcr.io/maziggy/bambuddy:daily
       namePattern: bambuddy
   writeBackConfig:
     gitConfig:
