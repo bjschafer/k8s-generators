@@ -1,3 +1,3 @@
 kustomize:
   images:
-  - ghcr.io/maziggy/bambuddy:latest@sha256:16be075c5517b5ceab201d0105938c1a890f5b315bf185fdfa98d47f12f6bd03
+  - ghcr.io/maziggy/bambuddy:daily@sha256:b8c4c3b7abcf49e6ac9a1d273bcff7e6335f9e6231c45488925d9107f7fe41f2
