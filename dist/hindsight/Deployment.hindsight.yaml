@@ -54,6 +54,8 @@ spec:
               value: "5"
             - name: HINDSIGHT_API_LLM_INITIAL_BACKOFF
               value: "2"
+            - name: HINDSIGHT_API_REFLECT_WALL_TIMEOUT
+              value: "900"
             - name: HINDSIGHT_API_WORKER_ID
               value: hindsight
             - name: OMP_NUM_THREADS

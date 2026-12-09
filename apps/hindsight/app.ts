@@ -143,6 +143,11 @@ const hindsight = new AppPlus(app, name, {
     // default (3 retries from 1s) gives up after 7.
     HINDSIGHT_API_LLM_MAX_RETRIES: EnvValue.fromValue("5"),
     HINDSIGHT_API_LLM_INITIAL_BACKOFF: EnvValue.fromValue("2"),
+    // A mental-model refresh is several LLM steps, and under 429s each one can
+    // sit through that whole backoff chain, so the default 300s wall limit
+    // cancelled ~15% of refreshes and left their models stale until the next
+    // consolidation.
+    HINDSIGHT_API_REFLECT_WALL_TIMEOUT: EnvValue.fromValue("900"),
 
     // Claimed tasks are tracked under the worker's id, which defaults to the
     // hostname. A pod's changes on every restart, which would strand whatever
