@@ -7,13 +7,22 @@ resources:
   - ClusterRole.barman-plugin-metrics-reader.yaml
   - ClusterRole.barman-plugin-objectstore-editor-role.yaml
   - ClusterRole.barman-plugin-objectstore-viewer-role.yaml
+  - ClusterRole.cnpg-backup-editor-role.yaml
+  - ClusterRole.cnpg-cluster-editor-role.yaml
+  - ClusterRole.cnpg-clusterimagecatalog-editor-role.yaml
   - ClusterRole.cnpg-database-editor-role.yaml
   - ClusterRole.cnpg-database-viewer-role.yaml
+  - ClusterRole.cnpg-databaserole-editor-role.yaml
+  - ClusterRole.cnpg-editor-role.yaml
+  - ClusterRole.cnpg-imagecatalog-editor-role.yaml
   - ClusterRole.cnpg-manager.yaml
+  - ClusterRole.cnpg-pooler-editor-role.yaml
   - ClusterRole.cnpg-publication-editor-role.yaml
   - ClusterRole.cnpg-publication-viewer-role.yaml
+  - ClusterRole.cnpg-scheduledbackup-editor-role.yaml
   - ClusterRole.cnpg-subscription-editor-role.yaml
   - ClusterRole.cnpg-subscription-viewer-role.yaml
+  - ClusterRole.cnpg-viewer-role.yaml
   - ClusterRole.plugin-barman-cloud.yaml
   - ClusterRoleBinding.barman-plugin-metrics-auth-rolebinding.yaml
   - ClusterRoleBinding.cnpg-manager-rolebinding.yaml
