@@ -1,6 +1,6 @@
 kustomize:
   images:
-  - ghcr.io/scross01/prometheus-klipper-exporter:latest@sha256:2d165b67b9f0779f4c0db69c28095314c5d45f36ccf782bfc577fd105eafcf52
+  - ghcr.io/scross01/prometheus-klipper-exporter:latest@sha256:862cb97f12ba617edbdcc6f4f29b457ddc50b4624e499cf805be08a36131b033
   - prompve/prometheus-pve-exporter:latest@sha256:e49466559449074596e762dd09c9a76c9be9b6a1ffacf7bc8ceb827169cb180e
   - ghcr.io/unpoller/unpoller:latest@sha256:ff716175e63256e8af7782919e6f7ca0dbf2872080f91825c09149ec12e5bce2
   - prom/statsd-exporter:latest@sha256:1d5d341c4eb7abdd3445a3f85c3d498402b676ad29b4cf0421f5d280943871ab
