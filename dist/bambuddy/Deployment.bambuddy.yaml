@@ -61,6 +61,8 @@ spec:
                   name: authentik
             - name: BAMBUDDY_OIDC_AUTO_CREATE_USERS
               value: "true"
+            - name: BAMBUDDY_OIDC_SCOPES
+              value: openid email profile groups
             - name: BAMBUDDY_OIDC_GROUP_MAPPING
               value: '{"bambuddy admins":"Administrators","bambuddy users":"Operators"}'
             - name: BAMBUDDY_OIDC_AUTOLOGIN

@@ -153,6 +153,10 @@ const bambuddy = new AppPlus(app, `${name}-app`, {
     // Who may sign in at all is decided by the application's group bindings
     // in tf/authentik, so anyone who gets back here gets an account.
     BAMBUDDY_OIDC_AUTO_CREATE_USERS: EnvValue.fromValue("true"),
+    // The default leaves out `groups`, and authentik only adds that claim when
+    // the scope is requested -- without it the mapping below silently matches
+    // nothing.
+    BAMBUDDY_OIDC_SCOPES: EnvValue.fromValue("openid email profile groups"),
     // Synced on every login, and only these two Bambuddy groups are touched.
     // New accounts also land in Viewers, which is a subset of both. Every
     // value has to name an existing Bambuddy group, or the whole provider is
