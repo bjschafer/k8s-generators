@@ -40,16 +40,6 @@ const ftpPassivePorts: ContainerPort[] = Array.from({ length: 10 }, (_, i) => ({
   name: `ftp-pasv-${i}`,
 }));
 
-// The P3C is supported only on the daily channel until the first stable after
-// 1.3.2. Renovate bumps `newestStable` when a stable tag lands; once it moves
-// past `lastStableWithoutP3c`, the image goes back to `latest` by itself (a
-// minor/patch bump rides the custom.regex automerge rule). After that, this
-// block can collapse back to a plain `latest`.
-const lastStableWithoutP3c = "1.3.2";
-// renovate: datasource=docker depName=ghcr.io/maziggy/bambuddy
-const newestStable = "1.3.2";
-const channel = newestStable === lastStableWithoutP3c ? "daily" : "latest";
-
 NewArgoApp(name, {
   sync_policy: {
     automated: {
@@ -65,7 +55,6 @@ NewArgoApp(name, {
       {
         image: "ghcr.io/maziggy/bambuddy",
         strategy: "digest",
-        versionConstraint: channel,
       },
     ],
   },
@@ -76,7 +65,7 @@ const dbCreds = createAppDatabaseSecret(app, name);
 const bambuddy = new AppPlus(app, `${name}-app`, {
   name: name,
   namespace: namespace,
-  image: `ghcr.io/maziggy/bambuddy:${channel}`,
+  image: "ghcr.io/maziggy/bambuddy:latest",
   resources: {
     cpu: {
       request: Cpu.millis(50),
