@@ -9,6 +9,7 @@ import {
   Volume,
 } from "cdk8s-plus-34";
 import { AppPlus } from "../../lib/app-plus";
+import { BRAND } from "../../lib/branding";
 import { ArgoAppSource, NewArgoApp } from "../../lib/argo";
 import {
   DEFAULT_APP_PROPS,
@@ -20,6 +21,7 @@ import { NewKustomize } from "../../lib/kustomize";
 import { CmdcentralServiceMonitor } from "../../lib/monitoring/victoriametrics";
 import { WellKnownLabels } from "../../lib/labels";
 import { basename } from "../../lib/util";
+import { OpenBaoSecret } from "../../lib/secrets";
 import { createAppDatabaseSecret } from "../postgres/database-provisioning";
 
 const namespace = basename(__dirname);
@@ -61,6 +63,13 @@ NewArgoApp(name, {
 });
 
 const dbCreds = createAppDatabaseSecret(app, name);
+
+// client_id / client_secret, published by tf/authentik (local.kv_oauth2_clients).
+const oidc = new OpenBaoSecret(app, "authentik", {
+  name: "authentik",
+  namespace: namespace,
+  keys: ["client_id", "client_secret"],
+});
 
 const bambuddy = new AppPlus(app, `${name}-app`, {
   name: name,
@@ -125,6 +134,37 @@ const bambuddy = new AppPlus(app, `${name}-app`, {
     // die partway through rather than failing cleanly.
     VIRTUAL_PRINTER_ADVERTISE_ADDRESS: EnvValue.fromValue(lbAddress),
     VIRTUAL_PRINTER_PASV_ADDRESS: EnvValue.fromValue(lbAddress),
+    // Only the fallback: the External URL setting in the database wins when
+    // set. It is what the OIDC callback is built from, so it has to match the
+    // redirect URI registered in tf/authentik.
+    APP_URL: EnvValue.fromValue(`https://${name}.cmdcentral.xyz`),
+    // The one env-managed SSO provider, rewritten from these on every boot and
+    // locked in the UI. Authentik's issuer has a trailing slash; Bambuddy
+    // strips it on both sides before comparing.
+    BAMBUDDY_OIDC_NAME: EnvValue.fromValue(BRAND.name),
+    BAMBUDDY_OIDC_ISSUER_URL: EnvValue.fromValue(
+      `https://login.cmdcentral.xyz/application/o/${name}/`,
+    ),
+    BAMBUDDY_OIDC_CLIENT_ID: EnvValue.fromSecretValue({ secret: oidc.secret, key: "client_id" }),
+    BAMBUDDY_OIDC_CLIENT_SECRET: EnvValue.fromSecretValue({
+      secret: oidc.secret,
+      key: "client_secret",
+    }),
+    // Who may sign in at all is decided by the application's group bindings
+    // in tf/authentik, so anyone who gets back here gets an account.
+    BAMBUDDY_OIDC_AUTO_CREATE_USERS: EnvValue.fromValue("true"),
+    // Synced on every login, and only these two Bambuddy groups are touched.
+    // New accounts also land in Viewers, which is a subset of both. Every
+    // value has to name an existing Bambuddy group, or the whole provider is
+    // skipped at boot (logged, no SSO button).
+    BAMBUDDY_OIDC_GROUP_MAPPING: EnvValue.fromValue(
+      JSON.stringify({
+        "bambuddy admins": "Administrators",
+        "bambuddy users": "Operators",
+      }),
+    ),
+    // /login?fallback=local skips the redirect, for the local break-glass admin.
+    BAMBUDDY_OIDC_AUTOLOGIN: EnvValue.fromValue("true"),
   },
   // The entrypoint chowns /app/data and /app/logs and gosus to 1000 when
   // started as root, and execs the app directly otherwise. The virtual printer

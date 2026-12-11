@@ -43,6 +43,28 @@ spec:
               value: 10.0.10.85
             - name: VIRTUAL_PRINTER_PASV_ADDRESS
               value: 10.0.10.85
+            - name: APP_URL
+              value: https://bambuddy.cmdcentral.xyz
+            - name: BAMBUDDY_OIDC_NAME
+              value: cmdcentral
+            - name: BAMBUDDY_OIDC_ISSUER_URL
+              value: https://login.cmdcentral.xyz/application/o/bambuddy/
+            - name: BAMBUDDY_OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  key: client_id
+                  name: authentik
+            - name: BAMBUDDY_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: client_secret
+                  name: authentik
+            - name: BAMBUDDY_OIDC_AUTO_CREATE_USERS
+              value: "true"
+            - name: BAMBUDDY_OIDC_GROUP_MAPPING
+              value: '{"bambuddy admins":"Administrators","bambuddy users":"Operators"}'
+            - name: BAMBUDDY_OIDC_AUTOLOGIN
+              value: "true"
           image: ghcr.io/maziggy/bambuddy:latest
           imagePullPolicy: IfNotPresent
           livenessProbe:
