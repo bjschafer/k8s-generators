@@ -24,7 +24,7 @@ const namespace = basename(__dirname);
 const name = namespace;
 const app = new App(DEFAULT_APP_PROPS(namespace));
 // renovate: datasource=helm depName=argo-cd registryUrl=https://argoproj.github.io/argo-helm
-const version = "10.20.6";
+const version = "10.20.9";
 
 const hostname = "argo.cmdcentral.xyz";
 const tlsSecretName = "argocd-server";
