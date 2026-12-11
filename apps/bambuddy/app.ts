@@ -47,7 +47,7 @@ const ftpPassivePorts: ContainerPort[] = Array.from({ length: 10 }, (_, i) => ({
 // block can collapse back to a plain `latest`.
 const lastStableWithoutP3c = "1.3.2";
 // renovate: datasource=docker depName=ghcr.io/maziggy/bambuddy
-const newestStable = "1.3.2";
+const newestStable = "1.4.0";
 const channel = newestStable === lastStableWithoutP3c ? "daily" : "latest";
 
 NewArgoApp(name, {
