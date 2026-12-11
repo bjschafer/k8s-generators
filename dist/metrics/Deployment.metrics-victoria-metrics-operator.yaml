@@ -41,7 +41,7 @@ spec:
             - name: VM_ANOMALY_VERSION
               value: v1.32.0
             - name: VM_LOGS_VERSION
-              value: v1.55.0
+              value: v1.56.0
             - name: VM_METRICS_VERSION
               value: v1.158.0
             - name: VM_TRACES_VERSION
