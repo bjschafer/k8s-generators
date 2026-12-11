@@ -126,6 +126,12 @@
       "labels": ["pinned"]
     },
     {
+      "description": "Cap the `postgres` client images (pg-dump, the energy collector's psql) below 19. They are pinned to the highest major among the CNPG servers they talk to, currently 18, and move only when those servers do; a newer client buys nothing while every server is on 18, and Renovate offered 19 as an ordinary docker version bump (#220). Lift this when the CNPG clusters themselves move to 19. Scoped to the docker datasource because the bare name is also an npm package.",
+      "matchDatasources": ["docker"],
+      "matchDepNames": ["postgres"],
+      "allowedVersions": "<19"
+    },
+    {
       "description": "cephcsi plugin image, pinned to upstream's el9 `-rocky9` builds through the ceph-csi-operator OperatorConfig imageSet (apps/ceph-csi-operator/app.ts). The default el10 images need x86-64-v3, which the Ivy Bridge vmhosts don't support, and when that image was picked up it took down CSI cluster-wide for ~50 minutes (#146). The plugin also has to stay compatible with the sidecars the operator chart chooses, so bumps here are reviewed and never automerged.",
       "matchDatasources": ["docker"],
       "matchDepNames": ["quay.io/cephcsi/cephcsi"],
