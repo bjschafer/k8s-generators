@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/name: argocd-image-updater
     app.kubernetes.io/version: v1.5.0
     control-plane: argocd-image-updater-controller
-    helm.sh/chart: argocd-image-updater-1.5.1
+    helm.sh/chart: argocd-image-updater-1.5.2
   name: argocd-image-updater-controller
   namespace: argocd
 spec:
@@ -21,7 +21,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: bc47e44afeec7b83ec41e09b9b7a179b19eb4ece33230298c259306d7d4ef509
+        checksum/config: d40b10805347a9d1e7ccc92112d304b1cfa795331eae5fb82e5807658fadce9e
       labels:
         app.kubernetes.io/instance: argocd-image-updater
         app.kubernetes.io/name: argocd-image-updater
