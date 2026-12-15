@@ -308,7 +308,7 @@ export interface HttpsGithubComGrafanaCommunityHelmCharts {
     [k: string]: unknown;
   };
   /**
-   * BETA: Configure Gateway API ListenerSet resources for the chart here. ListenerSet allows attaching additional listeners to an existing Gateway. More listener sets can be added by adding a dictionary key like the 'main' entry. Being BETA this can/will change in the future without notice, do not use unless you want to take that risk [[ref]](https://gateway-api.sigs.k8s.io/reference/api-spec/main/spec/#listenerset)
+   * Configure Gateway API ListenerSet resources for the chart. ListenerSet allows attaching additional listeners to an existing Gateway. More listener sets can be added by adding a dictionary key like the 'main' entry. The default apiVersion requires Gateway API v1.5.0 or later with ListenerSet support. The parent Gateway must permit attachment through allowedListeners. See the [Gateway API ListenerSet documentation](https://gateway-api.sigs.k8s.io/reference/api-types/listenerset/).
    */
   listenerSet?: {
     main?: {
@@ -327,11 +327,11 @@ export interface HttpsGithubComGrafanaCommunityHelmCharts {
         [k: string]: string;
       };
       /**
-       * List of listeners to attach to the parent Gateway
+       * List of listeners to attach to the parent Gateway. String values such as hostname can use Helm templates.
        */
       listeners?: unknown[];
       /**
-       * Reference to the parent Gateway this ListenerSet attaches to
+       * Reference to the parent Gateway this ListenerSet attaches to. String values can use Helm templates.
        */
       parentRef?: {
         [k: string]: unknown;
