@@ -253,6 +253,9 @@ class Paperless extends Chart {
         PAPERLESS_TIKA_GOTENBERG_ENTPOINT: "http://gotenberg:3000",
         PAPERLESS_TIKA_ENDPOINT: "http://tika:9998",
         PAPERLESS_TIME_ZONE: "America/Chicago",
+        // US documents write dates month first; the DMY default reads
+        // 01-10-24 as 1 October.
+        PAPERLESS_DATE_ORDER: "MDY",
         PAPERLESS_URL: "https://paperless.cmdcentral.xyz",
         USERMAP_UID: "1000",
         USERMAP_GID: "1000",
