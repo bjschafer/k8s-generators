@@ -512,14 +512,17 @@ class VectorPostgres extends Chart {
         monitoring: {
           enablePodMonitor: false,
         },
+        // Immich's nightly integrity job (03:00 UTC) checks files against the
+        // database in 10k batches and pushed the primary past a 768Mi limit,
+        // OOM-killing it mid-request for BookOrbit, which shares this cluster.
         resources: {
           requests: {
             cpu: Quantity.fromString("600m"),
-            memory: Quantity.fromString("768Mi"),
+            memory: Quantity.fromString("1536Mi"),
           },
           limits: {
             cpu: Quantity.fromString("600m"),
-            memory: Quantity.fromString("768Mi"),
+            memory: Quantity.fromString("1536Mi"),
           },
         },
         inheritedMetadata: {
