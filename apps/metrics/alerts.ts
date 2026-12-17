@@ -342,6 +342,41 @@ export function addAlerts(scope: Construct, id: string): void {
         },
       },
       {
+        alert: "CNPGInstanceRestarted",
+        // A Postgres container dying in place is always unplanned: CNPG's own rollouts and
+        // node drains recreate the pod, which starts a fresh counter at 0. The immich primary
+        // was failed over and killed two nights running (2026-12-16/17) with nothing paging,
+        // because the rest of the database group waits 5m and the failover took ~20s.
+        // `max without (instance)` for the same KSM-churn reason as KubernetesPodCrashLooping.
+        expr: `increase(max without (instance) (kube_pod_container_status_restarts_total{namespace="postgres", container="postgres"})[10m:1m]) > 0`,
+        for: "0m",
+        labels: {
+          priority: PRIORITY.NORMAL,
+          ...SEND_TO_PUSHOVER,
+        },
+        annotations: {
+          summary: "CNPG instance {{ $labels.pod }} restarted",
+          description:
+            "The postgres container in {{ $labels.pod }} restarted. A primary restart drops every client connection.\n  LABELS = {{ $labels }}",
+        },
+      },
+      {
+        alert: "CNPGInstanceNearMemoryLimit",
+        // The immich instances sat at 90-98% of their 768Mi limit on several nights before
+        // CPU and memory starvation finally took the primary down. Backtested over 30 days at
+        // 768Mi, this matched three of those nights and nothing on prod.
+        expr: `max by (pod) (container_memory_working_set_bytes{namespace="postgres", container="postgres"}) / max by (pod) (kube_pod_container_resource_limits{resource="memory", namespace="postgres", container="postgres"}) > 0.9`,
+        for: "5m",
+        labels: {
+          priority: PRIORITY.NORMAL,
+          ...SEND_TO_PUSHOVER,
+        },
+        annotations: {
+          summary:
+            "CNPG instance {{ $labels.pod }} is at {{ $value | humanizePercentage }} of its memory limit",
+        },
+      },
+      {
         alert: "CNPGReplicationLag",
         expr: "cnpg_pg_replication_lag > 60",
         for: "5m",

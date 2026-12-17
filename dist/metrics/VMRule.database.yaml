@@ -33,6 +33,25 @@ spec:
           labels:
             priority: "1"
             push_notify: "true"
+        - alert: CNPGInstanceRestarted
+          annotations:
+            description: |-
+              The postgres container in {{ $labels.pod }} restarted. A primary restart drops every client connection.
+                LABELS = {{ $labels }}
+            summary: CNPG instance {{ $labels.pod }} restarted
+          expr: increase(max without (instance) (kube_pod_container_status_restarts_total{namespace="postgres", container="postgres"})[10m:1m]) > 0
+          for: 0m
+          labels:
+            priority: "0"
+            push_notify: "true"
+        - alert: CNPGInstanceNearMemoryLimit
+          annotations:
+            summary: CNPG instance {{ $labels.pod }} is at {{ $value | humanizePercentage }} of its memory limit
+          expr: max by (pod) (container_memory_working_set_bytes{namespace="postgres", container="postgres"}) / max by (pod) (kube_pod_container_resource_limits{resource="memory", namespace="postgres", container="postgres"}) > 0.9
+          for: 5m
+          labels:
+            priority: "0"
+            push_notify: "true"
         - alert: CNPGReplicationLag
           annotations:
             summary: CNPG replication lag on {{ $labels.pod }} is {{ $value }}s
