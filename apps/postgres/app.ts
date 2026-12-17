@@ -513,15 +513,17 @@ class VectorPostgres extends Chart {
           enablePodMonitor: false,
         },
         // Immich's nightly integrity job (03:00 UTC) checks files against the
-        // database in 10k batches and pushed the primary past a 768Mi limit,
-        // OOM-killing it mid-request for BookOrbit, which shares this cluster.
+        // database in 10k batches. At 600m/768Mi the primary pinned its CPU
+        // limit with memory at the ceiling, its instance manager stopped
+        // answering, and CNPG failed it over two nights running, dropping
+        // BookOrbit's connections (it shares this cluster) mid-import.
         resources: {
           requests: {
-            cpu: Quantity.fromString("600m"),
+            cpu: Quantity.fromString("1"),
             memory: Quantity.fromString("1536Mi"),
           },
           limits: {
-            cpu: Quantity.fromString("600m"),
+            cpu: Quantity.fromString("1"),
             memory: Quantity.fromString("1536Mi"),
           },
         },
