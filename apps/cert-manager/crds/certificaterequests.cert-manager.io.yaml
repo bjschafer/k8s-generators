@@ -2,14 +2,12 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   name: certificaterequests.cert-manager.io
-  annotations:
-    helm.sh/resource-policy: keep
   labels:
     app: cert-manager
-    app.kubernetes.io/name: cert-manager
-    app.kubernetes.io/instance: cert-manager
     app.kubernetes.io/component: crds
-    app.kubernetes.io/version: v1.21.3
+    app.kubernetes.io/instance: cert-manager
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/version: v1.22.0
 spec:
   group: cert-manager.io
   names:
@@ -232,7 +230,18 @@ spec:
 
 
                     If unset, defaults to `digital signature` and `key
-                    encipherment`.
+                    encipherment`, or to
+
+                    `digital signature` alone if the CSR has an ECDSA, Ed25519
+                    or ML-DSA
+
+                    public key. A CSR with an ECDSA or Ed25519 public key which
+                    encodes
+
+                    `digital signature` and `key encipherment` is also accepted,
+                    and is
+
+                    issued with those usages.
                   items:
                     description: |-
                       KeyUsage specifies valid usage contexts for keys.

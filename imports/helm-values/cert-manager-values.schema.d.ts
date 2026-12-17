@@ -163,7 +163,7 @@ export type HelmValuesCainjectorServiceAccountCreate = boolean;
  */
 export type HelmValuesCainjectorServiceAccountName = string;
 /**
- * A list of Kubernetes Tolerations, if required. For more information, see [Toleration v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#toleration-v1-core).
+ * A list of Kubernetes Tolerations, if required. For more information, see [Tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/).
  *
  * For example:
  * tolerations:
@@ -174,7 +174,7 @@ export type HelmValuesCainjectorServiceAccountName = string;
  */
 export type HelmValuesCainjectorTolerations = unknown[];
 /**
- * A list of Kubernetes TopologySpreadConstraints, if required. For more information, see [Topology spread constraint v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#topologyspreadconstraint-v1-core).
+ * A list of Kubernetes TopologySpreadConstraints, if required. For more information, see [Topology Spread Constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/).
  *
  * For example:
  * topologySpreadConstraints:
@@ -237,6 +237,12 @@ export type HelmValuesEnableServiceLinks = boolean;
  */
 export type HelmValuesEnabled = boolean;
 /**
+ * Install the external vault-issuer (https://github.com/cert-manager/vault-issuer) and disable the in-tree Vault issuer controllers.
+ *
+ * This option is experimental. vault-issuer is not yet ready for production use, and this option may change or be removed in a future release.
+ */
+export type HelmValuesExternalIssuersVault = boolean;
+/**
  * Additional command line flags to pass to cert-manager controller binary. To see all available flags run `docker run quay.io/jetstack/cert-manager-controller:<version> --help`.
  *
  * Use this flag to enable or disable arbitrary controllers. For example, to disable the CertificateRequests approver.
@@ -250,7 +256,7 @@ export type HelmValuesExtraArgs = unknown[];
  * Extra containers to add to the pod spec in the deployment of the cert-manager controller. For example, to deploy the [aws_signing_helper](https://github.com/aws/rolesanywhere-credential-helper) (replacing the ARNs as relevant):
  * extraEnv:
  *   - name: AWS_EC2_METADATA_SERVICE_ENDPOINT
- *   - value: http://127.0.0.1:9911
+ *     value: http://127.0.0.1:9911
  * extraContainers:
  *   - name: rolesanywhere-credential-helper
  *     image: public.ecr.aws/rolesanywhere/credential-helper:latest
@@ -360,7 +366,7 @@ export type HelmValuesGlobalPodSecurityPolicyUseAppArmor = boolean;
  */
 export type HelmValuesGlobalPriorityClassName = string;
 /**
- * Aggregate ClusterRoles to Kubernetes default user-facing roles. For more information, see [User-facing roles](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#user-facing-roles)
+ * Aggregate ClusterRoles to Kubernetes default user-facing roles. For more information, see [User-facing roles](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#user-facing-roles).
  */
 export type HelmValuesGlobalRbacAggregateClusterRoles = boolean;
 /**
@@ -670,7 +676,7 @@ export type HelmValuesStartupapicheckServiceAccountName = string;
  */
 export type HelmValuesStartupapicheckTimeout = string;
 /**
- * A list of Kubernetes Tolerations, if required. For more information, see [Toleration v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#toleration-v1-core).
+ * A list of Kubernetes Tolerations, if required. For more information, see [Tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/).
  *
  * For example:
  * tolerations:
@@ -689,7 +695,7 @@ export type HelmValuesStartupapicheckVolumeMounts = unknown[];
  */
 export type HelmValuesStartupapicheckVolumes = unknown[];
 /**
- * A list of Kubernetes Tolerations, if required. For more information, see [Toleration v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#toleration-v1-core).
+ * A list of Kubernetes Tolerations, if required. For more information, see [Tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/).
  *
  * For example:
  * tolerations:
@@ -700,7 +706,7 @@ export type HelmValuesStartupapicheckVolumes = unknown[];
  */
 export type HelmValuesTolerations = unknown[];
 /**
- * A list of Kubernetes TopologySpreadConstraints, if required. For more information, see [Topology spread constraint v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#topologyspreadconstraint-v1-core
+ * A list of Kubernetes TopologySpreadConstraints, if required. For more information, see [Topology Spread Constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/).
  *
  * For example:
  * topologySpreadConstraints:
@@ -875,7 +881,7 @@ export type HelmValuesWebhookServiceType = string;
  */
 export type HelmValuesWebhookTimeoutSeconds = number;
 /**
- * A list of Kubernetes Tolerations, if required. For more information, see [Toleration v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#toleration-v1-core).
+ * A list of Kubernetes Tolerations, if required. For more information, see [Tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/).
  *
  * For example:
  * tolerations:
@@ -886,7 +892,7 @@ export type HelmValuesWebhookTimeoutSeconds = number;
  */
 export type HelmValuesWebhookTolerations = unknown[];
 /**
- * A list of Kubernetes TopologySpreadConstraints, if required. For more information, see [Topology spread constraint v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#topologyspreadconstraint-v1-core).
+ * A list of Kubernetes TopologySpreadConstraints, if required. For more information, see [Topology Spread Constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/).
  *
  * For example:
  * topologySpreadConstraints:
@@ -926,6 +932,7 @@ export interface CertManagerValuesSchema {
   enableCertificateOwnerRef?: HelmValuesEnableCertificateOwnerRef;
   enableServiceLinks?: HelmValuesEnableServiceLinks;
   enabled?: HelmValuesEnabled;
+  externalIssuers?: HelmValuesExternalIssuers;
   extraArgs?: HelmValuesExtraArgs;
   extraContainers?: HelmValuesExtraContainers;
   extraEnv?: HelmValuesExtraEnv;
@@ -967,6 +974,7 @@ export interface CertManagerValuesSchema {
   strategy?: HelmValuesStrategy;
   tolerations?: HelmValuesTolerations;
   topologySpreadConstraints?: HelmValuesTopologySpreadConstraints;
+  "vault-issuer"?: HelmValuesVaultIssuer;
   volumeMounts?: HelmValuesVolumeMounts;
   volumes?: HelmValuesVolumes;
   webhook?: HelmValuesWebhook;
@@ -984,7 +992,7 @@ export interface HelmValuesAcmesolverImage {
   tag?: HelmValuesAcmesolverImageTag;
 }
 /**
- * A Kubernetes Affinity, if required. For more information, see [Affinity v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#affinity-v1-core).
+ * A Kubernetes Affinity, if required. For more information, see [Affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity).
  *
  * For example:
  * affinity:
@@ -1031,7 +1039,7 @@ export interface HelmValuesCainjector {
   volumes?: HelmValuesCainjectorVolumes;
 }
 /**
- * A Kubernetes Affinity, if required. For more information, see [Affinity v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#affinity-v1-core).
+ * A Kubernetes Affinity, if required. For more information, see [Affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity).
  *
  * For example:
  * affinity:
@@ -1220,14 +1228,16 @@ export interface HelmValuesCainjectorStrategy {
  *   numberOfConcurrentWorkers: 200
  *   gatewayAPI:
  *     enabled: true
- *   # Feature gates as of v1.20.0. Listed with their default values.
+ *   # Feature gates as of v1.21.0. Listed with their default values.
  *   # See https://cert-manager.io/docs/cli/controller/
  *   featureGates:
  *     AllAlpha: false # ALPHA - default=false
  *     AllBeta: false # BETA - default=false
  *     ACMEHTTP01IngressPathTypeExact: true # BETA - default=true
+ *     ACMEUseARI: false # ALPHA - default=false
  *     ExperimentalCertificateSigningRequestControllers: false # ALPHA - default=false
  *     ExperimentalGatewayAPISupport: true # BETA - default=true
+ *     ListenerSets: false # ALPHA - default=false
  *     LiteralCertificateSubject: true # BETA - default=true
  *     NameConstraints: true # BETA - default=true
  *     OtherNames: true # BETA - default=true
@@ -1273,6 +1283,9 @@ export interface HelmValuesCrds {
 export interface HelmValuesDeploymentAnnotations {
   [k: string]: unknown;
 }
+export interface HelmValuesExternalIssuers {
+  vault?: HelmValuesExternalIssuersVault;
+}
 /**
  * Global values shared across all (sub)charts
  */
@@ -1294,7 +1307,7 @@ export interface HelmValuesGlobal {
  * Labels to apply to all resources.
  * These labels are also applied to dynamically-created ACME HTTP01 solver resources
  * (pods, services, ingresses, or Gateway API HTTPRoutes).
- * The following ACME identity label keys are reserved and will be silently ignored on dynamically-created resources: acme.cert-manager.io/http-domain, acme.cert-manager.io/http-token, acme.cert-manager.io/http01-solver. For per-Issuer-specific labels, use the HTTP01 ingress solver podTemplate and ingressTemplate fields for pod/ingress resources, or the gatewayHTTPRoute solver labels field for Gateway API HTTPRoute resources.
+ * The following ACME identity label keys are reserved and will be silently ignored on dynamically-created resources: acme.cert-manager.io/http-domain, acme.cert-manager.io/http-token, acme.cert-manager.io/http01-solver. For per-Issuer-specific labels, use the HTTP01 ingress solver podTemplate and ingressTemplate fields for pod/ingress resources, or the gatewayHTTPRoute solver labels field for Gateway API HTTPRoute resources. These override the chart's own labels but not podLabels, serviceLabels or serviceAccount.labels, and cannot change the selector labels on the Pods or on the Services the ServiceMonitor selects.
  */
 export interface HelmValuesGlobalCommonLabels {
   [k: string]: unknown;
@@ -1343,7 +1356,7 @@ export interface HelmValuesIngressShim {
  * LivenessProbe settings for the controller container of the controller Pod.
  *
  * This is enabled by default, in order to enable the clock-skew liveness probe that restarts the controller in case of a skew between the system clock and the monotonic clock. LivenessProbe durations and thresholds are based on those used for the Kubernetes controller-manager. For more information see the following on the
- * [Kubernetes GitHub repository](https://github.com/kubernetes/kubernetes/blob/806b30170c61a38fedd54cc9ede4cd6275a1ad3b/cmd/kubeadm/app/util/staticpod/utils.go#L241-L245)
+ * [Kubernetes GitHub repository](https://github.com/kubernetes/kubernetes/blob/806b30170c61a38fedd54cc9ede4cd6275a1ad3b/cmd/kubeadm/app/util/staticpod/utils.go#L241-L245).
  */
 export interface HelmValuesLivenessProbe {
   [k: string]: unknown;
@@ -1565,7 +1578,7 @@ export interface HelmValuesStartupapicheck {
   volumes?: HelmValuesStartupapicheckVolumes;
 }
 /**
- * A Kubernetes Affinity, if required. For more information, see [Affinity v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#affinity-v1-core).
+ * A Kubernetes Affinity, if required. For more information, see [Affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity).
  * For example:
  * affinity:
  *   nodeAffinity:
@@ -1685,6 +1698,26 @@ export interface HelmValuesStartupapicheckTtlSecondsAfterFinished {
 export interface HelmValuesStrategy {
   [k: string]: unknown;
 }
+/**
+ * Values passed through to the vault-issuer sub-chart when
+ * `externalIssuers.vault` is true. For the available options, see
+ * https://github.com/cert-manager/vault-issuer/blob/main/deploy/charts/vault-issuer/README.md
+ *
+ * `vault-issuer.app.issuer.clusterResourceNamespace` must equal the namespace
+ * cert-manager reads ClusterIssuer Secrets from: `clusterResourceNamespace` if set, otherwise the release namespace. The sub-chart defaults it to
+ * `cert-manager`, so set it explicitly when installing anywhere else. The chart
+ * refuses to render if the two disagree.
+ *
+ * For example:
+ * vault-issuer:
+ *   app:
+ *     logLevel: 2
+ *     issuer:
+ *       clusterResourceNamespace: my-cert-manager-namespace
+ */
+export interface HelmValuesVaultIssuer {
+  [k: string]: unknown;
+}
 export interface HelmValuesWebhook {
   affinity?: HelmValuesWebhookAffinity;
   apiserverClientCertSubjects?: HelmValuesWebhookApiserverClientCertSubjects;
@@ -1732,7 +1765,7 @@ export interface HelmValuesWebhook {
   volumes?: HelmValuesWebhookVolumes;
 }
 /**
- * A Kubernetes Affinity, if required. For more information, see [Affinity v1 core](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.27/#affinity-v1-core).
+ * A Kubernetes Affinity, if required. For more information, see [Affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity).
  *
  * For example:
  * affinity:
@@ -1772,6 +1805,13 @@ export interface HelmValuesWebhookAffinity {
  *     secretName: "cert-manager-metrics-ca"
  *     dnsNames:
  *     - cert-manager-metrics
+ * # Configure PEM size limits for certificate validation
+ * # Useful for certificates with many DNS names (e.g., Istio gateways with 100+ DNS names)
+ * pemSizeLimitsConfig:
+ *   maxCertificateSize: 36500     # Maximum size in bytes for individual certificates (default: 36500)
+ *   maxPrivateKeySize: 13000      # Maximum size in bytes for private keys (default: 13000)
+ *   maxChainLength: 95000         # Maximum size in bytes for certificate chains (default: 95000)
+ *   maxBundleSize: 330000         # Maximum size in bytes for certificate bundles (default: 330000)
  */
 export interface HelmValuesWebhookConfig {
   [k: string]: unknown;
@@ -1920,7 +1960,7 @@ export interface HelmValuesWebhookServiceLabels {
   [k: string]: unknown;
 }
 /**
- * The update strategy for the cert-manager webhook deployment. For more information, see the [Kubernetes documentation](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy)
+ * The update strategy for the cert-manager webhook deployment. For more information, see the [Kubernetes documentation](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy).
  *
  * For example:
  * strategy:
