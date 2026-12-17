@@ -36,8 +36,9 @@ spec:
         - alert: CNPGInstanceRestarted
           annotations:
             description: |-
-              The postgres container in {{ $labels.pod }} restarted. A primary restart drops every client connection.
+              The postgres container in {{ $labels.pod }} died in place. If it was a primary, every client lost its connections. First checks: cnpg-system logs for 'Cannot extract Pod status', then the pod's CPU throttling and memory against its limits. Exit 137 with reason Error is not necessarily an OOM.
                 LABELS = {{ $labels }}
+            runbook_url: https://github.com/bjschafer/k8s-generators/blob/main/docs/runbooks/CNPGInstanceRestarted.md
             summary: CNPG instance {{ $labels.pod }} restarted
           expr: increase(max without (instance) (kube_pod_container_status_restarts_total{namespace="postgres", container="postgres"})[10m:1m]) > 0
           for: 0m
@@ -46,6 +47,10 @@ spec:
             push_notify: "true"
         - alert: CNPGInstanceNearMemoryLimit
           annotations:
+            description: |-
+              Not an outage yet. Check whether it's a nightly peak or a climbing baseline, and what's running on the primary. The fix is resources in apps/postgres/app.ts.
+                LABELS = {{ $labels }}
+            runbook_url: https://github.com/bjschafer/k8s-generators/blob/main/docs/runbooks/CNPGInstanceNearMemoryLimit.md
             summary: CNPG instance {{ $labels.pod }} is at {{ $value | humanizePercentage }} of its memory limit
           expr: max by (pod) (container_memory_working_set_bytes{namespace="postgres", container="postgres"}) / max by (pod) (kube_pod_container_resource_limits{resource="memory", namespace="postgres", container="postgres"}) > 0.9
           for: 5m

@@ -30,6 +30,8 @@ what you want when the surgery is on one app but another still needs to deploy.
 - I have some tooling in `tools/` to help with downloading CRDs for apps that need them.
 - We use mise to handle any build scripts as well as required tooling
 - `resources/Dashboard/` — Grafana dashboard JSON source files. Compiled into ConfigMaps by `apps/grafana/app.ts` at build time. To add or update a dashboard, edit the JSON here and run `mise run build`. Use `gcx` to pull the current live state of a dashboard before editing, not to deploy (GitOps handles that). See `slopdocs/features/grafana-dashboards.md` for full workflow.
+- `slopdocs/` holds docs written only for agents. `docs/` holds docs I also read and work with, and the two stay separate. Human docs follow the writing style in my Obsidian vault (`Tech/Writing Style.md`): no em or en dashes, contractions, bare bullets.
+- `docs/runbooks/<AlertName>.md` — what to do when an alert fires. Write one when an alert fires and diagnosing it took real work, in the same commit as the fix, and link it with `runbook_url: runbookUrl("<AlertName>")` (`lib/monitoring/alerts.ts`, which fails the build if the file is missing). Tapping the Pushover notification opens it. The investigation itself goes in `slopdocs/bugs/`.
 
 ## Building
 

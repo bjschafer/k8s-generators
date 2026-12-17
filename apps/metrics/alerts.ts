@@ -1,6 +1,6 @@
 import { Construct } from "constructs";
 import heredoc from "tsheredoc";
-import { Alert, PRIORITY, SEND_TO_PUSHOVER } from "../../lib/monitoring/alerts";
+import { Alert, PRIORITY, runbookUrl, SEND_TO_PUSHOVER } from "../../lib/monitoring/alerts";
 import { namespace } from "./app";
 
 export function addAlerts(scope: Construct, id: string): void {
@@ -357,7 +357,8 @@ export function addAlerts(scope: Construct, id: string): void {
         annotations: {
           summary: "CNPG instance {{ $labels.pod }} restarted",
           description:
-            "The postgres container in {{ $labels.pod }} restarted. A primary restart drops every client connection.\n  LABELS = {{ $labels }}",
+            "The postgres container in {{ $labels.pod }} died in place. If it was a primary, every client lost its connections. First checks: cnpg-system logs for 'Cannot extract Pod status', then the pod's CPU throttling and memory against its limits. Exit 137 with reason Error is not necessarily an OOM.\n  LABELS = {{ $labels }}",
+          runbook_url: runbookUrl("CNPGInstanceRestarted"),
         },
       },
       {
@@ -374,6 +375,9 @@ export function addAlerts(scope: Construct, id: string): void {
         annotations: {
           summary:
             "CNPG instance {{ $labels.pod }} is at {{ $value | humanizePercentage }} of its memory limit",
+          description:
+            "Not an outage yet. Check whether it's a nightly peak or a climbing baseline, and what's running on the primary. The fix is resources in apps/postgres/app.ts.\n  LABELS = {{ $labels }}",
+          runbook_url: runbookUrl("CNPGInstanceNearMemoryLimit"),
         },
       },
       {

@@ -1,5 +1,7 @@
 import { Chart } from "cdk8s";
 import { Construct } from "constructs";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { VmRule, VmRuleSpecGroupsRules } from "../../imports/operator.victoriametrics.com";
 
 export const SEND_TO_PUSHOVER = {
@@ -18,6 +20,19 @@ export enum PRIORITY {
 export const LOGS_RULE = {
   "alerts.cmdcentral.xyz/kind": "logs",
 };
+
+/**
+ * `runbook_url` for an alert whose runbook lives at docs/runbooks/<alert>.md. The Pushover
+ * receiver opens it when the notification is tapped (apps/metrics/vmresources.ts). Throws at
+ * synth time if the file is missing, so a rename can't leave a page linking to a 404.
+ */
+export function runbookUrl(alert: string): string {
+  const file = `docs/runbooks/${alert}.md`;
+  if (!existsSync(join(__dirname, "../..", file))) {
+    throw new Error(`runbook for ${alert} not found at ${file}`);
+  }
+  return `https://github.com/bjschafer/k8s-generators/blob/main/${file}`;
+}
 
 export interface AlertProps {
   name: string;

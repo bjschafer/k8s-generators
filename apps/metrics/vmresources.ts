@@ -172,6 +172,11 @@ export class VmResources extends Chart {
                 },
                 // -2 to 2
                 priority: `{{if .CommonLabels.priority }}{{.CommonLabels.priority}}{{else}}0{{end}}`,
+                // Tapping the notification opens the alert's runbook when it has one (see
+                // runbookUrl in lib/monitoring/alerts.ts). A grouped notification whose alerts
+                // disagree has no common runbook_url and keeps the stock Alertmanager link.
+                url: `{{ if .CommonAnnotations.runbook_url }}{{ .CommonAnnotations.runbook_url }}{{ else }}{{ template "pushover.default.url" . }}{{ end }}`,
+                urlTitle: `{{ if .CommonAnnotations.runbook_url }}Runbook{{ else }}Alertmanager{{ end }}`,
               },
             ],
           },

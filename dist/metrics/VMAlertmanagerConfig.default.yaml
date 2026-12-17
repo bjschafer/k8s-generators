@@ -58,6 +58,8 @@ spec:
           token:
             key: pushover_token
             name: alertmanager-secrets
+          url: '{{ if .CommonAnnotations.runbook_url }}{{ .CommonAnnotations.runbook_url }}{{ else }}{{ template "pushover.default.url" . }}{{ end }}'
+          url_title: "{{ if .CommonAnnotations.runbook_url }}Runbook{{ else }}Alertmanager{{ end }}"
           user_key:
             key: pushover_user_key
             name: alertmanager-secrets
