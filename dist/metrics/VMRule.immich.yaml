@@ -17,6 +17,7 @@ spec:
               Confirm the logs went quiet mid-job, then:
               kubectl -n immich delete pod -l app.kubernetes.io/component=microservices
               A single very long video transcode can also trip this.
+            runbook_url: https://github.com/bjschafer/k8s-generators/blob/main/docs/runbooks/ImmichWorkerStalled.md
             summary: Immich microservices has active jobs but has made no progress in 45 minutes
           expr: |
             (sum({__name__=~"immich_queues_.+_active", job="immich-microservices"}) > 0)

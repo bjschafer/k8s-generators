@@ -72,6 +72,12 @@ bookorbit and hindsight. Prod uses `switchover` and only blips.
 
 Apps mostly reconnect on their own. The thing to look for is work that got interrupted halfway.
 
+### Immich: background jobs stop
+
+After an immich failover, `immich-microservices` can hang on its dead connection pool and quietly stop every job
+queue. `ImmichWorkerStalled` pages about 45 minutes later. If you're already here, you can skip the wait: see
+[ImmichWorkerStalled](ImmichWorkerStalled.md) to confirm it and fix it with one pod delete.
+
 ### BookOrbit: a book shows up but won't send or open
 
 If BookOrbit was filing a book from its Book Dock when the database dropped, you get a book record pointing at a file

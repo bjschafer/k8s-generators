@@ -1303,6 +1303,7 @@ export function addAlerts(scope: Construct, id: string): void {
             kubectl -n immich delete pod -l app.kubernetes.io/component=microservices
             A single very long video transcode can also trip this.
             `,
+          runbook_url: runbookUrl("ImmichWorkerStalled"),
         },
       },
     ],
