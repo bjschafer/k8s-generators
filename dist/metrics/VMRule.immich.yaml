@@ -1,0 +1,28 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  labels:
+    alerts.cmdcentral.xyz/kind: metrics
+  name: immich
+  namespace: metrics
+spec:
+  groups:
+    - name: immich
+      rules:
+        - alert: ImmichWorkerStalled
+          annotations:
+            description: |
+              Usually a dead DB connection pool after a CNPG failover; nightly jobs
+              (integrity checks, thumbnails, library scans) stop until the pod restarts.
+              Confirm the logs went quiet mid-job, then:
+              kubectl -n immich delete pod -l app.kubernetes.io/component=microservices
+              A single very long video transcode can also trip this.
+            summary: Immich microservices has active jobs but has made no progress in 45 minutes
+          expr: |
+            (sum({__name__=~"immich_queues_.+_active", job="immich-microservices"}) > 0)
+            unless on()
+            (sum(increase({__name__=~"immich_.+_repository_.+_duration_count", __name__!~"immich_(machine_learning|event|job)_repository_.+", job="immich-microservices"}[30m])) > 0)
+          for: 15m
+          labels:
+            priority: "0"
+            push_notify: "true"

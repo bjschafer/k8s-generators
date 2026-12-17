@@ -1270,6 +1270,44 @@ export function addAlerts(scope: Construct, id: string): void {
     ],
   });
 
+  new Alert(scope, `${id}-immich`, {
+    name: "immich",
+    namespace: namespace,
+    rules: [
+      {
+        alert: "ImmichWorkerStalled",
+        // When the immich Postgres primary fails over, the microservices worker can lose its
+        // whole connection pool without noticing: the job that was mid-query hangs forever,
+        // the pod holds no connections to the new primary, and its queue stops behind it.
+        // Liveness can't see this (the process and metrics port are fine), and the
+        // queue gauges look the same as a long healthy run. What does change is that
+        // the worker stops touching its repositories entirely; only the timer-driven ML
+        // health check, event bus and Redis job repository keep ticking. Backtested over 30
+        // days, this matched only the 2026-12-17 stall (03:31-04:29 UTC).
+        expr: heredoc`
+          (sum({__name__=~"immich_queues_.+_active", job="immich-microservices"}) > 0)
+          unless on()
+          (sum(increase({__name__=~"immich_.+_repository_.+_duration_count", __name__!~"immich_(machine_learning|event|job)_repository_.+", job="immich-microservices"}[30m])) > 0)
+          `,
+        for: "15m",
+        labels: {
+          priority: PRIORITY.NORMAL,
+          ...SEND_TO_PUSHOVER,
+        },
+        annotations: {
+          summary: "Immich microservices has active jobs but has made no progress in 45 minutes",
+          description: heredoc`
+            Usually a dead DB connection pool after a CNPG failover; nightly jobs
+            (integrity checks, thumbnails, library scans) stop until the pod restarts.
+            Confirm the logs went quiet mid-job, then:
+            kubectl -n immich delete pod -l app.kubernetes.io/component=microservices
+            A single very long video transcode can also trip this.
+            `,
+        },
+      },
+    ],
+  });
+
   new Alert(scope, `${id}-smarthome`, {
     name: "smarthome",
     namespace: namespace,
