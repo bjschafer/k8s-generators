@@ -12,7 +12,7 @@ import {
 import { readFileSync } from "fs";
 import { join } from "path";
 import { Construct } from "constructs";
-import { MEDIA_GID, MEDIA_UID, NONROOT_SECURITY_CONTEXT_UID } from "../../lib/consts";
+import { MEDIA_GID, MEDIA_UID, NONROOT_SECURITY_CONTEXT_UID, TZ } from "../../lib/consts";
 import { NFSConcreteVolume } from "../../lib/nfs";
 import { OpenBaoSecret } from "../../lib/secrets";
 import { mediaLabel, namespace } from "./app";
@@ -85,6 +85,7 @@ export class SeedboxPull extends Chart {
         labels: labels,
       },
       schedule: Cron.schedule({ minute: "*/5" }),
+      timeZone: TZ,
       concurrencyPolicy: ConcurrencyPolicy.FORBID,
       // The first pull runs for hours at 100Mbit. Without a deadline the
       // controller counts every slot missed meanwhile, and past 100 it stops

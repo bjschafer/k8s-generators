@@ -955,6 +955,61 @@ export function addAlerts(scope: Construct, id: string): void {
         },
       },
       {
+        // Covers every CronJob, so a new one is watched without a rule of its
+        // own; the two with dedicated rules (AlliantCollectorNotSucceeding,
+        // PostgresDumpNotSucceeding) are excluded so a failure pages once.
+        //
+        // Keyed on time since the last success, not on failed Jobs. Backtested
+        // over 2026-09-19..12-18: seedbox-pull and alliant-collector failed 52
+        // Jobs between them, every one transient, and this fired zero times. It
+        // also catches what a failure count can't: a run wedged under
+        // concurrencyPolicy Forbid makes the controller skip every later slot
+        // without a single Job failing (the watchstate-prune ImagePullBackOff
+        // in lib/consts.ts), and a CronJob the controller stops scheduling.
+        //
+        // Threshold is two schedule intervals plus an hour, so one failed or
+        // skipped run never fires, floored at 6h so a 5-minute job isn't paged
+        // over a short blip (seedbox-pull's longest stretch without a success
+        // was ~1h35m). The interval is next minus last schedule time, which
+        // kube-state-metrics computes in spec.timeZone and in UTC without one,
+        // misreading a daily job as 18h; validate-alerts fails the build on a
+        // CronJob with no timeZone. A CronJob that has never succeeded counts
+        // from its creation.
+        alert: "CronJobNotSucceeding",
+        expr: heredoc`
+          time() - (
+            kube_cronjob_status_last_successful_time{cronjob!~"alliant-collector|pg-dump"}
+            or on (namespace, cronjob) kube_cronjob_created{cronjob!~"alliant-collector|pg-dump"}
+          )
+          > on (namespace, cronjob) clamp_min(
+            2 * (
+              kube_cronjob_next_schedule_time
+              - on (namespace, cronjob)
+              (kube_cronjob_status_last_schedule_time or on (namespace, cronjob) kube_cronjob_created)
+            ) + 3600,
+            21600
+          )
+          unless on (namespace, cronjob) (kube_cronjob_spec_suspend == 1)
+        `,
+        for: "1h",
+        labels: {
+          priority: PRIORITY.NORMAL,
+          ...SEND_TO_PUSHOVER,
+        },
+        annotations: {
+          summary:
+            "CronJob {{ $labels.namespace }}/{{ $labels.cronjob }} hasn't succeeded in {{ $value | humanizeDuration }}",
+          description: heredoc`
+            Its runs keep failing, one is stuck (Forbid skips every slot behind
+            it), or it is no longer being scheduled.
+            kubectl -n {{ $labels.namespace }} describe cronjob {{ $labels.cronjob }}
+            shows active jobs and missed-schedule events, and
+            kubectl -n {{ $labels.namespace }} get jobs --sort-by=.status.startTime
+            lists the recent runs.
+            `,
+        },
+      },
+      {
         alert: "KubernetesPodCrashLooping",
         // Use a 15m window so accumulated restarts remain visible even at max CrashLoopBackOff
         // backoff (~5 min/restart), where a 1m window drops below the threshold.
@@ -1498,6 +1553,93 @@ export function addAlerts(scope: Construct, id: string): void {
         },
         annotations: {
           summary: "No OpenBao off-site snapshot metric, so snapshot staleness can't alert",
+        },
+      },
+    ],
+  });
+
+  // Nightly host backups to PBS (ansible role pbs_client: infra2, pandora,
+  // trident), recorded by pbs.service's ExecStopPost hook. Until 2026-12-18 the
+  // hook wrote outside node_exporter's textfile directory, so the metric never
+  // reached VictoriaMetrics and backups could fail unnoticed indefinitely.
+  new Alert(scope, `${id}-pbs`, {
+    name: "pbs",
+    namespace: namespace,
+    rules: [
+      {
+        // 01:00 plus up to 1h of RandomizedDelay, and failed runs retry inside
+        // the unit for 2h, so 36h is a whole missed night. last_over_time keeps
+        // a host's series for a week after it stops reporting (host down, .prom
+        // file gone), so one host going quiet ages into this alert instead of
+        // silently dropping out of it.
+        alert: "PbsBackupStale",
+        expr: `time() - last_over_time(pbs_backup_last_success_timestamp_seconds[7d]) > 36 * 3600`,
+        for: "1h",
+        labels: {
+          priority: PRIORITY.NORMAL,
+          ...SEND_TO_PUSHOVER,
+        },
+        annotations: {
+          summary: "PBS backup of {{ $labels.instance }} is {{ $value | humanizeDuration }} old",
+          description: heredoc`
+            Check on the host: systemctl status pbs.service and journalctl -u pbs.
+            pbs_backup_last_run_success shows whether the last attempt failed
+            or the timer never fired.
+            `,
+        },
+      },
+      {
+        // The rule above has nothing to compare when no host has ever reported,
+        // which is exactly how the metric went missing before 2026-12-18.
+        alert: "PbsBackupMetricAbsent",
+        expr: `absent(pbs_backup_last_success_timestamp_seconds)`,
+        for: "6h",
+        labels: {
+          priority: PRIORITY.NORMAL,
+          ...SEND_TO_PUSHOVER,
+        },
+        annotations: {
+          summary: "No PBS backup metric from any host, so backup staleness can't alert",
+        },
+      },
+    ],
+  });
+
+  // Nightly mariadb-dump on the Seafile VM (ansible role seafile,
+  // seafile-db-dump.timer at 02:30). The dump is what makes the 03:00 vzdump of
+  // the database restorable, so it is watched by the age of the last good dump.
+  new Alert(scope, `${id}-seafile`, {
+    name: "seafile",
+    namespace: namespace,
+    rules: [
+      {
+        // Daily, so 36h is one missed night plus slack. last_over_time as in
+        // PbsBackupStale, so the VM being down still ages into the alert.
+        alert: "SeafileDbDumpStale",
+        expr: `time() - last_over_time(seafile_db_dump_last_success_timestamp_seconds[7d]) > 36 * 3600`,
+        for: "1h",
+        labels: {
+          priority: PRIORITY.NORMAL,
+          ...SEND_TO_PUSHOVER,
+        },
+        annotations: {
+          summary: "Seafile database dump is {{ $value | humanizeDuration }} old",
+          description: heredoc`
+            Check on the seafile VM: systemctl status seafile-db-dump.service
+            and journalctl -u seafile-db-dump.
+            `,
+        },
+      },
+      {
+        alert: "SeafileDbDumpMetricAbsent",
+        expr: `absent(seafile_db_dump_last_success_timestamp_seconds)`,
+        for: "6h",
+        labels: {
+          priority: PRIORITY.NORMAL,
+          ...SEND_TO_PUSHOVER,
+        },
+        annotations: {
+          summary: "No Seafile database dump metric, so dump staleness can't alert",
         },
       },
     ],

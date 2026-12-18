@@ -1,0 +1,31 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  labels:
+    alerts.cmdcentral.xyz/kind: metrics
+  name: pbs
+  namespace: metrics
+spec:
+  groups:
+    - name: pbs
+      rules:
+        - alert: PbsBackupStale
+          annotations:
+            description: |
+              Check on the host: systemctl status pbs.service and journalctl -u pbs.
+              pbs_backup_last_run_success shows whether the last attempt failed
+              or the timer never fired.
+            summary: PBS backup of {{ $labels.instance }} is {{ $value | humanizeDuration }} old
+          expr: time() - last_over_time(pbs_backup_last_success_timestamp_seconds[7d]) > 36 * 3600
+          for: 1h
+          labels:
+            priority: "0"
+            push_notify: "true"
+        - alert: PbsBackupMetricAbsent
+          annotations:
+            summary: No PBS backup metric from any host, so backup staleness can't alert
+          expr: absent(pbs_backup_last_success_timestamp_seconds)
+          for: 6h
+          labels:
+            priority: "0"
+            push_notify: "true"

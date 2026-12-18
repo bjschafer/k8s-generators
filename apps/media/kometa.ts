@@ -13,7 +13,7 @@ import {
 } from "cdk8s-plus-34";
 import { Construct } from "constructs";
 import { KometaConfigSchema } from "../../imports/helm-values/kometa-config.schema";
-import { DEFAULT_SECURITY_CONTEXT } from "../../lib/consts";
+import { DEFAULT_SECURITY_CONTEXT, TZ } from "../../lib/consts";
 import { OpenBaoSecret } from "../../lib/secrets";
 import { StorageClass } from "../../lib/volume";
 import { mediaLabel, namespace } from "./app";
@@ -163,6 +163,7 @@ export class Kometa extends Chart {
         labels: labels,
       },
       schedule: Cron.daily(),
+      timeZone: TZ,
       restartPolicy: RestartPolicy.ON_FAILURE,
       concurrencyPolicy: ConcurrencyPolicy.FORBID,
       successfulJobsRetained: 1,

@@ -11,3 +11,4 @@ spec:
         - jellyfin.cmdcentral.xyz:9100
         - openbao.cmdcentral.xyz:9100
         - plex.cmdcentral.xyz:9100
+        - seafile.cmdcentral.xyz:9100

@@ -121,6 +121,34 @@ spec:
           labels:
             priority: "1"
             push_notify: "true"
+        - alert: CronJobNotSucceeding
+          annotations:
+            description: |
+              Its runs keep failing, one is stuck (Forbid skips every slot behind
+              it), or it is no longer being scheduled.
+              kubectl -n {{ $labels.namespace }} describe cronjob {{ $labels.cronjob }}
+              shows active jobs and missed-schedule events, and
+              kubectl -n {{ $labels.namespace }} get jobs --sort-by=.status.startTime
+              lists the recent runs.
+            summary: CronJob {{ $labels.namespace }}/{{ $labels.cronjob }} hasn't succeeded in {{ $value | humanizeDuration }}
+          expr: |
+            time() - (
+              kube_cronjob_status_last_successful_time{cronjob!~"alliant-collector|pg-dump"}
+              or on (namespace, cronjob) kube_cronjob_created{cronjob!~"alliant-collector|pg-dump"}
+            )
+            > on (namespace, cronjob) clamp_min(
+              2 * (
+                kube_cronjob_next_schedule_time
+                - on (namespace, cronjob)
+                (kube_cronjob_status_last_schedule_time or on (namespace, cronjob) kube_cronjob_created)
+              ) + 3600,
+              21600
+            )
+            unless on (namespace, cronjob) (kube_cronjob_spec_suspend == 1)
+          for: 1h
+          labels:
+            priority: "0"
+            push_notify: "true"
         - alert: KubernetesPodCrashLooping
           annotations:
             description: |-

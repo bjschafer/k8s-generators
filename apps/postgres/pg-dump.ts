@@ -16,7 +16,7 @@ import {
 import { Construct } from "constructs";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { NONROOT_SECURITY_CONTEXT_UID } from "../../lib/consts";
+import { NONROOT_SECURITY_CONTEXT_UID, TZ } from "../../lib/consts";
 import { StorageClass } from "../../lib/volume";
 
 const name = "pg-dump";
@@ -97,6 +97,7 @@ export class PgDump extends Chart {
     const cj = new CronJob(this, "cronjob", {
       metadata: { name: name, namespace: props.namespace },
       schedule: SCHEDULE,
+      timeZone: TZ,
       restartPolicy: RestartPolicy.ON_FAILURE,
       concurrencyPolicy: ConcurrencyPolicy.FORBID,
       successfulJobsRetained: 3,

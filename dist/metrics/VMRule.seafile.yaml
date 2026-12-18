@@ -1,0 +1,30 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  labels:
+    alerts.cmdcentral.xyz/kind: metrics
+  name: seafile
+  namespace: metrics
+spec:
+  groups:
+    - name: seafile
+      rules:
+        - alert: SeafileDbDumpStale
+          annotations:
+            description: |
+              Check on the seafile VM: systemctl status seafile-db-dump.service
+              and journalctl -u seafile-db-dump.
+            summary: Seafile database dump is {{ $value | humanizeDuration }} old
+          expr: time() - last_over_time(seafile_db_dump_last_success_timestamp_seconds[7d]) > 36 * 3600
+          for: 1h
+          labels:
+            priority: "0"
+            push_notify: "true"
+        - alert: SeafileDbDumpMetricAbsent
+          annotations:
+            summary: No Seafile database dump metric, so dump staleness can't alert
+          expr: absent(seafile_db_dump_last_success_timestamp_seconds)
+          for: 6h
+          labels:
+            priority: "0"
+            push_notify: "true"

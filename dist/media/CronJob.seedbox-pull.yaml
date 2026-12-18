@@ -108,3 +108,4 @@ spec:
   startingDeadlineSeconds: 300
   successfulJobsHistoryLimit: 1
   suspend: false
+  timeZone: America/Chicago

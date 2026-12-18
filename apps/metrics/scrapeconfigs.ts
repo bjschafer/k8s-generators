@@ -348,6 +348,9 @@ export class ScrapeConfigs extends Chart {
               "jellyfin.cmdcentral.xyz:9100",
               "openbao.cmdcentral.xyz:9100",
               "plex.cmdcentral.xyz:9100",
+              // Missing until 2026-12-18, so no host alert (failed units, disk,
+              // SeafileDbDumpStale) could fire for the VM since it was built.
+              "seafile.cmdcentral.xyz:9100",
             ],
             labels: { job: "servers" },
           },

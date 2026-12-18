@@ -12,7 +12,7 @@ import {
 import { Construct } from "constructs";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { NONROOT_SECURITY_CONTEXT_UID } from "../../lib/consts";
+import { NONROOT_SECURITY_CONTEXT_UID, TZ } from "../../lib/consts";
 import { OpenBaoSecret } from "../../lib/secrets";
 import { createAppDatabaseSecret } from "../postgres/database-provisioning";
 import { namespace } from "./app";
@@ -78,6 +78,7 @@ export class AlliantCollector extends Chart {
     const cj = new CronJob(this, "cronjob", {
       metadata: { name: name, namespace: namespace },
       schedule: SCHEDULE,
+      timeZone: TZ,
       restartPolicy: RestartPolicy.ON_FAILURE,
       concurrencyPolicy: ConcurrencyPolicy.FORBID,
       successfulJobsRetained: 3,
