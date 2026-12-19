@@ -205,7 +205,6 @@ export interface EsoValuesSchema {
     createClusterSecretStore?: boolean;
     createPushSecret?: boolean;
     createSecretStore?: boolean;
-    unsafeServeV1Beta1?: boolean;
     [k: string]: unknown;
   };
   createOperator?: boolean;
@@ -228,6 +227,11 @@ export interface EsoValuesSchema {
   extraVolumeMounts?: unknown[];
   extraVolumes?: unknown[];
   fullnameOverride?: string;
+  generatorStatePolicy?: {
+    additionalUsernames?: string[];
+    create?: boolean;
+    [k: string]: unknown;
+  };
   genericTargets?: {
     enabled?: boolean;
     resources?: unknown[];
@@ -549,6 +553,16 @@ export interface EsoValuesSchema {
       [k: string]: unknown;
     };
     imagePullSecrets?: unknown[];
+    lifecycle?: {
+      preStop?: {
+        sleep?: {
+          seconds?: number;
+          [k: string]: unknown;
+        };
+        [k: string]: unknown;
+      };
+      [k: string]: unknown;
+    } | null;
     livenessProbe?: {
       enabled?: boolean;
       failureThreshold?: number;
@@ -696,6 +710,7 @@ export interface EsoValuesSchema {
     strategy?: {
       [k: string]: unknown;
     };
+    terminationGracePeriodSeconds?: number | null;
     tls?: {
       ciphers?: string;
       curvePreferences?: unknown[];
