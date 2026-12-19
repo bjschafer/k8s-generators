@@ -566,7 +566,7 @@ export interface HttpsGithubComGrafanaCommunityHelmCharts {
       label?: string;
       labelValue?: string;
       reloadURL?: string;
-      resource?: string;
+      resource?: "configmap" | "secret" | "both";
       resourceName?: string;
       script?: string | null;
       searchNamespace?: string | unknown[] | null;
@@ -603,7 +603,7 @@ export interface HttpsGithubComGrafanaCommunityHelmCharts {
         [k: string]: unknown;
       };
       reloadURL?: string;
-      resource?: string;
+      resource?: "configmap" | "secret" | "both";
       resourceName?: string;
       script?: string | null;
       searchNamespace?: string | unknown[] | null;
@@ -625,7 +625,7 @@ export interface HttpsGithubComGrafanaCommunityHelmCharts {
       label?: string;
       labelValue?: string;
       reloadURL?: string;
-      resource?: string;
+      resource?: "configmap" | "secret" | "both";
       resourceName?: string;
       script?: string | null;
       searchNamespace?: string | unknown[] | null;
@@ -659,7 +659,7 @@ export interface HttpsGithubComGrafanaCommunityHelmCharts {
       label?: string;
       labelValue?: string;
       reloadURL?: string;
-      resource?: string;
+      resource?: "configmap" | "secret" | "both";
       resourceName?: string;
       script?: string | null;
       searchNamespace?: string | unknown[] | null;
@@ -678,7 +678,7 @@ export interface HttpsGithubComGrafanaCommunityHelmCharts {
       label?: string;
       labelValue?: string;
       reloadURL?: string;
-      resource?: string;
+      resource?: "configmap" | "secret" | "both";
       resourceName?: string;
       script?: string | null;
       searchNamespace?: string | unknown[] | null;
