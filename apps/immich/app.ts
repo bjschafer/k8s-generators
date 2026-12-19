@@ -29,7 +29,7 @@ const app = new App(DEFAULT_APP_PROPS(namespace));
 // calls. Moving to v4 stays deliberate and manual, which suits an app that
 // runs database migrations on upgrade.
 // renovate: datasource=docker depName=ghcr.io/immich-app/immich-server
-const majorTag = "v3";
+const majorTag = "v4";
 
 const images = {
   MACHINE_LEARNING: "ghcr.io/immich-app/immich-machine-learning",
