@@ -1558,6 +1558,58 @@ export function addAlerts(scope: Construct, id: string): void {
     ],
   });
 
+  // Host jobs on systemd timers (ansible role scheduled_jobs), which replaced
+  // every hand-added crontab entry on 2026-12-18. Each unit's ExecStopPost
+  // records its last exit 0, and ansible writes the job's allowed age next to
+  // it. Failed runs page through HostSystemdServiceCrashed; this catches the
+  // runs that never happen (timer stopped or disabled, bad schedule, host off).
+  new Alert(scope, `${id}-scheduled-jobs`, {
+    name: "scheduled-jobs",
+    namespace: namespace,
+    rules: [
+      {
+        // A job that has never exited 0 is aged from its first deploy instead,
+        // so a timer that never fires still alerts. last_over_time as in
+        // PbsBackupStale: a host that stops reporting ages into the alert
+        // instead of dropping out of it.
+        alert: "ScheduledJobStale",
+        expr: heredoc`
+          time() - (
+            last_over_time(scheduled_job_last_success_timestamp_seconds[7d])
+              or on(instance, unit)
+            last_over_time(scheduled_job_defined_timestamp_seconds[7d])
+          ) > on(instance, unit) last_over_time(scheduled_job_max_age_seconds[7d])
+          `,
+        for: "1h",
+        labels: {
+          priority: PRIORITY.NORMAL,
+          ...SEND_TO_PUSHOVER,
+        },
+        annotations: {
+          summary:
+            "{{ $labels.unit }} on {{ $labels.instance }} has not succeeded in {{ $value | humanizeDuration }}",
+          description: heredoc`
+            On the host: systemctl list-timers '{{ $labels.unit }}*' and
+            journalctl -u {{ $labels.unit }}. A failing run also shows as
+            HostSystemdServiceCrashed; without that, the job has not run at all.
+            `,
+        },
+      },
+      {
+        alert: "ScheduledJobMetricAbsent",
+        expr: `absent(scheduled_job_max_age_seconds)`,
+        for: "6h",
+        labels: {
+          priority: PRIORITY.NORMAL,
+          ...SEND_TO_PUSHOVER,
+        },
+        annotations: {
+          summary: "No scheduled job metrics from any host, so job staleness can't alert",
+        },
+      },
+    ],
+  });
+
   // Nightly host backups to PBS (ansible role pbs_client: infra2, pandora,
   // trident), recorded by pbs.service's ExecStopPost hook. Until 2026-12-18 the
   // hook wrote outside node_exporter's textfile directory, so the metric never
