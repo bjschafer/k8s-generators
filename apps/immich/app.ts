@@ -23,13 +23,13 @@ const app = new App(DEFAULT_APP_PROPS(namespace));
 // volume problem, not an auth one: anonymous tag listing succeeds, there is
 // just far too much of it.
 //
-// Upstream keeps `v3` pointed at the newest v3.x.y, so following it by digest
-// gets the same patch-within-v3 behaviour the old `v3.x.x` constraint was
-// after, at one manifest request per image instead of 25+ paginated tag-list
-// calls. Moving to v4 stays deliberate and manual, which suits an app that
+// Upstream keeps each major tag (`v4`) pointed at the newest release in that
+// line, so following it by digest gets patch-within-major behaviour at one
+// manifest request per image instead of 25+ paginated tag-list calls. Moving
+// to the next major stays deliberate and manual, which suits an app that
 // runs database migrations on upgrade.
 // renovate: datasource=docker depName=ghcr.io/immich-app/immich-server
-const majorTag = "v3";
+const majorTag = "v4";
 
 const images = {
   MACHINE_LEARNING: "ghcr.io/immich-app/immich-machine-learning",
@@ -98,7 +98,6 @@ const commonEnv: Record<string, EnvValue> = {
   // went down. The cluster is IPv4-only, so bind everything (API and
   // exporters) to 0.0.0.0, which also yields a parseable base URL.
   IMMICH_HOST: EnvValue.fromValue("0.0.0.0"),
-  IMMICH_MACHINE_LEARNING_URL: EnvValue.fromValue("http://immich-machine-learning:3003"),
   REDIS_HOSTNAME: EnvValue.fromValue(valkey.Service!.name),
   REDIS_PORT: EnvValue.fromValue("6379"),
   REDIS_PASSWORD: valkey.passwordEnv,
@@ -151,11 +150,22 @@ const nfsMount = Volume.fromPersistentVolumeClaim(
   "nfs-mount",
   nfsVol.Get("nfs-media-pictures").pvc,
 );
+
+// v4 recommends mounting /cache on the server for re-downloadable data (the
+// first planned user is reverse geocoding). v4.0.0 doesn't read it yet, so an
+// emptyDir on node-local disk is enough; revisit with a PVC once something
+// downloads there, since an emptyDir refills on every pod start.
+const cacheVol = Volume.fromEmptyDir(app, "cache", "cache", {
+  sizeLimit: Size.gibibytes(5),
+});
+
 server.Deployment.addVolume(nfsMount);
 server.Deployment.containers[0].mount("/opt/pictures", nfsMount);
 server.Deployment.containers[0].mount("/usr/src/app/upload", nfsMount, {
   subPath: "immich",
 });
+server.Deployment.addVolume(cacheVol);
+server.Deployment.containers[0].mount("/cache", cacheVol);
 
 new AppPlus(app, "immich-machine-learning", {
   name: "immich-machine-learning",
@@ -178,12 +188,13 @@ new AppPlus(app, "immich-machine-learning", {
   extraEnv: {
     ...commonEnv,
     TRANSFORMERS_CACHE: EnvValue.fromValue("/cache"),
-    // v3.3.0 JIT-compiles an optimized copy of each v1 model on first load,
+    // v3.3.0 JIT-compiled an optimized copy of each v1 model on first load,
     // holding both graphs in memory at once. For the 1.7GB SigLIP2 visual
     // model that blew through the 4Gi limit on every attempt, so it never
     // finished and OOMKilled on every smart-search load. v2 models ship
-    // pre-optimized (numerically equivalent, no reindex needed) and are slated
-    // to become the upstream default.
+    // pre-optimized. v4 made `v2` the upstream default, but it stays explicit:
+    // a v3 image (or a future default) must never silently fall back to
+    // other models and re-download ~5G into the cache.
     MACHINE_LEARNING_MODEL_REVISION: EnvValue.fromValue("v2"),
   },
   ports: [3003],
@@ -280,6 +291,8 @@ microservices.Deployment.containers[0].mount("/opt/pictures", nfsMount);
 microservices.Deployment.containers[0].mount("/usr/src/app/upload", nfsMount, {
   subPath: "immich",
 });
+microservices.Deployment.addVolume(cacheVol);
+microservices.Deployment.containers[0].mount("/cache", cacheVol);
 
 new CmdcentralServiceMonitor(app, "server-monitoring", {
   name: "immich-server",

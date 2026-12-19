@@ -36,8 +36,6 @@ spec:
               value: all
             - name: IMMICH_HOST
               value: 0.0.0.0
-            - name: IMMICH_MACHINE_LEARNING_URL
-              value: http://immich-machine-learning:3003
             - name: REDIS_HOSTNAME
               value: immich-valkey-master
             - name: REDIS_PORT
@@ -100,6 +98,8 @@ spec:
             - mountPath: /usr/src/app/upload
               name: pvc-nfs-media-pictures
               subPath: immich
+            - mountPath: /cache
+              name: cache
       dnsPolicy: ClusterFirst
       hostNetwork: false
       restartPolicy: Always
@@ -114,3 +114,6 @@ spec:
           persistentVolumeClaim:
             claimName: nfs-media-pictures
             readOnly: false
+        - emptyDir:
+            sizeLimit: 5120Mi
+          name: cache
