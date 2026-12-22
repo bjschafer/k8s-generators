@@ -33,6 +33,7 @@ spec:
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
+            initialDelaySeconds: 300
             tcpSocket:
               port: 11011
           name: cleanuparr

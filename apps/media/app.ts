@@ -1,4 +1,4 @@
-import { App, Chart, Size } from "cdk8s";
+import { App, Chart, Duration, Size } from "cdk8s";
 import { Cpu, Secret } from "cdk8s-plus-34";
 import { Construct } from "constructs";
 import { Certificate } from "../../imports/cert-manager.io";
@@ -160,6 +160,11 @@ const mediaApps: Omit<MediaAppProps, "namespace" | "ingressSecret" | "resources"
       ...NONROOT_SECURITY_CONTEXT_UID(Number(MEDIA_UID), Number(MEDIA_GID)),
       fsGroup: Number(MEDIA_GID),
     },
+    // It runs SQLite migrations before it binds its port, and an index build on
+    // events.db takes ~30s cold from Ceph. Killing it mid-migration strands a row
+    // in __EFMigrationsLock, and every later start then waits on that lock
+    // forever without logging anything.
+    probeOptions: { initialDelay: Duration.minutes(5) },
     monitoringConfig: {
       enableExportarr: false,
       enableServiceMonitor: false,
