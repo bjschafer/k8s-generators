@@ -1,3 +1,3 @@
 kustomize:
   images:
-  - ghcr.io/linkwarden/linkwarden:latest@sha256:7c11fde57d1a0c819b6de0079966eba3a33584d718464af7dacde22bd470ae46
+  - ghcr.io/linkwarden/linkwarden:latest@sha256:10136c166f73e45e7db677bec1a8051353fff44dbef45875621719464f52da0d
