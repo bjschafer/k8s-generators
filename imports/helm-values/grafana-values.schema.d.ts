@@ -566,7 +566,7 @@ export interface HttpsGithubComGrafanaCommunityHelmCharts {
       label?: string;
       labelValue?: string;
       reloadURL?: string;
-      resource?: string;
+      resource?: "configmap" | "secret" | "both";
       resourceName?: string;
       script?: string | null;
       searchNamespace?: string | unknown[] | null;
@@ -603,7 +603,7 @@ export interface HttpsGithubComGrafanaCommunityHelmCharts {
         [k: string]: unknown;
       };
       reloadURL?: string;
-      resource?: string;
+      resource?: "configmap" | "secret" | "both";
       resourceName?: string;
       script?: string | null;
       searchNamespace?: string | unknown[] | null;
@@ -625,7 +625,7 @@ export interface HttpsGithubComGrafanaCommunityHelmCharts {
       label?: string;
       labelValue?: string;
       reloadURL?: string;
-      resource?: string;
+      resource?: "configmap" | "secret" | "both";
       resourceName?: string;
       script?: string | null;
       searchNamespace?: string | unknown[] | null;
@@ -659,7 +659,7 @@ export interface HttpsGithubComGrafanaCommunityHelmCharts {
       label?: string;
       labelValue?: string;
       reloadURL?: string;
-      resource?: string;
+      resource?: "configmap" | "secret" | "both";
       resourceName?: string;
       script?: string | null;
       searchNamespace?: string | unknown[] | null;
@@ -678,7 +678,7 @@ export interface HttpsGithubComGrafanaCommunityHelmCharts {
       label?: string;
       labelValue?: string;
       reloadURL?: string;
-      resource?: string;
+      resource?: "configmap" | "secret" | "both";
       resourceName?: string;
       script?: string | null;
       searchNamespace?: string | unknown[] | null;
@@ -719,6 +719,10 @@ export interface HttpsGithubComGrafanaCommunityHelmCharts {
     securityContext?: {
       [k: string]: unknown;
     };
+    /**
+     * Allocate dedicated health ports for regular alert, dashboard, datasource, and notifier sidecars. Shared readiness or liveness probes disable automatic allocation. When HEALTH_PORT uses envValueFrom or a Kubernetes environment variable reference, set distinct ports explicitly for the sidecars in the pod.
+     */
+    useUniqueHealthPorts?: boolean;
     [k: string]: unknown;
   };
   smtp?: {

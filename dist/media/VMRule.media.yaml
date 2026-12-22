@@ -4,7 +4,7 @@ metadata:
   labels:
     alerts.cmdcentral.xyz/kind: metrics
   name: media
-  namespace: media
+  namespace: metrics
 spec:
   groups:
     - name: media
@@ -16,7 +16,6 @@ spec:
           for: 15m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: ArrIndexersUnavailable
           annotations:
             summary: "{{ $labels.job }} has had no usable indexers for 30 minutes"
@@ -28,7 +27,6 @@ spec:
           for: 30m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: ArrNotificationsFailing
           annotations:
             summary: "{{ $labels.job }} has had failing notification connections for an hour"
@@ -36,4 +34,3 @@ spec:
           for: 1h
           labels:
             priority: "-1"
-            push_notify: "true"

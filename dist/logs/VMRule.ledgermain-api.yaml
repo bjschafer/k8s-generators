@@ -16,6 +16,4 @@ spec:
           for: 0m
           labels:
             priority: "0"
-            push_notify: "true"
-            severity: warning
       type: vlogs

@@ -34,11 +34,11 @@ spec:
         - alias: immich-machine-learning
           commonUpdateSettings:
             updateStrategy: digest
-          imageName: ghcr.io/immich-app/immich-machine-learning:v3
+          imageName: ghcr.io/immich-app/immich-machine-learning:v4
         - alias: immich-server
           commonUpdateSettings:
             updateStrategy: digest
-          imageName: ghcr.io/immich-app/immich-server:v3
+          imageName: ghcr.io/immich-app/immich-server:v4
         - alias: valkey
           commonUpdateSettings:
             updateStrategy: digest

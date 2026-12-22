@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: victoria-metrics-k8s-stack
     app.kubernetes.io/version: v0.0.20
-    helm.sh/chart: victoria-metrics-k8s-stack-0.100.2
+    helm.sh/chart: victoria-metrics-k8s-stack-0.101.0
   name: metrics-victoria-metrics-k8s-stack-sync-job-config
   namespace: metrics
 data:
@@ -183,6 +183,11 @@ data:
             labels: {}
         labels: 
           alerts.cmdcentral.xyz/kind: metrics
+      rules: 
+        InfoInhibitor:
+          enabled: false
+        TargetDown:
+          enabled: false
       groups: 
         alertmanager.rules:
           labelRewrites:

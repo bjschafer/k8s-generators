@@ -108,16 +108,13 @@ export interface CrdSource {
   /**
    * When `crdOnly` is false, multiple kinds can share a `metadata.name`
    * (e.g. a Role and RoleBinding of the same name), so prefix the filename
-   * with the Kind: `<Kind>.<name>.yaml`. Mirrors the `kubectl-slice`
-   * template used by the legacy `prod/cnpg/upgrade.sh` script.
+   * with the Kind: `<Kind>.<name>.yaml`.
    */
   filenameKind?: boolean;
   /**
-   * Default true. Set false for sources that are documented here for a
-   * planned future migration (e.g. static manifests still vendored in the
-   * legacy `prod` repo) but aren't wired into an `apps/*` chart yet.
-   * `--all` skips disabled sources; naming one explicitly still runs it
-   * (with a warning) so it can be smoke-tested ahead of the migration.
+   * Default true. `--all` (which CI runs on every Renovate PR) skips a source
+   * set to false, so it only refreshes when named explicitly. For sources with
+   * no version to pin, where an unattended refresh would be a silent deploy.
    */
   enabled?: boolean;
 }

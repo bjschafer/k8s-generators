@@ -9,3 +9,5 @@ plaintextsecret*
 vlogscli-history
 
 !imports/helm-values/*.d.ts
+
+*.tsbuildinfo

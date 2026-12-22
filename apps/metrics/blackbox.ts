@@ -12,7 +12,7 @@ import {
 import { Construct } from "constructs";
 import { VmProbe, VmServiceScrape } from "../../imports/operator.victoriametrics.com";
 import { DEFAULT_SECURITY_CONTEXT, RELOADER_ENABLED } from "../../lib/consts";
-import { Alert, SEND_TO_PUSHOVER } from "../../lib/monitoring/alerts";
+import { Alert, PRIORITY } from "../../lib/monitoring/alerts";
 import { namespace } from "./app";
 
 const name = "blackbox-exporter";
@@ -213,16 +213,12 @@ export class BlackboxExporter extends Chart {
 
     new Alert(this, "alerts", {
       name: name,
-      namespace: namespace,
       rules: [
         {
           alert: "BlackboxDNSProbesFailing",
           expr: `probe_dns_query_succeeded < 1`,
           for: "15m",
-          labels: {
-            severity: "warning",
-            ...SEND_TO_PUSHOVER,
-          },
+          priority: PRIORITY.NORMAL,
           annotations: {
             summary: "Blackbox DNS probes failing for 15 minutes for {{ $labels.instance }}",
           },
@@ -231,10 +227,7 @@ export class BlackboxExporter extends Chart {
           alert: "BlackboxHTTPNotReturningSuccess",
           expr: `probe_http_status_code != 200`,
           for: "15m",
-          labels: {
-            severity: "warning",
-            ...SEND_TO_PUSHOVER,
-          },
+          priority: PRIORITY.NORMAL,
           annotations: {
             summary: "Blackbox HTTP probes to {{ $labels.instance }} returning {{ $value }}",
           },

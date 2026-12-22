@@ -20,11 +20,10 @@ spec:
           for: 10m
           labels:
             priority: "1"
-            push_notify: "true"
         - alert: EtcdHighCommitDurations
           annotations:
             description: |-
-              etcd backend commit latency is high, usually the same Ceph contention that drives EtcdHighFsyncDurations.
+              etcd backend commit latency is high, usually the same disk contention that drives EtcdHighFsyncDurations: etcd sits on local ZFS zvols on each server's vmhost.
                 VALUE = {{ $value }}s
                 LABELS = {{ $labels }}
             summary: etcd backend commit p99 above 1.5s on {{ $labels.instance }}
@@ -43,7 +42,6 @@ spec:
           for: 0m
           labels:
             priority: "1"
-            push_notify: "true"
         - alert: EtcdMembersDown
           annotations:
             description: |-
@@ -55,7 +53,6 @@ spec:
           for: 5m
           labels:
             priority: "1"
-            push_notify: "true"
         - alert: EtcdDatabaseQuotaLowSpace
           annotations:
             description: |-

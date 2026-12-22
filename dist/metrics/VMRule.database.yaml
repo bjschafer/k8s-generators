@@ -16,7 +16,6 @@ spec:
           for: 15m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: CNPGMaxConnectionsReached
           annotations:
             summary: CNPG pod {{ $labels.pod }}'s connections are > 90% used
@@ -24,15 +23,26 @@ spec:
           for: 5m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: CNPGClusterNotHealthy
           annotations:
-            summary: CNPG cluster {{ $labels.cluster }} has unhealthy instances
-          expr: cnpg_cluster_instances_status{status!="ready"} > 0
-          for: 5m
+            description: "Check: kubectl -n postgres get cluster,pod"
+            summary: CNPG cluster {{ $labels.cluster }} is missing {{ $value }} instance(s)
+          expr: |
+            count by (cluster) (
+              label_replace(
+                kube_persistentvolumeclaim_info{namespace="postgres", persistentvolumeclaim=~".+-[0-9]+"},
+                "cluster", "$1", "persistentvolumeclaim", "(.+)-[0-9]+"
+              )
+            )
+            - on (cluster) (
+              count by (cluster) (cnpg_collector_up == 1)
+              or on (cluster)
+              count by (cluster) (last_over_time(cnpg_collector_up[6h])) * 0
+            )
+            > 0
+          for: 10m
           labels:
             priority: "1"
-            push_notify: "true"
         - alert: CNPGInstanceRestarted
           annotations:
             description: |-
@@ -44,7 +54,6 @@ spec:
           for: 0m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: CNPGInstanceNearMemoryLimit
           annotations:
             description: |-
@@ -56,7 +65,6 @@ spec:
           for: 5m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: CNPGReplicationLag
           annotations:
             summary: CNPG replication lag on {{ $labels.pod }} is {{ $value }}s
@@ -64,7 +72,6 @@ spec:
           for: 5m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: CNPGBackupFailed
           annotations:
             summary: CNPG backup failed for cluster {{ $labels.job }}
@@ -75,7 +82,6 @@ spec:
           for: 5m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: CNPGBackupStale
           annotations:
             summary: CNPG backup stale for cluster {{ $labels.job }} (no success in 25h)
@@ -83,7 +89,6 @@ spec:
           for: 1h
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: PostgresDumpNotSucceeding
           annotations:
             description: |
@@ -95,4 +100,3 @@ spec:
           for: 1h
           labels:
             priority: "0"
-            push_notify: "true"

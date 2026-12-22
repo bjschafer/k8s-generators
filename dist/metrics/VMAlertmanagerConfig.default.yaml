@@ -30,9 +30,9 @@ spec:
     - equal:
         - namespace
       source_matchers:
-        - alertname=~"KubernetesPodCrashLooping|KubernetesPodCrashLoopBackOffSustained"
+        - alertname=~"KubernetesPodCrashLooping|KubernetesPodCrashLoopBackOffSustained|KubernetesPodNotHealthy"
       target_matchers:
-        - alertname="KubernetesDeploymentReplicasUnavailable"
+        - alertname=~"KubernetesDeploymentReplicasUnavailable|KubernetesStatefulsetDown"
   receivers:
     - email_configs:
         - auth_password:
@@ -65,6 +65,8 @@ spec:
             name: alertmanager-secrets
     - name: blackhole
   route:
+    group_by:
+      - alertname
     receiver: blackhole
     repeat_interval: 24h
     routes:
@@ -73,8 +75,8 @@ spec:
         receiver: pushover
         repeat_interval: 168h
       - matchers:
-          - push_notify="true"
+          - priority=~"0|1"
         receiver: pushover
       - matchers:
-          - priority=~"0|1"
+          - severity="critical"
         receiver: pushover

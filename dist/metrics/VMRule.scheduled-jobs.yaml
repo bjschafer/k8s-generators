@@ -1,0 +1,34 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  labels:
+    alerts.cmdcentral.xyz/kind: metrics
+  name: scheduled-jobs
+  namespace: metrics
+spec:
+  groups:
+    - name: scheduled-jobs
+      rules:
+        - alert: ScheduledJobStale
+          annotations:
+            description: |
+              On the host: systemctl list-timers '{{ $labels.unit }}*' and
+              journalctl -u {{ $labels.unit }}. A failing run also shows as
+              HostSystemdServiceCrashed; without that, the job has not run at all.
+            summary: "{{ $labels.unit }} on {{ $labels.instance }} has not succeeded in {{ $value | humanizeDuration }}"
+          expr: |
+            time() - (
+              last_over_time(scheduled_job_last_success_timestamp_seconds[7d])
+                or on(instance, unit)
+              last_over_time(scheduled_job_defined_timestamp_seconds[7d])
+            ) > on(instance, unit) last_over_time(scheduled_job_max_age_seconds[7d])
+          for: 1h
+          labels:
+            priority: "0"
+        - alert: ScheduledJobMetricAbsent
+          annotations:
+            summary: No scheduled job metrics from any host, so job staleness can't alert
+          expr: absent(scheduled_job_max_age_seconds)
+          for: 6h
+          labels:
+            priority: "0"

@@ -11,7 +11,10 @@ import {
   IpAddressPool,
   L2Advertisement,
 } from "../../imports/metallb.io";
-import { VmPodScrape } from "../../imports/operator.victoriametrics.com";
+import {
+  VmPodScrape,
+  VmPodScrapeSpecPodMetricsEndpointsScheme,
+} from "../../imports/operator.victoriametrics.com";
 
 const namespace = "metallb-system";
 const name = "metallb";
@@ -119,45 +122,32 @@ class MetalLBConfig extends Chart {
       },
     });
 
-    new VmPodScrape(this, "controller-scrape", {
-      metadata: {
-        name: "controller-monitor",
-        namespace: namespace,
-      },
-      spec: {
-        selector: {
-          matchLabels: {
-            "app.kubernetes.io/component": "controller",
-          },
+    // Since 0.16 MetalLB serves metrics over HTTPS with a self-signed cert and checks the
+    // caller's token against RBAC, so vmagent has to send its own.
+    for (const component of ["controller", "speaker"]) {
+      new VmPodScrape(this, `${component}-scrape`, {
+        metadata: {
+          name: `${component}-monitor`,
+          namespace: namespace,
         },
-        podMetricsEndpoints: [
-          {
-            port: "monitoring",
-            path: "/metrics",
+        spec: {
+          selector: {
+            matchLabels: {
+              "app.kubernetes.io/component": component,
+            },
           },
-        ],
-      },
-    });
-
-    new VmPodScrape(this, "speaker-scrape", {
-      metadata: {
-        name: "speaker-monitor",
-        namespace: namespace,
-      },
-      spec: {
-        selector: {
-          matchLabels: {
-            "app.kubernetes.io/component": "speaker",
-          },
+          podMetricsEndpoints: [
+            {
+              port: "metricshttps",
+              path: "/metrics",
+              scheme: VmPodScrapeSpecPodMetricsEndpointsScheme.HTTPS,
+              tlsConfig: { insecureSkipVerify: true },
+              bearerTokenFile: "/var/run/secrets/kubernetes.io/serviceaccount/token",
+            },
+          ],
         },
-        podMetricsEndpoints: [
-          {
-            port: "monitoring",
-            path: "/metrics",
-          },
-        ],
-      },
-    });
+      });
+    }
   }
 }
 

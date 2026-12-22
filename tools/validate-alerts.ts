@@ -3,6 +3,7 @@
 /**
  * Validates VMRule Prometheus alert rules using promtool and pint.
  * Skips VictoriaLogs-based rules (type=vlogs) since they use VQL syntax, not PromQL.
+ * Also fails on any CronJob without spec.timeZone (see the check below).
  */
 
 import { readFileSync, writeFileSync, unlinkSync, mkdtempSync, rmdirSync } from "node:fs";
@@ -17,6 +18,20 @@ const tmpFiles: string[] = [];
 let exitCode = 0;
 
 try {
+  // CronJobNotSucceeding (apps/metrics/alerts.ts) takes each CronJob's interval
+  // from kube-state-metrics, which computes the next run in UTC when timeZone
+  // is unset, while the k3s controller schedules in the nodes' America/Chicago.
+  // A daily job then reads as an 18h one and the alert fires after a single
+  // failed run instead of two. Checked here because it runs in CI and covers
+  // Helm-rendered CronJobs too, which no cdk8s wrapper would.
+  for await (const file of new Bun.Glob("dist/**/CronJob.*.yaml").scan({ cwd: rootDir })) {
+    const doc = parse(readFileSync(join(rootDir, file), "utf-8")) as Record<string, any>;
+    if (doc?.kind === "CronJob" && !doc.spec?.timeZone) {
+      console.error(`${file}: CronJob has no spec.timeZone (set timeZone: TZ from lib/consts)`);
+      exitCode = 1;
+    }
+  }
+
   const glob = new Bun.Glob("dist/**/VMRule.*.yaml");
 
   for await (const file of glob.scan({ cwd: rootDir })) {

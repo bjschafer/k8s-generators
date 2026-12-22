@@ -186,6 +186,10 @@ export class VmResources extends Chart {
         ],
         route: {
           receiver: "blackhole",
+          // Without this every alert shares one group, and the receiver only sees labels and
+          // annotations common to the whole group: a HIGH alert firing alongside a NORMAL one
+          // lost its priority (and so its quiet-hours bypass), and neither kept its runbook link.
+          groupBy: ["alertname"],
           // default 4h repeat_interval is too chatty for anything that stays firing for a
           // while; once a day is plenty unless a route below overrides it
           repeatInterval: "24h",
@@ -201,18 +205,23 @@ export class VmResources extends Chart {
               // schema's duration pattern doesn't accept a "d" suffix, so 7d is spelled as 168h.
               repeat_interval: "168h",
             },
-            // either explicitly requesting push notifications, or setting PRIORITY.HIGH or PRIORITY.NORMAL will get pushover notifications
-            {
-              receiver: "pushover",
-              matchers: ['push_notify="true"'],
-            },
+            // PRIORITY.HIGH and PRIORITY.NORMAL (lib/monitoring/alerts.ts). LOW falls through
+            // to the blackhole on purpose: it's the dashboard-only level.
             {
               receiver: "pushover",
               matchers: ['priority=~"0|1"'],
             },
+            // victoria-metrics-k8s-stack's bundled rules carry `severity` and no `priority`.
+            // Their criticals (KubeletDown, KubeAPIDown, NodeRAIDDegraded, ...) are worth a push;
+            // their warnings mostly restate our own rules, so those stay on the dashboard.
+            {
+              receiver: "pushover",
+              matchers: ['severity="critical"'],
+            },
           ],
         },
         inhibitRules: [
+          // Only the bundled rules use `severity`; ours have one level per alertname.
           {
             sourceMatchers: ['severity="critical"'],
             targetMatchers: ['severity="warning"'],
@@ -239,15 +248,17 @@ export class VmResources extends Chart {
             targetMatchers: ['alertname="KubernetesPodCpuThrottling"'],
             equal: ["namespace", "pod", "container"],
           },
-          // ReplicasUnavailable is the outcome-based catch-all for failures the crash rules
-          // miss. Pod alerts carry no `deployment` label, so this matches on namespace alone: a
-          // second broken Deployment in a namespace that is already paging waits until the
-          // crashloop clears.
+          // These two are the outcome-based catch-alls for failures the pod rules miss. Pod
+          // alerts carry no `deployment` label, so this matches on namespace alone: a second
+          // broken Deployment in a namespace that is already paging waits until the first
+          // one clears.
           {
             sourceMatchers: [
-              'alertname=~"KubernetesPodCrashLooping|KubernetesPodCrashLoopBackOffSustained"',
+              'alertname=~"KubernetesPodCrashLooping|KubernetesPodCrashLoopBackOffSustained|KubernetesPodNotHealthy"',
             ],
-            targetMatchers: ['alertname="KubernetesDeploymentReplicasUnavailable"'],
+            targetMatchers: [
+              'alertname=~"KubernetesDeploymentReplicasUnavailable|KubernetesStatefulsetDown"',
+            ],
             equal: ["namespace"],
           },
         ],

@@ -32,12 +32,15 @@ spec:
         - env:
             - name: IMMICH_WORKERS_INCLUDE
               value: api
+            - name: IMMICH_CONFIG_OAUTH_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: IMMICH_CONFIG_OAUTH_CLIENT_SECRET
+                  name: authentik
             - name: IMMICH_TELEMETRY_INCLUDE
               value: all
             - name: IMMICH_HOST
               value: 0.0.0.0
-            - name: IMMICH_MACHINE_LEARNING_URL
-              value: http://immich-machine-learning:3003
             - name: REDIS_HOSTNAME
               value: immich-valkey-master
             - name: REDIS_PORT
@@ -94,12 +97,21 @@ spec:
             runAsNonRoot: false
             seccompProfile:
               type: RuntimeDefault
+          startupProbe:
+            failureThreshold: 60
+            httpGet:
+              path: /server-info/ping
+              port: 2283
+              scheme: HTTP
+            periodSeconds: 10
           volumeMounts:
             - mountPath: /opt/pictures
               name: pvc-nfs-media-pictures
             - mountPath: /usr/src/app/upload
               name: pvc-nfs-media-pictures
               subPath: immich
+            - mountPath: /cache
+              name: cache
       dnsPolicy: ClusterFirst
       hostNetwork: false
       restartPolicy: Always
@@ -114,3 +126,6 @@ spec:
           persistentVolumeClaim:
             claimName: nfs-media-pictures
             readOnly: false
+        - emptyDir:
+            sizeLimit: 5120Mi
+          name: cache

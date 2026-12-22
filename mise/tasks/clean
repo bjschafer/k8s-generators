@@ -3,5 +3,12 @@
 
 set -euo pipefail
 
+# argocd-image-updater writes these, not the build, so they survive the wipe. Drop the
+# ones whose app is gone, or a removed app leaves its dist/ folder behind for good.
+shopt -s nullglob
+for source in dist/*/.argocd-source-*.yaml; do
+  [ -d "apps/$(basename "$(dirname "$source")")" ] || rm "$source"
+done
+
 find dist -type f ! -name '.argocd-source-*.yaml' -delete
 find dist -type d -empty -delete

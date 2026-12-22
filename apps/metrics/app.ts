@@ -13,7 +13,7 @@ import { VmResources } from "./vmresources";
 export const namespace = basename(__dirname);
 export const name = namespace;
 // renovate: datasource=docker depName=ghcr.io/victoriametrics/helm-charts/victoria-metrics-k8s-stack
-export const version = "0.100.2";
+export const version = "0.101.0";
 export const hostname = "metrics.cmdcentral.xyz";
 
 const app = new App(DEFAULT_APP_PROPS(namespace));
@@ -67,6 +67,12 @@ new HelmApp(app, "stack", {
       },
     },
     defaultRules: {
+      rules: {
+        // ours is ScrapeTargetDown in alerts.ts, which leaves out the printers
+        TargetDown: { enabled: false },
+        // only useful with the info-level inhibit rule from kube-prometheus, which we don't have
+        InfoInhibitor: { enabled: false },
+      },
       groups: {
         // k3s doesn't run kube-scheduler
         // group names must match victoria-metrics-k8s-stack's default rule

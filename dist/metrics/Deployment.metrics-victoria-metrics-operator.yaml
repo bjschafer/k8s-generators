@@ -43,7 +43,7 @@ spec:
             - name: VM_LOGS_VERSION
               value: v1.56.0
             - name: VM_METRICS_VERSION
-              value: v1.158.0
+              value: v1.159.0
             - name: VM_TRACES_VERSION
               value: v0.13.0
             - name: VM_VMALERTMANAGER_ALERTMANAGERVERSION

@@ -1,25 +1,19 @@
 import { Construct } from "constructs";
-import { Alert, PRIORITY, SEND_TO_PUSHOVER } from "../../lib/monitoring/alerts";
-import { namespace } from "./app";
+import { Alert, PRIORITY } from "../../lib/monitoring/alerts";
 
 export function addAlerts(scope: Construct, id: string): void {
   new Alert(scope, `${id}-default`, {
     name: "logs",
-    namespace: namespace,
     logs: true,
     rules: [
       {
         alert: "HostFilesystemReadonly",
         expr: `hostname:"k8s" AND job:"systemd-journal" AND "Remounting filesystem read-only" | stats by (hostname) count(*) logs_count | filter logs_count:>0`,
         for: "0m",
-        labels: {
-          priority: "0",
-          severity: "critical",
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
-            "Filesystem on host {{ $labels.hostname }} is read-only, probable longhorn issue",
+            "Filesystem on host {{ $labels.hostname }} was remounted read-only, probably a disk or Ceph RBD error",
         },
       },
       {
@@ -38,11 +32,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "ContainerCpuArchUnsupported",
         expr: `_msg:="Fatal glibc error: CPU does not support x86-64"* | stats by (kubernetes.pod_namespace, kubernetes.container_name) count(*) logs_count | filter logs_count:>0 | rename kubernetes.pod_namespace as namespace, kubernetes.container_name as container`,
         for: "0m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          severity: "critical",
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "{{ $labels.namespace }}/{{ $labels.container }} image requires a newer x86-64 microarch level than the hosts support -- pin the previous image",
@@ -58,7 +48,6 @@ export function addAlerts(scope: Construct, id: string): void {
   // Alertmanager's group_wait to reach anyone.
   new Alert(scope, `${id}-homebox`, {
     name: "homebox",
-    namespace: namespace,
     logs: true,
     rules: [
       {
@@ -69,11 +58,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "HomeboxNotifierFailed",
         expr: `_time:6h kubernetes.pod_namespace:homebox "to send notifiers" | stats count(*) logs_count | filter logs_count:>0`,
         for: "0m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          severity: "warning",
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "Homebox failed to deliver a maintenance notification -- check that the notifier target still accepts messages",
@@ -88,11 +73,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "HomeboxNotifierTaskStale",
         expr: `_time:26h kubernetes.pod_namespace:homebox "run notifiers" | stats count(*) logs_count | filter logs_count:<1`,
         for: "10m",
-        labels: {
-          priority: PRIORITY.LOW,
-          severity: "warning",
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.LOW,
         annotations: {
           summary: "Homebox maintenance-notifier task has not run in over a day",
         },
@@ -115,18 +96,13 @@ export function addAlerts(scope: Construct, id: string): void {
   // 2026-09-12) -- the field is capitalized `Status`, not `status`.
   new Alert(scope, `${id}-ledgermain-api`, {
     name: "ledgermain-api",
-    namespace: namespace,
     logs: true,
     rules: [
       {
         alert: "LedgermainApiWorkerError",
         expr: `ScriptName:"ledgermain-api" AND (Outcome:"exception" OR Event.Response.Status:>=500) | stats count(*) logs_count | filter logs_count:>0`,
         for: "0m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          severity: "warning",
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "ledgermain-api threw an uncaught exception or returned a 5xx",
         },

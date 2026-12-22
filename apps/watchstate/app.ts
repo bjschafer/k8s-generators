@@ -4,6 +4,7 @@ import {
   DEFAULT_APP_PROPS,
   KUBECTL_IMAGE_VERSION,
   NONROOT_SECURITY_CONTEXT_UID,
+  TZ,
 } from "../../lib/consts";
 import { NewArgoApp } from "../../lib/argo";
 import { AppPlus } from "../../lib/app-plus";
@@ -145,6 +146,7 @@ const pruners = [
 new CronJob(pruneChart, "prune-cronjob", {
   metadata: { name: `${name}-prune`, namespace: namespace },
   schedule: Cron.schedule({ minute: "0", hour: "*/6" }),
+  timeZone: TZ,
   concurrencyPolicy: ConcurrencyPolicy.FORBID,
   restartPolicy: RestartPolicy.ON_FAILURE,
   successfulJobsRetained: 1,

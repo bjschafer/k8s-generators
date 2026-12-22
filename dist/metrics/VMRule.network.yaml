@@ -29,4 +29,3 @@ spec:
           for: 10m
           labels:
             priority: "1"
-            push_notify: "true"

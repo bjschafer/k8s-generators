@@ -348,8 +348,8 @@ class VectorImageCatalog extends Chart {
     // to let through unread.
     //
     // The vectorchord version is also bounded by immich, which checks it at
-    // startup and refuses to boot outside `>=0.3.0 <2.0.0`; the bundled
-    // pgvector must stay `>=0.7 <0.9`.
+    // startup and refuses to boot outside `>=0.3 <2`; the bundled pgvector
+    // must stay `>=0.7 <2` (immich v4, up from `<0.9` on v3).
     // renovate: datasource=docker depName=vectorchord-pg18 packageName=ghcr.io/tensorchord/cloudnative-vectorchord versioning=loose
     const vectorchordPg18 = "18.6-1.1.1";
 
@@ -581,9 +581,10 @@ class VectorPostgres extends Chart {
         extensions: [{ name: "vector" }, { name: "vchord" }],
         // Already the CRD default, but stated explicitly: this CR gets
         // renamed and recreated across a cutover, and `delete` would take the
-        // database with it. Deliberately no `version` pin on the extensions --
-        // CNPG would then run ALTER EXTENSION UPDATE, and pgvector 0.9 is
-        // outside immich's supported range.
+        // database with it. Deliberately no `version` pin on the extensions:
+        // a pin makes CNPG run ALTER EXTENSION UPDATE. That was ruled out
+        // while immich v3 rejected pgvector 0.9; v4 accepts `<2`, so a pin is
+        // possible now, just not needed yet.
         databaseReclaimPolicy: DatabaseSpecDatabaseReclaimPolicy.RETAIN,
       },
     });
@@ -632,8 +633,6 @@ class VectorPostgres extends Chart {
 }
 
 const prod = new ProdPostgres(app, "prod");
-// Export the ProdPostgres instance so other apps can register databases
-export const PROD_CLUSTER = prod;
 
 // Import database provisioning functions
 import {

@@ -121,12 +121,6 @@ export const DATABASES: DatabaseConfig[] = [
   },
 
   {
-    name: "book-club",
-    comment: "Book Club database owner",
-    appNamespace: "book-club",
-  },
-
-  {
     name: "bookorbit",
     comment: "BookOrbit database owner",
     appNamespace: "bookorbit",

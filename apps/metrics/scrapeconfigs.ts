@@ -23,7 +23,9 @@ export class ScrapeConfigs extends Chart {
         namespaceSelector: {
           matchNames: ["cert-manager"],
         },
-        endpoints: [{ port: "tcp-prometheus-servicemonitor" }],
+        // honorLabels: a certificate's own namespace is a label on the metric, which would
+        // otherwise be renamed to exported_namespace.
+        endpoints: [{ port: "http-metrics", honorLabels: true }],
         selector: {
           matchLabels: {
             "app.kubernetes.io/component": "controller",
@@ -239,21 +241,6 @@ export class ScrapeConfigs extends Chart {
       },
     });
 
-    // new VmScrapeConfig(this, "lakelair-gateway", {
-    //   metadata: {
-    //     name: "lakelair-gateway",
-    //     namespace: namespace,
-    //   },
-    //   spec: {
-    //     staticConfigs: [
-    //       {
-    //         labels: { job: "lakelair-gateway" },
-    //         targets: ["gateway.lakelair.net:9100"],
-    //       },
-    //     ],
-    //   },
-    // });
-
     new VmScrapeConfig(this, "mgt", {
       metadata: {
         name: "mgt",
@@ -348,6 +335,9 @@ export class ScrapeConfigs extends Chart {
               "jellyfin.cmdcentral.xyz:9100",
               "openbao.cmdcentral.xyz:9100",
               "plex.cmdcentral.xyz:9100",
+              // Missing until 2026-12-18, so no host alert (failed units, disk,
+              // SeafileDbDumpStale) could fire for the VM since it was built.
+              "seafile.cmdcentral.xyz:9100",
             ],
             labels: { job: "servers" },
           },
@@ -502,6 +492,8 @@ export class ScrapeConfigs extends Chart {
       { job_name: "gitlab-node", port: 9100 },
       { job_name: "gitlab-registry", port: 5001 },
       { job_name: "gitlab-workhorse", port: 9229 },
+      // Its default path mixes in slow database probes; /sidekiq is just the queues.
+      { job_name: "gitlab-exporter", port: 9168, metrics_path: "/sidekiq" },
       {
         job_name: "gitlab-rails",
         port: 443,
