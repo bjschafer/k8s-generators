@@ -17,7 +17,6 @@ spec:
           for: 15m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: TechnitiumServfailRatioHigh
           annotations:
             description: Sustained SERVFAILs usually mean the upstream forwarders are unreachable or DNSSEC validation is failing.
@@ -32,4 +31,3 @@ spec:
           for: 15m
           labels:
             priority: "0"
-            push_notify: "true"

@@ -11,7 +11,5 @@ resources:
   - Service.authentik-worker.yaml
   - Service.ldap.yaml
   - ServiceAccount.authentik.yaml
-  - VMRule.authentik.yaml
   - VMServiceScrape.authentik-server.yaml
   - VMServiceScrape.authentik-worker.yaml
-  - VMServiceScrape.authentik.yaml

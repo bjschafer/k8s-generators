@@ -19,7 +19,6 @@ spec:
           for: 1h
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: SeafileDbDumpMetricAbsent
           annotations:
             summary: No Seafile database dump metric, so dump staleness can't alert
@@ -27,4 +26,3 @@ spec:
           for: 6h
           labels:
             priority: "0"
-            push_notify: "true"

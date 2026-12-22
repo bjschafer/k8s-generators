@@ -1,0 +1,19 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  labels:
+    alerts.cmdcentral.xyz/kind: metrics
+  name: scrape
+  namespace: metrics
+spec:
+  groups:
+    - name: scrape
+      rules:
+        - alert: ScrapeTargetDown
+          annotations:
+            description: Alerts built on its metrics can't fire until it's back.
+            summary: "{{ $labels.job }} on {{ $labels.instance }} hasn't been scrapeable for 30m"
+          expr: max by (job, instance) (up{job!~"printers|klipper|etcd|technitium|statsd-exporter"}) == 0
+          for: 30m
+          labels:
+            priority: "0"

@@ -19,12 +19,3 @@ spec:
           for: 6h
           labels:
             priority: "-1"
-            push_notify: "true"
-        - alert: AlliantCollectorNotSucceeding
-          annotations:
-            summary: alliant-collector has not completed successfully in over 36 hours
-          expr: time() - kube_cronjob_status_last_successful_time{namespace="energy", cronjob="alliant-collector"} > 36 * 3600
-          for: 1h
-          labels:
-            priority: "-1"
-            push_notify: "true"

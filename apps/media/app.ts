@@ -11,7 +11,7 @@ import {
   NONROOT_SECURITY_CONTEXT_UID,
 } from "../../lib/consts";
 import { NewKustomize } from "../../lib/kustomize";
-import { Alert, PRIORITY, SEND_TO_PUSHOVER } from "../../lib/monitoring/alerts";
+import { Alert, PRIORITY } from "../../lib/monitoring/alerts";
 import { MediaApp, MediaAppProps } from "../../lib/media-app";
 import { NFSVolumeContainer } from "../../lib/nfs";
 import { OpenBaoSecret } from "../../lib/secrets";
@@ -281,7 +281,6 @@ new SeedboxPull(app, "seedbox-pull", {
 
 new Alert(app, "alerts", {
   name: "media",
-  namespace: namespace,
   rules: [
     {
       alert: "ArrDownloadClientUnavailable",
@@ -291,10 +290,7 @@ new Alert(app, "alerts", {
       // mid-outage and would restart the `for` clock.
       expr: `max by (job) ({__name__=~"(sonarr|radarr|lidarr)_system_health_issues", source="DownloadClientCheck"}) == 1`,
       for: "15m",
-      labels: {
-        priority: PRIORITY.NORMAL,
-        ...SEND_TO_PUSHOVER,
-      },
+      priority: PRIORITY.NORMAL,
       annotations: {
         summary: "{{ $labels.job }} has been unable to reach a download client for 15 minutes",
       },
@@ -309,10 +305,7 @@ new Alert(app, "alerts", {
         or {__name__=~"(sonarr|radarr|lidarr)_system_health_issues", source="IndexerStatusCheck", type="error"}
       ) == 1`,
       for: "30m",
-      labels: {
-        priority: PRIORITY.NORMAL,
-        ...SEND_TO_PUSHOVER,
-      },
+      priority: PRIORITY.NORMAL,
       annotations: {
         summary: "{{ $labels.job }} has had no usable indexers for 30 minutes",
       },
@@ -324,10 +317,7 @@ new Alert(app, "alerts", {
       // usually the same WAN blips behind ArrDownloadClientUnavailable.
       expr: `max by (job) ({__name__=~"(sonarr|radarr|lidarr)_system_health_issues", source="NotificationStatusCheck"}) == 1`,
       for: "1h",
-      labels: {
-        priority: PRIORITY.LOW,
-        ...SEND_TO_PUSHOVER,
-      },
+      priority: PRIORITY.LOW,
       annotations: {
         summary: "{{ $labels.job }} has had failing notification connections for an hour",
       },

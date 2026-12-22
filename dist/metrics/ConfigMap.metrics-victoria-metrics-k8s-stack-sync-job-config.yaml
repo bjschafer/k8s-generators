@@ -183,6 +183,11 @@ data:
             labels: {}
         labels: 
           alerts.cmdcentral.xyz/kind: metrics
+      rules: 
+        InfoInhibitor:
+          enabled: false
+        TargetDown:
+          enabled: false
       groups: 
         alertmanager.rules:
           labelRewrites:

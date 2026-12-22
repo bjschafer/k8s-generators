@@ -9,14 +9,13 @@ spec:
   groups:
     - name: versitygw
       rules:
-        - alert: VersityGWDown
+        - alert: VersityGWMetricsDown
           annotations:
             summary: VersityGW metrics pipeline is down (statsd-exporter scrape failing)
           expr: up{job="statsd-exporter", namespace="metrics-exporters"} == 0
           for: 5m
           labels:
-            priority: "1"
-            push_notify: "true"
+            priority: "0"
         - alert: VersityGWServerErrors
           annotations:
             description: 5xx responses from s3.cmdcentral.xyz sustained for 5m. Check VersityGW logs on vmhost03.
@@ -29,7 +28,6 @@ spec:
           for: 5m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: VersityGWHighLatency
           annotations:
             description: S3 requests through Caddy on vmhost03 are extremely slow. Check disk and network.

@@ -16,7 +16,6 @@ spec:
           for: 1h
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: CertificateNotReady
           annotations:
             summary: Certificate {{ $labels.name }} in {{ $labels.namespace }} is not ready
@@ -24,4 +23,11 @@ spec:
           for: 15m
           labels:
             priority: "0"
-            push_notify: "true"
+        - alert: CertManagerMetricsAbsent
+          annotations:
+            description: Usually the metrics port was renamed again. Compare the cert-manager Service with its VMServiceScrape in apps/metrics/scrapeconfigs.ts.
+            summary: No cert-manager metrics, so certificate expiry can't alert
+          expr: absent(certmanager_certificate_ready_status)
+          for: 1h
+          labels:
+            priority: "0"

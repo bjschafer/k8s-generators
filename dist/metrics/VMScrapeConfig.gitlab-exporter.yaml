@@ -1,0 +1,13 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMScrapeConfig
+metadata:
+  name: gitlab-exporter
+  namespace: metrics
+spec:
+  path: /sidekiq
+  scheme: http
+  staticConfigs:
+    - labels:
+        job: gitlab-exporter
+      targets:
+        - gitlab.cmdcentral.xyz:9168

@@ -11,13 +11,11 @@ spec:
       rules:
         - alert: HostFilesystemReadonly
           annotations:
-            summary: Filesystem on host {{ $labels.hostname }} is read-only, probable longhorn issue
+            summary: Filesystem on host {{ $labels.hostname }} was remounted read-only, probably a disk or Ceph RBD error
           expr: hostname:"k8s" AND job:"systemd-journal" AND "Remounting filesystem read-only" | stats by (hostname) count(*) logs_count | filter logs_count:>0
           for: 0m
           labels:
             priority: "0"
-            push_notify: "true"
-            severity: critical
         - alert: ContainerCpuArchUnsupported
           annotations:
             summary: "{{ $labels.namespace }}/{{ $labels.container }} image requires a newer x86-64 microarch level than the hosts support -- pin the previous image"
@@ -25,6 +23,4 @@ spec:
           for: 0m
           labels:
             priority: "0"
-            push_notify: "true"
-            severity: critical
       type: vlogs

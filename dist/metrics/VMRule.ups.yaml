@@ -16,7 +16,6 @@ spec:
           for: 0m
           labels:
             priority: "1"
-            push_notify: "true"
         - alert: UpsLowBattery
           annotations:
             summary: UPS {{ $labels.ups }} battery is below 50% ({{ $value }})
@@ -24,7 +23,6 @@ spec:
           for: 1m
           labels:
             priority: "1"
-            push_notify: "true"
         - alert: UpsHighLoad
           annotations:
             description: |-

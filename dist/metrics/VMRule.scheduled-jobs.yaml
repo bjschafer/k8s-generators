@@ -25,7 +25,6 @@ spec:
           for: 1h
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: ScheduledJobMetricAbsent
           annotations:
             summary: No scheduled job metrics from any host, so job staleness can't alert
@@ -33,4 +32,3 @@ spec:
           for: 6h
           labels:
             priority: "0"
-            push_notify: "true"

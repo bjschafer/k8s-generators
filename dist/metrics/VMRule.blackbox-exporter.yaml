@@ -15,13 +15,11 @@ spec:
           expr: probe_dns_query_succeeded < 1
           for: 15m
           labels:
-            push_notify: "true"
-            severity: warning
+            priority: "0"
         - alert: BlackboxHTTPNotReturningSuccess
           annotations:
             summary: Blackbox HTTP probes to {{ $labels.instance }} returning {{ $value }}
           expr: probe_http_status_code != 200
           for: 15m
           labels:
-            push_notify: "true"
-            severity: warning
+            priority: "0"

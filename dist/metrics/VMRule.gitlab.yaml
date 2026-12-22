@@ -9,18 +9,62 @@ spec:
   groups:
     - name: gitlab
       rules:
-        - alert: GitLabSidekiqJobsQueuedHigh
+        - alert: GitLabRedisDown
           annotations:
-            summary: GitLab Sidekiq queue {{ $labels.name }} has {{ $value }} jobs backed up
-          expr: gitlab_sidekiq_queue_size > 1000
+            summary: GitLab's Redis is down
+          expr: redis_up{job="gitlab-redis"} == 0
+          for: 5m
+          labels:
+            priority: "0"
+        - alert: GitLabPostgresDown
+          annotations:
+            summary: GitLab's Postgres is down
+          expr: pg_up{job="gitlab-postgres"} == 0
+          for: 5m
+          labels:
+            priority: "0"
+        - alert: GitLabWorkhorseHighErrorRate
+          annotations:
+            summary: GitLab route {{ $labels.route }} is returning {{ $value | humanizePercentage }} errors
+          expr: |
+            sum by (route) (job_route_method_code:gitlab_workhorse_http_request_duration_seconds_count:rate5m{code=~"5.."})
+            / sum by (route) (job_route_method_code:gitlab_workhorse_http_request_duration_seconds_count:rate5m)
+            > 0.1
+            and sum by (route) (job_route_method_code:gitlab_workhorse_http_request_duration_seconds_count:rate5m) > 0.1
+          for: 15m
+          labels:
+            priority: "0"
+        - alert: GitLabSidekiqQueueStuck
+          annotations:
+            description: Pipelines, webhooks and mail wait on this queue.
+            summary: GitLab Sidekiq queue {{ $labels.name }} is {{ $value | humanizeDuration }} behind
+          expr: max by (name) (sidekiq_queue_latency_seconds{job="gitlab-exporter"}) > 900
           for: 15m
           labels:
             priority: "0"
         - alert: GitLabSidekiqJobsFailing
           annotations:
-            summary: GitLab Sidekiq jobs failing in queue {{ $labels.queue }}
-          expr: increase(gitlab_sidekiq_jobs_failed_total[5m]) > 0
+            summary: GitLab Sidekiq jobs have been failing for 15 minutes
+          expr: increase(sidekiq_jobs_failed_total{job="gitlab-exporter"}[5m]) > 0
           for: 15m
           labels:
-            priority: "0"
-            push_notify: "true"
+            priority: "-1"
+        - alert: GitLabPumaQueueing
+          annotations:
+            summary: GitLab Puma has been queueing requests for 30 minutes
+          expr: avg_over_time(puma_queued_connections[30m]) > 1
+          labels:
+            priority: "-1"
+        - alert: GitLabPumaSaturated
+          annotations:
+            summary: GitLab Puma has had over 90% of its threads busy for an hour
+          expr: instance:puma_utilization:ratio * 100 > 90
+          for: 60m
+          labels:
+            priority: "-1"
+        - alert: GitLabPostgresDeadlocks
+          annotations:
+            summary: GitLab's Postgres hit {{ $value }} deadlocks in 5 minutes
+          expr: increase(pg_stat_database_deadlocks{job="gitlab-postgres"}[5m]) > 0
+          labels:
+            priority: "-1"

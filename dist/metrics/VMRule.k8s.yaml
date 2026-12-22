@@ -9,36 +9,23 @@ spec:
   groups:
     - name: k8s
       rules:
-        - alert: KubernetesNodeReady
+        - alert: KubernetesNodeNotReady
           annotations:
-            description: |-
-              Node {{ $labels.node }} has been unready for a long time
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes Node ready (instance {{ $labels.instance }})
+            summary: Kubernetes node {{ $labels.node }} has been NotReady for 10 minutes
           expr: kube_node_status_condition{condition="Ready",status="true"} == 0
           for: 10m
           labels:
             priority: "1"
-            push_notify: "true"
         - alert: KubernetesMemoryPressure
           annotations:
-            description: |-
-              {{ $labels.node }} has MemoryPressure condition
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes memory pressure (instance {{ $labels.instance }})
+            summary: Kubernetes node {{ $labels.node }} is under memory pressure
           expr: kube_node_status_condition{condition="MemoryPressure",status="true"} == 1
           for: 2m
           labels:
             priority: "1"
         - alert: KubernetesDiskPressure
           annotations:
-            description: |-
-              {{ $labels.node }} has DiskPressure condition
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes disk pressure (instance {{ $labels.instance }})
+            summary: Kubernetes node {{ $labels.node }} is under disk pressure
           expr: kube_node_status_condition{condition="DiskPressure",status="true"} == 1
           for: 2m
           labels:
@@ -53,62 +40,34 @@ spec:
           for: 0m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: KubernetesPersistentvolumeclaimPending
           annotations:
-            description: |-
-              PersistentVolumeClaim {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is pending
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes PersistentVolumeClaim pending (instance {{ $labels.instance }})
+            summary: PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} has been Pending for 15 minutes
           expr: kube_persistentvolumeclaim_status_phase{phase="Pending"} == 1
-          for: 2m
+          for: 15m
           labels:
             priority: "-1"
         - alert: KubernetesVolumeOutOfDiskSpace
           annotations:
-            description: |-
-              Volume is almost full (< 10% left)
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes Volume out of disk space (instance {{ $labels.instance }})
-          expr: kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes * 100 < 10
+            summary: PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} has {{ $value | printf "%.0f" }}% space left
+          expr: min by (namespace, persistentvolumeclaim) (kubelet_volume_stats_available_bytes{namespace!="postgres"} / kubelet_volume_stats_capacity_bytes{namespace!="postgres"}) * 100 < 10
           for: 2m
           labels:
             priority: "0"
         - alert: KubernetesPersistentvolumeError
           annotations:
-            description: |-
-              Persistent volume is in bad state
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes PersistentVolume error (instance {{ $labels.instance }})
+            summary: PersistentVolume {{ $labels.persistentvolume }} is {{ $labels.phase }}
           expr: kube_persistentvolume_status_phase{phase=~"Failed|Pending", job="kube-state-metrics"} > 0
           for: 15m
           labels:
-            priority: "1"
+            priority: "0"
         - alert: KubernetesStatefulsetDown
           annotations:
-            description: |-
-              A StatefulSet went down
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes StatefulSet down (instance {{ $labels.instance }})
-          expr: (kube_statefulset_status_replicas_ready / kube_statefulset_status_replicas) != 1
+            summary: StatefulSet {{ $labels.namespace }}/{{ $labels.statefulset }} is missing ready replicas
+          expr: max without (instance, pod, container, endpoint) (kube_statefulset_replicas > kube_statefulset_status_replicas_ready)
           for: 10m
           labels:
-            priority: "1"
-        - alert: KubernetesHpaScaleCapability
-          annotations:
-            description: |-
-              The maximum number of desired Pods has been hit
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes HPA scale capability (instance {{ $labels.instance }})
-          expr: kube_horizontalpodautoscaler_status_desired_replicas >= kube_horizontalpodautoscaler_spec_max_replicas
-          for: 2m
-          labels:
-            priority: "-1"
+            priority: "0"
         - alert: KubernetesPodNotHealthy
           annotations:
             description: |-
@@ -119,8 +78,7 @@ spec:
           expr: sum by (namespace, pod) (kube_pod_status_phase{phase=~"Pending|Unknown|Failed"} * on (namespace, pod) group_left () max by (namespace, pod) (kube_pod_owner{owner_kind!="Job"})) > 0
           for: 15m
           labels:
-            priority: "1"
-            push_notify: "true"
+            priority: "0"
         - alert: CronJobNotSucceeding
           annotations:
             description: |
@@ -133,8 +91,8 @@ spec:
             summary: CronJob {{ $labels.namespace }}/{{ $labels.cronjob }} hasn't succeeded in {{ $value | humanizeDuration }}
           expr: |
             time() - (
-              kube_cronjob_status_last_successful_time{cronjob!~"alliant-collector|pg-dump"}
-              or on (namespace, cronjob) kube_cronjob_created{cronjob!~"alliant-collector|pg-dump"}
+              kube_cronjob_status_last_successful_time{cronjob!="pg-dump"}
+              or on (namespace, cronjob) kube_cronjob_created{cronjob!="pg-dump"}
             )
             > on (namespace, cronjob) clamp_min(
               2 * (
@@ -148,7 +106,6 @@ spec:
           for: 1h
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: KubernetesPodCrashLooping
           annotations:
             description: |-
@@ -160,7 +117,6 @@ spec:
           for: 5m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: KubernetesPodCrashLoopBackOffSustained
           annotations:
             description: |-
@@ -171,7 +127,6 @@ spec:
           for: 30m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: KubernetesDeploymentReplicasUnavailable
           annotations:
             description: |-
@@ -183,59 +138,39 @@ spec:
           for: 15m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: KubernetesDeploymentGenerationMismatch
           annotations:
-            description: |-
-              A Deployment has failed but has not been rolled back.
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes Deployment generation mismatch (instance {{ $labels.instance }})
+            description: The controller hasn't observed the latest generation in 10 minutes.
+            summary: Deployment {{ $labels.namespace }}/{{ $labels.deployment }} spec change hasn't been picked up
           expr: kube_deployment_status_observed_generation != kube_deployment_metadata_generation
           for: 10m
           labels:
-            priority: "1"
+            priority: "0"
         - alert: KubernetesStatefulsetGenerationMismatch
           annotations:
-            description: |-
-              A StatefulSet has failed but has not been rolled back.
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes StatefulSet generation mismatch (instance {{ $labels.instance }})
+            description: The controller hasn't observed the latest generation in 10 minutes.
+            summary: StatefulSet {{ $labels.namespace }}/{{ $labels.statefulset }} spec change hasn't been picked up
           expr: kube_statefulset_status_observed_generation != kube_statefulset_metadata_generation
           for: 10m
           labels:
-            priority: "1"
+            priority: "0"
         - alert: KubernetesStatefulsetUpdateNotRolledOut
           annotations:
-            description: |-
-              StatefulSet update has not been rolled out.
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes StatefulSet update not rolled out (instance {{ $labels.instance }})
+            summary: StatefulSet {{ $labels.namespace }}/{{ $labels.statefulset }} update hasn't rolled out
           expr: max without (revision) (kube_statefulset_status_current_revision unless kube_statefulset_status_update_revision) * (kube_statefulset_replicas != kube_statefulset_status_replicas_updated)
           for: 10m
           labels:
             priority: "0"
         - alert: KubernetesDaemonsetRolloutStuck
           annotations:
-            description: |-
-              Some Pods of DaemonSet are not scheduled or not ready
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes DaemonSet rollout stuck (instance {{ $labels.instance }})
+            summary: DaemonSet {{ $labels.namespace }}/{{ $labels.daemonset }} has pods missing or not ready
           expr: kube_daemonset_status_number_ready / kube_daemonset_status_desired_number_scheduled * 100 < 100 or kube_daemonset_status_desired_number_scheduled - kube_daemonset_status_current_number_scheduled > 0
           for: 10m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: KubernetesDaemonsetMisscheduled
           annotations:
-            description: |-
-              Some DaemonSet Pods are running where they are not supposed to run
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes DaemonSet misscheduled (instance {{ $labels.instance }})
+            summary: DaemonSet {{ $labels.namespace }}/{{ $labels.daemonset }} is running where it shouldn't be
           expr: kube_daemonset_status_number_misscheduled > 0
           for: 15m
           labels:
@@ -253,15 +188,12 @@ spec:
             priority: "1"
         - alert: KubernetesApiClientErrors
           annotations:
-            description: |-
-              Kubernetes API client is experiencing high error rate
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Kubernetes API client errors (instance {{ $labels.instance }})
+            description: Usually a controller stuck in a retry loop. Break it down with rest_client_requests_total by (code, method).
+            summary: "{{ $value | humanize }}% of Kubernetes API requests from {{ $labels.job }} on {{ $labels.instance }} are failing"
           expr: (sum(rate(rest_client_requests_total{code=~"(4|5)..",job!="metrics-victoria-metrics-operator"}[1m])) by (instance, job) / sum(rate(rest_client_requests_total[1m])) by (instance, job)) * 100 > 1
           for: 20m
           labels:
-            priority: "1"
+            priority: "0"
         - alert: KubernetesClientCertificateExpiresNextWeek
           annotations:
             description: |-
@@ -275,18 +207,6 @@ spec:
           for: 0m
           labels:
             priority: "0"
-        - alert: KubernetesApiServerLatency
-          annotations:
-            description: |-
-              Kubernetes API server has a 99th percentile latency of {{ $value }} seconds for {{ $labels.verb }}.
-
-              VALUE = {{ $value }}
-              LABELS = {{ $labels }}
-            summary: Kubernetes API server latency
-          expr: histogram_quantile(0.99, sum(rate(apiserver_request_latencies_bucket{subresource!="log",verb!~"(?:CONNECT|WATCHLIST|WATCH|PROXY)"} [10m])) WITHOUT (instance, resource)) / 1e+06 > 1
-          for: 2m
-          labels:
-            priority: "0"
         - alert: KubeRebootRequired
           annotations:
             description: Machine(s) require being rebooted, probably due to kernel update.
@@ -296,7 +216,6 @@ spec:
           for: 4h
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: KubeletVersionSkew
           annotations:
             summary: "{{ $value }} nodes are not running the same kubelet version as the others"
@@ -304,12 +223,10 @@ spec:
           for: 1h
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: KubernetesPodCpuThrottling
           annotations:
-            summary: Pod {{ $labels.pod }} in {{ $labels.namespace }} seeing 25% of CFS periods throttled.
-          expr: increase(container_cpu_cfs_throttled_periods_total{}[5m]) / increase(container_cpu_cfs_periods_total{}[5m]) * 100 > 25
+            summary: '{{ $labels.container }} in {{ $labels.namespace }}/{{ $labels.pod }} is CPU throttled {{ $value | printf "%.0f" }}% of the time'
+          expr: increase(container_cpu_cfs_throttled_periods_total{container!=""}[5m]) / increase(container_cpu_cfs_periods_total{container!=""}[5m]) * 100 > 25
           for: 30m
           labels:
             priority: "0"
-            push_notify: "true"

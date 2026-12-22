@@ -67,6 +67,12 @@ new HelmApp(app, "stack", {
       },
     },
     defaultRules: {
+      rules: {
+        // ours is ScrapeTargetDown in alerts.ts, which leaves out the printers
+        TargetDown: { enabled: false },
+        // only useful with the info-level inhibit rule from kube-prometheus, which we don't have
+        InfoInhibitor: { enabled: false },
+      },
       groups: {
         // k3s doesn't run kube-scheduler
         // group names must match victoria-metrics-k8s-stack's default rule

@@ -11,20 +11,18 @@ spec:
       rules:
         - alert: VeleroBackupPartialFailures
           annotations:
-            message: Velero backup {{ $labels.schedule }} has partially failed backups.
+            summary: Velero schedule {{ $labels.schedule }} had a partially failed backup
           expr: sum by (schedule) (increase(velero_backup_partial_failure_total{schedule!=""}[1h])) > 0
           for: 0m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: VeleroBackupFailures
           annotations:
-            message: Velero backup {{ $labels.schedule }} has failed backups.
+            summary: Velero schedule {{ $labels.schedule }} had a failed backup
           expr: sum by (schedule) (increase(velero_backup_failure_total{schedule!=""}[1h])) > 0
           for: 0m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: VeleroBackupStaleDaily
           annotations:
             summary: Velero schedule {{ $labels.schedule }} hasn't had a successful backup in 2 days
@@ -32,7 +30,6 @@ spec:
           for: 1h
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: VeleroBackupStaleWeekly
           annotations:
             summary: Velero schedule {{ $labels.schedule }} hasn't had a successful backup in 8 days
@@ -40,4 +37,3 @@ spec:
           for: 1h
           labels:
             priority: "0"
-            push_notify: "true"

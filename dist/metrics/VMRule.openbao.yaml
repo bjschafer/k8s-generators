@@ -21,7 +21,6 @@ spec:
           for: 1h
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: OpenBaoSnapshotMetricAbsent
           annotations:
             summary: No OpenBao off-site snapshot metric, so snapshot staleness can't alert
@@ -29,4 +28,3 @@ spec:
           for: 6h
           labels:
             priority: "0"
-            push_notify: "true"

@@ -18,19 +18,19 @@ spec:
             summary: Host {{ $labels.instance }} out of memory
           expr: |
             (
-                node_memory_MemAvailable_bytes
-                +
-                node_zfs_arc_size
+              node_memory_MemAvailable_bytes
+              + (node_zfs_arc_size or node_memory_MemAvailable_bytes * 0)
             )
-            /
-            node_memory_MemTotal_bytes * 100 < 10
+            / node_memory_MemTotal_bytes * 100 < 10
           for: 2m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: HostMemoryUnderMemoryPressure
           annotations:
-            description: '"The node is under heavy memory pressure. High rate of major page faults\n VALUE = {{ $value }}\n LABELS = {{ $labels }}"'
+            description: |-
+              The node is under heavy memory pressure. High rate of major page faults
+                VALUE = {{ $value }}
+                LABELS = {{ $labels }}
             summary: Host memory under memory pressure (instance {{ $labels.instance }})
           expr: rate(node_vmstat_pgmajfault[1m]) > 1000
           for: 2m
@@ -62,31 +62,12 @@ spec:
           for: 2m
           labels:
             priority: "0"
-        - alert: HostInodesWillFillIn24Hours
-          annotations:
-            description: |-
-              Filesystem is predicted to run out of inodes within the next 24 hours at current write rate
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Host inodes will fill in 24 hours (instance {{ $labels.instance }})
-          expr: node_filesystem_files_free{} / node_filesystem_files{} * 100 < 10 and predict_linear(node_filesystem_files_free{}[1h], 24 * 3600) < 0 and ON (instance, device, mountpoint) node_filesystem_readonly{} == 0
-          for: 2m
-          labels:
-            priority: "-1"
-        - alert: HostDiskWillFillIn24Hours
-          annotations:
-            description: '"Filesystem is predicted to run out of space within the next 24 hours at current write rate\n VALUE = {{ $value }}\n LABELS = {{ $labels }}"'
-            summary: Host disk will fill in 24 hours (instance {{ $labels.instance }})
-          expr: |-
-            (node_filesystem_avail_bytes * 100) / node_filesystem_size_bytes < 10 and ON (instance, device, mountpoint) predict_linear(node_filesystem_avail_bytes{
-                fstype!="tmpfs"}[1h], 24 * 3600) < 0
-            and ON (instance, device, mountpoint) node_filesystem_readonly == 0
-          for: 2m
-          labels:
-            priority: "-1"
         - alert: HostUnusualDiskReadLatency
           annotations:
-            description: '"Disk latency is growing (read operations > 100ms)\n VALUE = {{ $value }}\n LABELS = {{ $labels }}"'
+            description: |-
+              Disk latency is growing (read operations > 100ms)
+                VALUE = {{ $value }}
+                LABELS = {{ $labels }}
             summary: Host unusual disk read latency (instance {{ $labels.instance }})
           expr: rate(node_disk_read_time_seconds_total[1m]) / rate(node_disk_reads_completed_total[1m]) > 0.1 and rate(node_disk_reads_completed_total[1m]) > 0
           for: 20m
@@ -94,7 +75,10 @@ spec:
             priority: "-1"
         - alert: HostUnusualDiskWriteLatency
           annotations:
-            description: '"Disk latency is growing (write operations > 100ms)\n VALUE = {{ $value }}\n LABELS = {{ $labels }}"'
+            description: |-
+              Disk latency is growing (write operations > 100ms)
+                VALUE = {{ $value }}
+                LABELS = {{ $labels }}
             summary: Host unusual disk write latency (instance {{ $labels.instance }})
           expr: rate(node_disk_write_time_seconds_total[1m]) / rate(node_disk_writes_completed_total[1m]) > 0.1 and rate(node_disk_writes_completed_total[1m]) > 0
           for: 20m
@@ -102,20 +86,23 @@ spec:
             priority: "-1"
         - alert: HostHighIOPS
           annotations:
-            description: '"Host has more than 5k combined IOPS\n VALUE = {{ $value }}\n LABELS = {{ $labels }}"'
-            summary: '"Host {{ $labels.instance }} high total IOPS (>5000)'
+            description: |-
+              Host has more than 5k combined IOPS
+                VALUE = {{ $value }}
+                LABELS = {{ $labels }}
+            summary: Host {{ $labels.instance }} high total IOPS (>5000)
           expr: sum by (instance) (irate(node_disk_writes_completed_total{device=~"[a-z]+|nvme[0-9]+n[0-9]+"}[5m])) + sum by (instance) (irate(node_disk_reads_completed_total{device=~"[a-z]+|nvme[0-9]+n[0-9]+"}[5m])) > 5000
           for: 15m
           labels:
-            priority: "0"
+            priority: "-1"
         - alert: HostHighCpuLoad
           annotations:
             description: |-
-              CPU load is > 80%
-                VALUE = {{ $value }}
+              VALUE = {{ $value }}
                 LABELS = {{ $labels }}
-            summary: Host high CPU load (instance {{ $labels.instance }})
-          expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 80
+            summary: Host {{ $labels.instance }} CPU above 80% for 30 minutes
+          expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+          for: 30m
           labels:
             priority: "0"
         - alert: HostCpuStealNoisyNeighbor
@@ -126,6 +113,7 @@ spec:
                 LABELS = {{ $labels }}
             summary: Host CPU steal noisy neighbor (instance {{ $labels.instance }})
           expr: avg by(instance) (rate(node_cpu_seconds_total{mode="steal"}[5m])) * 100 > 10
+          for: 15m
           labels:
             priority: "-1"
         - alert: HostContextSwitching
@@ -156,11 +144,8 @@ spec:
             priority: "-1"
         - alert: HostSystemdServiceCrashed
           annotations:
-            description: |-
-              systemd service crashed
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Host systemd service crashed (instance {{ $labels.instance }})
+            description: "Check on the host: systemctl status {{ $labels.name }} and journalctl -u {{ $labels.name }}"
+            summary: "{{ $labels.name }} failed on {{ $labels.instance }}"
           expr: |-
             node_systemd_unit_state{
                 state="failed",
@@ -172,7 +157,7 @@ spec:
             } == 1
           for: 1h
           labels:
-            priority: "-1"
+            priority: "0"
         - alert: HostOomKillDetected
           annotations:
             description: |-
@@ -183,7 +168,6 @@ spec:
           expr: increase(node_vmstat_oom_kill{job!="node-exporter"}[1m]) > 0
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: HostNetworkInterfaceSaturated
           annotations:
             description: |-
@@ -204,17 +188,5 @@ spec:
                 )
             ) / node_network_speed_bytes{device!~"tap.*",job!="vmhost"} > 0.8 < 10000
           for: 10m
-          labels:
-            priority: "-1"
-            push_notify: "true"
-        - alert: HostRequiresReboot
-          annotations:
-            description: |-
-              {{ $labels.instance }} requires a reboot.
-                VALUE = {{ $value }}
-                LABELS = {{ $labels }}
-            summary: Host requires reboot (instance {{ $labels.instance }})
-          expr: kured_reboot_required > 0
-          for: 4h
           labels:
             priority: "-1"

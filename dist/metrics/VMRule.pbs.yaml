@@ -20,7 +20,6 @@ spec:
           for: 1h
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: PbsBackupMetricAbsent
           annotations:
             summary: No PBS backup metric from any host, so backup staleness can't alert
@@ -28,4 +27,3 @@ spec:
           for: 6h
           labels:
             priority: "0"
-            push_notify: "true"

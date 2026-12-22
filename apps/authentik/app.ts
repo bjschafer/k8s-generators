@@ -11,10 +11,6 @@ import {
 import { Construct } from "constructs";
 import { basename } from "path";
 import { KubeClusterRole, KubeClusterRoleBinding } from "../../imports/k8s";
-import {
-  VmServiceScrape,
-  VmServiceScrapeSpecEndpointsScheme,
-} from "../../imports/operator.victoriametrics.com";
 import { AppPlus } from "../../lib/app-plus";
 import { NewArgoApp } from "../../lib/argo";
 import {
@@ -25,7 +21,7 @@ import {
 } from "../../lib/consts";
 import { NewKustomize } from "../../lib/kustomize";
 import { WellKnownLabels } from "../../lib/labels";
-import { CmdcentralServiceMonitor, MonitoringRule } from "../../lib/monitoring/victoriametrics";
+import { CmdcentralServiceMonitor } from "../../lib/monitoring/victoriametrics";
 import { OpenBaoSecret } from "../../lib/secrets";
 import { AuthentikBranding, BLUEPRINT_MOUNT_PATH, MEDIA_MOUNT_PATH } from "./branding";
 
@@ -324,56 +320,6 @@ class AuthentikMonitoring extends Chart {
         [WellKnownLabels.Component]: "worker",
       },
       portName: "metrics",
-    });
-
-    // VictoriaMetrics Service Scrape
-    new VmServiceScrape(this, "vm-service-scrape", {
-      metadata: {
-        name: "authentik",
-        namespace: namespace,
-      },
-      spec: {
-        selector: {
-          matchLabels: {
-            [WellKnownLabels.Name]: "authentik",
-            [WellKnownLabels.Component]: "server",
-          },
-        },
-        endpoints: [
-          {
-            port: "metrics",
-            interval: "30s",
-            path: "/metrics",
-            scheme: VmServiceScrapeSpecEndpointsScheme.HTTP,
-          },
-        ],
-      },
-    });
-
-    // VictoriaMetrics Rules -- MonitoringRule places the VMRule in the metrics
-    // namespace and labels it so the VMAlert instance there selects it.
-    new MonitoringRule(this, "vm-rule", {
-      name: "authentik",
-      ruleGroups: [
-        {
-          name: "authentik",
-          rules: [
-            {
-              alert: "AuthentikOutpostDown",
-              expr: 'up{job="authentik-outpost"} == 0',
-              for: "5m",
-              labels: {
-                severity: "warning",
-              },
-              annotations: {
-                summary: "Authentik outpost is down",
-                description:
-                  "Authentik outpost {{ $labels.instance }} has been down for more than 5 minutes.",
-              },
-            },
-          ],
-        },
-      ],
     });
   }
 }

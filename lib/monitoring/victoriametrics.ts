@@ -3,6 +3,7 @@ import {
   VmPodScrape,
   VmRule,
   VmRuleSpecGroups,
+  VmRuleSpecGroupsRules,
   VmServiceScrape,
   VmServiceScrapeSpec,
 } from "../../imports/operator.victoriametrics.com";
@@ -69,9 +70,14 @@ export class CmdcentralPodMonitor extends Chart {
   }
 }
 
+export interface RecordingRule extends Omit<VmRuleSpecGroupsRules, "alert" | "record"> {
+  readonly record: string;
+}
+
 export interface MonitoringRuleProps {
   name: string;
-  ruleGroups: VmRuleSpecGroups[];
+  /** Recording rules only. Alerts go through `Alert` (./alerts), which makes them name a route. */
+  ruleGroups: (Omit<VmRuleSpecGroups, "rules"> & { rules: RecordingRule[] })[];
   /**
    * Extra labels for the VMRule. Merged on top of the defaults, winning on key
    * collision.
@@ -80,18 +86,17 @@ export interface MonitoringRuleProps {
 }
 
 /**
- * Namespace that every VMRule must live in to be evaluated.
+ * Namespace that a VMRule must live in to be evaluated, by the VMAlert that reads it.
  *
- * The `metrics` VMAlert sets `ruleSelector` but leaves `ruleNamespaceSelector`
- * nil. In the VM operator's selector logic `selectAllByDefault: true` only
- * means "all namespaces" when *both* selectors are nil -- once `ruleSelector`
- * is set, the nil namespace selector falls back to its default meaning of "the
- * VMAlert's own namespace". So a VMRule outside `metrics` is never selected by
- * any VMAlert, the operator leaves `.status.updateStatus` unset (or marks it
- * `ignored`), and ArgoCD's VM operator health check parks the whole app on
- * "Progressing" forever.
+ * Both VMAlerts set `ruleSelector` but leave `ruleNamespaceSelector` nil. In the
+ * VM operator's selector logic `selectAllByDefault: true` only means "all
+ * namespaces" when *both* selectors are nil -- once `ruleSelector` is set, the
+ * nil namespace selector falls back to its default meaning of "the VMAlert's own
+ * namespace". A VMRule anywhere else is never evaluated, and nothing says so: the
+ * media alerts sat in `media` from 2026-10-10 to 2026-12-21 with an `operational`
+ * status and a Synced/Healthy app, and never ran once.
  */
-const RULE_NAMESPACE = "metrics";
+export const RULE_NAMESPACE = { metrics: "metrics", logs: "logs" } as const;
 
 export class MonitoringRule extends Chart {
   constructor(scope: Construct, id: string, props: MonitoringRuleProps) {
@@ -100,7 +105,7 @@ export class MonitoringRule extends Chart {
     new VmRule(this, "rule", {
       metadata: {
         name: props.name,
-        namespace: RULE_NAMESPACE,
+        namespace: RULE_NAMESPACE.metrics,
         labels: {
           // Matches the `metrics` VMAlert's ruleSelector.
           "alerts.cmdcentral.xyz/kind": "metrics",

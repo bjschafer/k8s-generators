@@ -5,7 +5,8 @@ metadata:
   namespace: metrics
 spec:
   endpoints:
-    - port: tcp-prometheus-servicemonitor
+    - honorLabels: true
+      port: http-metrics
   namespaceSelector:
     matchNames:
       - cert-manager

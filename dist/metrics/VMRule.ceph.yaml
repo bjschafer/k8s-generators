@@ -22,7 +22,6 @@ spec:
           for: 15m
           labels:
             priority: "1"
-            push_notify: "true"
         - alert: CephHealthCheckError
           annotations:
             description: |
@@ -33,18 +32,16 @@ spec:
           for: 5m
           labels:
             priority: "1"
-            push_notify: "true"
         - alert: CephHealthCheckWarning
           annotations:
             description: |
               Ceph health check {{ $labels.name }} has been failing for 15m.
               Detail: ceph health detail
             summary: Ceph {{ $labels.name }} (HEALTH_WARN)
-          expr: ceph_health_detail{severity="HEALTH_WARN", name!~"DAEMON_OLD_VERSION|OSD_UPGRADE_FINISHED|TELEMETRY_CHANGED"} > 0
+          expr: ceph_health_detail{severity="HEALTH_WARN", name!~"DAEMON_OLD_VERSION|OSD_UPGRADE_FINISHED|TELEMETRY_CHANGED|OSD_DOWN|OSD_HOST_DOWN"} > 0
           for: 15m
           labels:
             priority: "0"
-            push_notify: "true"
         - alert: CephState
           annotations:
             description: |
@@ -56,30 +53,22 @@ spec:
           for: 5m
           labels:
             priority: "1"
-            push_notify: "true"
         - alert: CephOsdDown
           annotations:
-            description: |
-              Ceph Object Storage Daemon Down
-                VALUE = {{ $value }}
-                LABELS = {{ $labels}}
-            summary: Ceph OSD Down (instance {{ $labels.instance }})
+            description: "Detail: ceph osd tree down"
+            summary: Ceph {{ $labels.ceph_daemon }} is down
           expr: ceph_osd_up == 0
           for: 5m
           labels:
-            push_notify: "true"
-            severity: critical
+            priority: "0"
         - alert: CephOsdLowSpace
           annotations:
-            description: |
-              Ceph Object Storage Daemon is running out of space. Please add more disks.
-                VALUE = {{ $value }}
-                LABELS = {{ $labels}}
-            summary: Ceph OSD low space
+            description: Raw capacity across all OSDs. Ceph stops accepting writes at 95%.
+            summary: Ceph is {{ $value | humanizePercentage }} full
           expr: 1 - (sum by (job) ((ceph_cluster_total_bytes - ceph_cluster_total_used_bytes) / clamp_min(ceph_cluster_total_bytes, 1))) > 0.9
           for: 30m
           labels:
-            severity: warning
+            priority: "0"
         - alert: CephOsdFlagNoRebalanceSet
           annotations:
             description: Did you forget to unset it after a reboot?
@@ -87,16 +76,11 @@ spec:
           expr: max(ceph_osd_flag_norebalance) by (instance) > 0
           for: 60m
           labels:
-            push_notify: "true"
-            severity: critical
+            priority: "0"
         - alert: CephHighOsdLatency
           annotations:
-            description: |
-              Ceph OSD latency is high. Please check if it's stuck in a weird state
-                VALUE = {{ $value }}
-                LABELS = {{ $labels}}
-            summary: Ceph high OSD latency (instance {{ $labels.instance }})
+            summary: Ceph {{ $labels.ceph_daemon }} apply latency is {{ $value }}ms
           expr: ceph_osd_apply_latency_ms > 2000
           for: 1m
           labels:
-            severity: warning
+            priority: "-1"

@@ -1,32 +1,28 @@
 import { Construct } from "constructs";
 import heredoc from "tsheredoc";
-import { Alert, PRIORITY, runbookUrl, SEND_TO_PUSHOVER } from "../../lib/monitoring/alerts";
-import { namespace } from "./app";
+import { Alert, PRIORITY, runbookUrl } from "../../lib/monitoring/alerts";
 
 export function addAlerts(scope: Construct, id: string): void {
   new Alert(scope, `${id}-argo`, {
     name: "argo",
-    namespace: namespace,
     rules: [
       {
+        // argocd itself is manual-sync on purpose, so it sits OutOfSync after every chart
+        // bump until someone syncs it. Everything else self-heals within minutes; 30m rides
+        // out an argo-cd upgrade, which leaves every app unsynced for ~15 (2026-12-19).
         alert: "ArgoAppNotSynced",
-        expr: `count by (name) (argocd_app_info{sync_status!="Synced"}) > 0`,
-        for: "15m",
-        labels: {
-          severity: "warning",
-        },
+        expr: `count by (name) (argocd_app_info{sync_status!="Synced", name!="argocd"}) > 0`,
+        for: "30m",
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Argo app {{ $labels.name }} not synced for at least 15 minutes",
+          summary: "Argo app {{ $labels.name }} not synced for at least 30 minutes",
         },
       },
       {
         alert: "ArgoImageUpdaterFailedUpdates",
         expr: `increase(argocd_image_updater_images_errors_total[5m]) > 0`,
         for: "15m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "Argo app {{ $labels.application }} failing to autoupdate",
         },
@@ -36,7 +32,6 @@ export function addAlerts(scope: Construct, id: string): void {
 
   new Alert(scope, `${id}-ceph`, {
     name: "ceph",
-    namespace: namespace,
     rules: [
       {
         // Every other rule in this group is a comparison, so all of them evaluate to
@@ -48,10 +43,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "CephMetricsAbsent",
         expr: `absent(ceph_osd_up)`,
         for: "15m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
           summary: "Ceph metrics missing -- all Ceph alerting is blind",
           description: heredoc`
@@ -71,10 +63,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "CephHealthCheckError",
         expr: `ceph_health_detail{severity="HEALTH_ERR"} > 0`,
         for: "5m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
           summary: "Ceph {{ $labels.name }} (HEALTH_ERR)",
           description: heredoc`
@@ -87,14 +76,12 @@ export function addAlerts(scope: Construct, id: string): void {
         // Excluded checks are lifecycle noise rather than faults: DAEMON_OLD_VERSION
         // and OSD_UPGRADE_FINISHED both trip during the routine kured/system-upgrade
         // rolling reboots, and TELEMETRY_CHANGED just means the telemetry prompt
-        // changed. RECENT_CRASH is deliberately NOT excluded -- crashes should page.
+        // changed. OSD_DOWN and OSD_HOST_DOWN are CephOsdDown's job, which names the
+        // OSD. RECENT_CRASH is deliberately NOT excluded -- crashes should page.
         alert: "CephHealthCheckWarning",
-        expr: `ceph_health_detail{severity="HEALTH_WARN", name!~"DAEMON_OLD_VERSION|OSD_UPGRADE_FINISHED|TELEMETRY_CHANGED"} > 0`,
+        expr: `ceph_health_detail{severity="HEALTH_WARN", name!~"DAEMON_OLD_VERSION|OSD_UPGRADE_FINISHED|TELEMETRY_CHANGED|OSD_DOWN|OSD_HOST_DOWN"} > 0`,
         for: "15m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "Ceph {{ $labels.name }} (HEALTH_WARN)",
           description: heredoc`
@@ -116,10 +103,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "CephState",
         expr: `(ceph_health_status != 0) unless on () (max(ceph_health_detail) > 0)`,
         for: "5m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
           summary: "Ceph unhealthy, no named health check to explain it",
           description: heredoc`
@@ -138,43 +122,27 @@ export function addAlerts(scope: Construct, id: string): void {
         // that length without degrading; 5m drops all of it and still pages within
         // minutes for an OSD that is actually gone.
         for: "5m",
-        labels: {
-          severity: "critical",
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Ceph OSD Down (instance {{ $labels.instance }})",
-          description: heredoc`
-            Ceph Object Storage Daemon Down
-              VALUE = {{ $value }}
-              LABELS = {{ $labels}}
-            `,
+          summary: "Ceph {{ $labels.ceph_daemon }} is down",
+          description: "Detail: ceph osd tree down",
         },
       },
       {
         alert: "CephOsdLowSpace",
         expr: `1 - (sum by (job) ((ceph_cluster_total_bytes - ceph_cluster_total_used_bytes) / clamp_min(ceph_cluster_total_bytes, 1))) > 0.9`,
         for: "30m",
-        labels: {
-          severity: "warning",
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Ceph OSD low space",
-          description: heredoc`
-            Ceph Object Storage Daemon is running out of space. Please add more disks.
-              VALUE = {{ $value }}
-              LABELS = {{ $labels}}
-            `,
+          summary: "Ceph is {{ $value | humanizePercentage }} full",
+          description: "Raw capacity across all OSDs. Ceph stops accepting writes at 95%.",
         },
       },
       {
         alert: "CephOsdFlagNoRebalanceSet",
         expr: `max(ceph_osd_flag_norebalance) by (instance) > 0`,
         for: "60m",
-        labels: {
-          severity: "critical",
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "Ceph OSD norebalance flag set for 60m",
           description: "Did you forget to unset it after a reboot?",
@@ -184,16 +152,9 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "CephHighOsdLatency",
         expr: `ceph_osd_apply_latency_ms > 2000`,
         for: "1m",
-        labels: {
-          severity: "warning",
-        },
+        priority: PRIORITY.LOW,
         annotations: {
-          summary: "Ceph high OSD latency (instance {{ $labels.instance }})",
-          description: heredoc`
-            Ceph OSD latency is high. Please check if it's stuck in a weird state
-              VALUE = {{ $value }}
-              LABELS = {{ $labels}}
-            `,
+          summary: "Ceph {{ $labels.ceph_daemon }} apply latency is {{ $value }}ms",
         },
       },
     ],
@@ -201,7 +162,6 @@ export function addAlerts(scope: Construct, id: string): void {
 
   new Alert(scope, `${id}-externalsecrets`, {
     name: "externalsecrets",
-    namespace: namespace,
     rules: [
       {
         alert: "ExternalSecretSyncFailed",
@@ -211,10 +171,7 @@ export function addAlerts(scope: Construct, id: string): void {
         // plain `namespace` is always the controller's (external-secrets).
         expr: `externalsecret_status_condition{condition="Ready",status="False"} == 1`,
         for: "15m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "ExternalSecret {{ $labels.name }} in {{ $labels.exported_namespace }} failed to sync",
@@ -225,24 +182,21 @@ export function addAlerts(scope: Construct, id: string): void {
 
   new Alert(scope, `${id}-energy`, {
     name: "energy",
-    namespace: namespace,
     rules: [
       {
         // The gauge is a timestamp rather than a lag on purpose: the lag is
         // derived here, so it keeps climbing even if the collector stops
         // emitting entirely. A lag gauge would freeze at its last good value
-        // and go quiet in exactly the case worth paging about.
+        // and go quiet in exactly the case worth noticing.
         //
         // Alliant publishes ~4 days in arrears normally, so 8 days is roughly
         // two missed collections -- late enough not to fire on their routine
         // slowness, early enough to notice before a month of data is missing.
+        // A collector that stops working pages through CronJobNotSucceeding.
         alert: "AlliantUsageDataStale",
         expr: `(time() - alliant_last_data_timestamp_seconds) / 86400 > 8`,
         for: "6h",
-        labels: {
-          priority: PRIORITY.LOW,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.LOW,
         annotations: {
           summary: "Alliant usage data is {{ $value | humanize }} days old",
           description: heredoc`
@@ -251,36 +205,17 @@ export function addAlerts(scope: Construct, id: string): void {
             `,
         },
       },
-      {
-        // Distinct from the staleness alert and deliberately faster: this fires
-        // on the mechanism (the CronJob) rather than the data, so a broken
-        // collector is visible a day before the data itself looks old.
-        alert: "AlliantCollectorNotSucceeding",
-        expr: `time() - kube_cronjob_status_last_successful_time{namespace="energy", cronjob="alliant-collector"} > 36 * 3600`,
-        for: "1h",
-        labels: {
-          priority: PRIORITY.LOW,
-          ...SEND_TO_PUSHOVER,
-        },
-        annotations: {
-          summary: "alliant-collector has not completed successfully in over 36 hours",
-        },
-      },
     ],
   });
 
   new Alert(scope, `${id}-certmanager`, {
     name: "certmanager",
-    namespace: namespace,
     rules: [
       {
         alert: "CertificateExpiringSoon",
         expr: "(certmanager_certificate_expiration_timestamp_seconds - time()) / 86400 < 14",
         for: "1h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             'Certificate {{ $labels.name }} in {{ $labels.namespace }} expires in {{ $value | printf "%.0f" }} days',
@@ -290,12 +225,22 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "CertificateNotReady",
         expr: `certmanager_certificate_ready_status{condition="False"} == 1`,
         for: "15m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "Certificate {{ $labels.name }} in {{ $labels.namespace }} is not ready",
+        },
+      },
+      {
+        // Both rules above were dead until 2026-12-21: a chart bump had renamed the metrics
+        // port, so the scrape matched nothing, and a comparison against no data is not true.
+        alert: "CertManagerMetricsAbsent",
+        expr: `absent(certmanager_certificate_ready_status)`,
+        for: "1h",
+        priority: PRIORITY.NORMAL,
+        annotations: {
+          summary: "No cert-manager metrics, so certificate expiry can't alert",
+          description:
+            "Usually the metrics port was renamed again. Compare the cert-manager Service with its VMServiceScrape in apps/metrics/scrapeconfigs.ts.",
         },
       },
     ],
@@ -303,16 +248,12 @@ export function addAlerts(scope: Construct, id: string): void {
 
   new Alert(scope, `${id}-database`, {
     name: "database",
-    namespace: namespace,
     rules: [
       {
         alert: "CNPGVolumeAlmostFull",
         expr: `max by(persistentvolumeclaim) (1 - kubelet_volume_stats_available_bytes{namespace="postgres"} / kubelet_volume_stats_capacity_bytes{namespace="postgres"}) > 0.85`,
         for: "15m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "CNPG volume {{ $labels.persistentvolumeclaim }} is > 85% full",
         },
@@ -321,24 +262,40 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "CNPGMaxConnectionsReached",
         expr: `100 * sum by (pod) (cnpg_backends_total{namespace="postgres"}) / sum by (pod) (cnpg_pg_settings_setting{name="max_connections", namespace="postgres"}) > 90`,
         for: "5m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "CNPG pod {{ $labels.pod }}'s connections are > 90% used",
         },
       },
       {
+        // CNPG exports no per-cluster health gauge (this used to query one that has never
+        // existed), so count instances: every instance owns a `<cluster>-<n>` PVC whether
+        // or not it's running, and each running one reports cnpg_collector_up. The
+        // last_over_time keeps a cluster in scope for 6h after its last instance stops,
+        // and drops a retired one whose PVCs are still around.
+        //
+        // Backtested over 30 days at 10m: two cluster rebuilds, the immich pg_upgrade,
+        // and a 32m immich-1 outage on 2026-12-08 that nothing reported.
         alert: "CNPGClusterNotHealthy",
-        expr: `cnpg_cluster_instances_status{status!="ready"} > 0`,
-        for: "5m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          ...SEND_TO_PUSHOVER,
-        },
+        expr: heredoc`
+          count by (cluster) (
+            label_replace(
+              kube_persistentvolumeclaim_info{namespace="postgres", persistentvolumeclaim=~".+-[0-9]+"},
+              "cluster", "$1", "persistentvolumeclaim", "(.+)-[0-9]+"
+            )
+          )
+          - on (cluster) (
+            count by (cluster) (cnpg_collector_up == 1)
+            or on (cluster)
+            count by (cluster) (last_over_time(cnpg_collector_up[6h])) * 0
+          )
+          > 0
+          `,
+        for: "10m",
+        priority: PRIORITY.HIGH,
         annotations: {
-          summary: "CNPG cluster {{ $labels.cluster }} has unhealthy instances",
+          summary: "CNPG cluster {{ $labels.cluster }} is missing {{ $value }} instance(s)",
+          description: "Check: kubectl -n postgres get cluster,pod",
         },
       },
       {
@@ -350,10 +307,7 @@ export function addAlerts(scope: Construct, id: string): void {
         // `max without (instance)` for the same KSM-churn reason as KubernetesPodCrashLooping.
         expr: `increase(max without (instance) (kube_pod_container_status_restarts_total{namespace="postgres", container="postgres"})[10m:1m]) > 0`,
         for: "0m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "CNPG instance {{ $labels.pod }} restarted",
           description:
@@ -368,10 +322,7 @@ export function addAlerts(scope: Construct, id: string): void {
         // 768Mi, this matched three of those nights and nothing on prod.
         expr: `max by (pod) (container_memory_working_set_bytes{namespace="postgres", container="postgres"}) / max by (pod) (kube_pod_container_resource_limits{resource="memory", namespace="postgres", container="postgres"}) > 0.9`,
         for: "5m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "CNPG instance {{ $labels.pod }} is at {{ $value | humanizePercentage }} of its memory limit",
@@ -384,10 +335,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "CNPGReplicationLag",
         expr: "cnpg_pg_replication_lag > 60",
         for: "5m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "CNPG replication lag on {{ $labels.pod }} is {{ $value }}s",
         },
@@ -407,10 +355,7 @@ export function addAlerts(scope: Construct, id: string): void {
           max by(job) (barman_cloud_cloudnative_pg_io_last_available_backup_timestamp)
           `,
         for: "5m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "CNPG backup failed for cluster {{ $labels.job }}",
         },
@@ -422,10 +367,7 @@ export function addAlerts(scope: Construct, id: string): void {
         // 25h since we run nightly backups at 01:00/01:30.
         expr: "time() - max by(job) (barman_cloud_cloudnative_pg_io_last_available_backup_timestamp) > 90000",
         for: "1h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "CNPG backup stale for cluster {{ $labels.job }} (no success in 25h)",
         },
@@ -440,10 +382,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "PostgresDumpNotSucceeding",
         expr: `time() - kube_cronjob_status_last_successful_time{namespace="postgres", cronjob="pg-dump"} > 36 * 3600`,
         for: "1h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "pg-dump has not completed successfully in over 36 hours",
           description: heredoc`
@@ -461,7 +400,6 @@ export function addAlerts(scope: Construct, id: string): void {
   // of this existed, so the failure below was completely invisible in Grafana.
   new Alert(scope, `${id}-etcd`, {
     name: "etcd",
-    namespace: namespace,
     rules: [
       {
         // The leading indicator for the whole cascade. On 2026-08-16 fsync hit 3.9s,
@@ -485,10 +423,7 @@ export function addAlerts(scope: Construct, id: string): void {
         // 10m so a short snapshot or compaction blip doesn't page, but a backup-driven
         // stall (which runs for many minutes) does.
         for: "10m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
           summary: "etcd WAL fsync p99 above 1.5s on {{ $labels.instance }}",
           description:
@@ -505,13 +440,11 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "EtcdHighCommitDurations",
         expr: `histogram_quantile(0.99, sum(rate(etcd_disk_backend_commit_duration_seconds_bucket{job="etcd"}[5m])) by (instance, le)) > 1.5`,
         for: "10m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "etcd backend commit p99 above 1.5s on {{ $labels.instance }}",
           description:
-            "etcd backend commit latency is high, usually the same Ceph contention that drives EtcdHighFsyncDurations.\n  VALUE = {{ $value }}s\n  LABELS = {{ $labels }}",
+            "etcd backend commit latency is high, usually the same disk contention that drives EtcdHighFsyncDurations: etcd sits on local ZFS zvols on each server's vmhost.\n  VALUE = {{ $value }}s\n  LABELS = {{ $labels }}",
         },
       },
       {
@@ -520,10 +453,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "EtcdFrequentLeaderChanges",
         expr: `increase(etcd_server_leader_changes_seen_total{job="etcd"}[15m]) > 2`,
         for: "0m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
           summary: "etcd leader changed more than twice in 15m",
           description:
@@ -537,10 +467,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "EtcdMembersDown",
         expr: `count(up{job="etcd"} == 0) > 0 or absent(up{job="etcd"})`,
         for: "5m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
           summary: "etcd member down or etcd metrics missing entirely",
           description:
@@ -554,9 +481,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "EtcdDatabaseQuotaLowSpace",
         expr: `(etcd_mvcc_db_total_size_in_bytes{job="etcd"} / etcd_server_quota_backend_bytes{job="etcd"}) * 100 > 80`,
         for: "10m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "etcd database is above 80% of its backend quota",
           description:
@@ -568,24 +493,21 @@ export function addAlerts(scope: Construct, id: string): void {
 
   new Alert(scope, `${id}-host`, {
     name: "host",
-    namespace: namespace,
     rules: [
       {
+        // ZFS's ARC counts as used but shrinks under pressure, so it's added back. The `or`
+        // matters: only the vmhosts export node_zfs_arc_size, and adding it unconditionally
+        // dropped every other host from the result.
         alert: "HostOutOfMemory",
         expr: heredoc`
           (
-              node_memory_MemAvailable_bytes
-              +
-              node_zfs_arc_size
+            node_memory_MemAvailable_bytes
+            + (node_zfs_arc_size or node_memory_MemAvailable_bytes * 0)
           )
-          /
-          node_memory_MemTotal_bytes * 100 < 10
+          / node_memory_MemTotal_bytes * 100 < 10
           `,
         for: "2m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "Host {{ $labels.instance }} out of memory",
           description: heredoc`
@@ -599,22 +521,18 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "HostMemoryUnderMemoryPressure",
         expr: "rate(node_vmstat_pgmajfault[1m]) > 1000",
         for: "2m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "Host memory under memory pressure (instance {{ $labels.instance }})",
           description:
-            '"The node is under heavy memory pressure. High rate of major page faults\\n VALUE = {{ $value }}\\n LABELS = {{ $labels }}"',
+            "The node is under heavy memory pressure. High rate of major page faults\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
         },
       },
       {
         alert: "HostOutOfDiskSpace",
         expr: '(node_filesystem_avail_bytes{mountpoint!="/boot/firmware"} * 100) / node_filesystem_size_bytes < 10 and ON (instance, device, mountpoint) node_filesystem_readonly == 0',
         for: "2m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "Host {{ $labels.instance }} out of disk space",
           description:
@@ -625,9 +543,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "HostOutOfInodes",
         expr: "node_filesystem_files_free{} / node_filesystem_files{} * 100 < 10 and ON (instance, device, mountpoint) node_filesystem_readonly{} == 0",
         for: "2m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "Host {{ $labels.instance }} out of inodes",
           description:
@@ -635,87 +551,55 @@ export function addAlerts(scope: Construct, id: string): void {
         },
       },
       {
-        alert: "HostInodesWillFillIn24Hours",
-        expr: "node_filesystem_files_free{} / node_filesystem_files{} * 100 < 10 and predict_linear(node_filesystem_files_free{}[1h], 24 * 3600) < 0 and ON (instance, device, mountpoint) node_filesystem_readonly{} == 0",
-        for: "2m",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
-        annotations: {
-          summary: "Host inodes will fill in 24 hours (instance {{ $labels.instance }})",
-          description:
-            "Filesystem is predicted to run out of inodes within the next 24 hours at current write rate\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
-        },
-      },
-      {
-        alert: "HostDiskWillFillIn24Hours",
-        expr: '(node_filesystem_avail_bytes * 100) / node_filesystem_size_bytes < 10 and ON (instance, device, mountpoint) predict_linear(node_filesystem_avail_bytes{\n    fstype!="tmpfs"}[1h], 24 * 3600) < 0\nand ON (instance, device, mountpoint) node_filesystem_readonly == 0',
-        for: "2m",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
-        annotations: {
-          summary: "Host disk will fill in 24 hours (instance {{ $labels.instance }})",
-          description:
-            '"Filesystem is predicted to run out of space within the next 24 hours at current write rate\\n VALUE = {{ $value }}\\n LABELS = {{ $labels }}"',
-        },
-      },
-      {
         alert: "HostUnusualDiskReadLatency",
         expr: "rate(node_disk_read_time_seconds_total[1m]) / rate(node_disk_reads_completed_total[1m]) > 0.1 and rate(node_disk_reads_completed_total[1m]) > 0",
         for: "20m",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
+        priority: PRIORITY.LOW,
         annotations: {
           summary: "Host unusual disk read latency (instance {{ $labels.instance }})",
           description:
-            '"Disk latency is growing (read operations > 100ms)\\n VALUE = {{ $value }}\\n LABELS = {{ $labels }}"',
+            "Disk latency is growing (read operations > 100ms)\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
         },
       },
       {
         alert: "HostUnusualDiskWriteLatency",
         expr: "rate(node_disk_write_time_seconds_total[1m]) / rate(node_disk_writes_completed_total[1m]) > 0.1 and rate(node_disk_writes_completed_total[1m]) > 0",
         for: "20m",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
+        priority: PRIORITY.LOW,
         annotations: {
           summary: "Host unusual disk write latency (instance {{ $labels.instance }})",
           description:
-            '"Disk latency is growing (write operations > 100ms)\\n VALUE = {{ $value }}\\n LABELS = {{ $labels }}"',
+            "Disk latency is growing (write operations > 100ms)\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
         },
       },
       {
         alert: "HostHighIOPS",
         expr: 'sum by (instance) (irate(node_disk_writes_completed_total{device=~"[a-z]+|nvme[0-9]+n[0-9]+"}[5m])) + sum by (instance) (irate(node_disk_reads_completed_total{device=~"[a-z]+|nvme[0-9]+n[0-9]+"}[5m])) > 5000',
         for: "15m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
+        priority: PRIORITY.LOW,
         annotations: {
-          summary: '"Host {{ $labels.instance }} high total IOPS (>5000)',
+          summary: "Host {{ $labels.instance }} high total IOPS (>5000)",
           description:
-            '"Host has more than 5k combined IOPS\\n VALUE = {{ $value }}\\n LABELS = {{ $labels }}"',
+            "Host has more than 5k combined IOPS\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
         },
       },
       {
         alert: "HostHighCpuLoad",
-        expr: '100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 80',
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
+        // Had no `for`, so any 2m burst paged (a Plex transcode, a build). Nothing has held
+        // 80% for even 10m in the last 30 days.
+        expr: '100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80',
+        for: "30m",
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Host high CPU load (instance {{ $labels.instance }})",
-          description: "CPU load is > 80%\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary: "Host {{ $labels.instance }} CPU above 80% for 30 minutes",
+          description: "VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
         },
       },
       {
         alert: "HostCpuStealNoisyNeighbor",
         expr: 'avg by(instance) (rate(node_cpu_seconds_total{mode="steal"}[5m])) * 100 > 10',
-        labels: {
-          priority: PRIORITY.LOW,
-        },
+        for: "15m",
+        priority: PRIORITY.LOW,
         annotations: {
           summary: "Host CPU steal noisy neighbor (instance {{ $labels.instance }})",
           description:
@@ -726,9 +610,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "HostContextSwitching",
         expr: '(rate(node_context_switches_total{job!="node-exporter",job!="vmhost"}[5m])) / (\n    count by(instance, job)\n    (node_cpu_seconds_total{mode="idle"})\n) > 1200',
         for: "15m",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
+        priority: PRIORITY.LOW,
         annotations: {
           summary: "Host context switching (instance {{ $labels.instance }})",
           description:
@@ -739,9 +621,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "HostSwapIsFillingUp",
         expr: "(1 - (node_memory_SwapFree_bytes / node_memory_SwapTotal_bytes)) * 100 > 90",
         for: "20m",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
+        priority: PRIORITY.LOW,
         annotations: {
           summary: "Host swap is filling up (instance {{ $labels.instance }})",
           description:
@@ -752,21 +632,19 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "HostSystemdServiceCrashed",
         expr: 'node_systemd_unit_state{\n    state="failed",\n    name!="motd-news.service",\n    name!~"sssd.*socket",\n    name!~"fwupd.*service",\n    name!="rpc-svcgssd.service",\n    name!="systemd-networkd-wait-online.service"\n} == 1',
         for: "1h",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
+        // NORMAL because the scheduled-jobs, pbs and openbao rules below only watch for runs
+        // that stop happening, and count on this one to report the runs that fail.
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Host systemd service crashed (instance {{ $labels.instance }})",
-          description: "systemd service crashed\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary: "{{ $labels.name }} failed on {{ $labels.instance }}",
+          description:
+            "Check on the host: systemctl status {{ $labels.name }} and journalctl -u {{ $labels.name }}",
         },
       },
       {
         alert: "HostOomKillDetected",
         expr: 'increase(node_vmstat_oom_kill{job!="node-exporter"}[1m]) > 0',
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "Host {{ $labels.instance }} OOM kill detected",
           description: "OOM kill detected\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
@@ -776,27 +654,31 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "HostNetworkInterfaceSaturated",
         expr: '(\n    rate(\n        node_network_receive_bytes_total{device!~"tap.*",job!="vmhost"}[1m]\n    )\n    +\n    rate(\n        node_network_transmit_bytes_total{device!~"tap.*",job!="vmhost"}[1m]\n    )\n) / node_network_speed_bytes{device!~"tap.*",job!="vmhost"} > 0.8 < 10000',
         for: "10m",
-        labels: {
-          priority: PRIORITY.LOW,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.LOW,
         annotations: {
           summary: "Host {{ $labels.instance }} Network interface saturated",
           description:
             'The network interface "{{ $labels.device }}" on "{{ $labels.instance }}" is getting overloaded.\n\nVALUE = {{ $value }}\n\nLABELS = {{ $labels }}',
         },
       },
+    ],
+  });
+
+  new Alert(scope, `${id}-scrape`, {
+    name: "scrape",
+    rules: [
       {
-        alert: "HostRequiresReboot",
-        expr: "kured_reboot_required > 0",
-        for: "4h",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
+        // Most rules here are comparisons, which go quiet rather than fire when their
+        // exporter dies. Printers are off when idle; etcd, technitium and statsd-exporter
+        // have their own rules. 30m clears every node reboot: over 30 days the longest gap
+        // was 25m, so this would have fired zero times.
+        alert: "ScrapeTargetDown",
+        expr: `max by (job, instance) (up{job!~"printers|klipper|etcd|technitium|statsd-exporter"}) == 0`,
+        for: "30m",
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Host requires reboot (instance {{ $labels.instance }})",
-          description:
-            "{{ $labels.instance }} requires a reboot.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary: "{{ $labels.job }} on {{ $labels.instance }} hasn't been scrapeable for 30m",
+          description: "Alerts built on its metrics can't fire until it's back.",
         },
       },
     ],
@@ -804,46 +686,32 @@ export function addAlerts(scope: Construct, id: string): void {
 
   new Alert(scope, `${id}-k8s`, {
     name: "k8s",
-    namespace: namespace,
     rules: [
       {
-        alert: "KubernetesNodeReady",
+        alert: "KubernetesNodeNotReady",
         expr: 'kube_node_status_condition{condition="Ready",status="true"} == 0',
         for: "10m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
-          summary: "Kubernetes Node ready (instance {{ $labels.instance }})",
-          description:
-            "Node {{ $labels.node }} has been unready for a long time\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary: "Kubernetes node {{ $labels.node }} has been NotReady for 10 minutes",
         },
       },
       {
         alert: "KubernetesMemoryPressure",
         expr: 'kube_node_status_condition{condition="MemoryPressure",status="true"} == 1',
         for: "2m",
-        labels: {
-          priority: PRIORITY.HIGH,
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
-          summary: "Kubernetes memory pressure (instance {{ $labels.instance }})",
-          description:
-            "{{ $labels.node }} has MemoryPressure condition\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary: "Kubernetes node {{ $labels.node }} is under memory pressure",
         },
       },
       {
         alert: "KubernetesDiskPressure",
         expr: 'kube_node_status_condition{condition="DiskPressure",status="true"} == 1',
         for: "2m",
-        labels: {
-          priority: PRIORITY.HIGH,
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
-          summary: "Kubernetes disk pressure (instance {{ $labels.instance }})",
-          description:
-            "{{ $labels.node }} has DiskPressure condition\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary: "Kubernetes node {{ $labels.node }} is under disk pressure",
         },
       },
       {
@@ -853,10 +721,7 @@ export function addAlerts(scope: Construct, id: string): void {
         // than `offset` so an OOM within 10m of pod creation (e.g. right after a rollout) still counts.
         expr: 'increase(kube_pod_container_status_restarts_total[10m]) >= 1 and ignoring (reason) min_over_time(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[10m]) == 1',
         for: "0m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "Container {{ $labels.container }} in {{ $labels.namespace }}/{{ $labels.pod }} was OOMKilled",
@@ -866,70 +731,51 @@ export function addAlerts(scope: Construct, id: string): void {
       },
       {
         alert: "KubernetesPersistentvolumeclaimPending",
+        // At 2m this only ever caught Velero's data mover, whose temporary PVCs sit Pending
+        // for a few minutes on every backup.
         expr: 'kube_persistentvolumeclaim_status_phase{phase="Pending"} == 1',
-        for: "2m",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
+        for: "15m",
+        priority: PRIORITY.LOW,
         annotations: {
-          summary: "Kubernetes PersistentVolumeClaim pending (instance {{ $labels.instance }})",
-          description:
-            "PersistentVolumeClaim {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is pending\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary:
+            "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} has been Pending for 15 minutes",
         },
       },
       {
         alert: "KubernetesVolumeOutOfDiskSpace",
-        expr: "kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes * 100 < 10",
+        // Aggregated because a shared volume reports once per node mounting it. postgres has
+        // its own rule, CNPGVolumeAlmostFull.
+        expr: 'min by (namespace, persistentvolumeclaim) (kubelet_volume_stats_available_bytes{namespace!="postgres"} / kubelet_volume_stats_capacity_bytes{namespace!="postgres"}) * 100 < 10',
         for: "2m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Kubernetes Volume out of disk space (instance {{ $labels.instance }})",
-          description:
-            "Volume is almost full (< 10% left)\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary:
+            'PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} has {{ $value | printf "%.0f" }}% space left',
         },
       },
       {
         alert: "KubernetesPersistentvolumeError",
         expr: 'kube_persistentvolume_status_phase{phase=~"Failed|Pending", job="kube-state-metrics"} > 0',
         for: "15m",
-        labels: {
-          priority: PRIORITY.HIGH,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Kubernetes PersistentVolume error (instance {{ $labels.instance }})",
-          description:
-            "Persistent volume is in bad state\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary: "PersistentVolume {{ $labels.persistentvolume }} is {{ $labels.phase }}",
         },
       },
       {
         alert: "KubernetesStatefulsetDown",
-        expr: "(kube_statefulset_status_replicas_ready / kube_statefulset_status_replicas) != 1",
+        // Same shape as KubernetesDeploymentReplicasUnavailable below. Compares against
+        // *desired* replicas: the old ready/current ratio missed a pod that was never created.
+        expr: "max without (instance, pod, container, endpoint) (kube_statefulset_replicas > kube_statefulset_status_replicas_ready)",
         // for:1m fired on any single StatefulSet pod restart -- node reboots, valkey
         // rollouts, Renovate-driven image bumps. 13 pages in 14 days with a median
         // firing duration of 1 minute. Anything that recovers inside 10m recovered on
         // its own; anything that does not is a real outage and still pages.
         for: "10m",
-        labels: {
-          priority: PRIORITY.HIGH,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Kubernetes StatefulSet down (instance {{ $labels.instance }})",
-          description: "A StatefulSet went down\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
-        },
-      },
-      {
-        alert: "KubernetesHpaScaleCapability",
-        expr: "kube_horizontalpodautoscaler_status_desired_replicas >= kube_horizontalpodautoscaler_spec_max_replicas",
-        for: "2m",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
-        annotations: {
-          summary: "Kubernetes HPA scale capability (instance {{ $labels.instance }})",
-          description:
-            "The maximum number of desired Pods has been hit\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary:
+            "StatefulSet {{ $labels.namespace }}/{{ $labels.statefulset }} is missing ready replicas",
         },
       },
       {
@@ -943,10 +789,7 @@ export function addAlerts(scope: Construct, id: string): void {
         // was 5m, which never matched the "longer than 15 minutes" the description
         // promises. 15m is the documented intent and rides out normal scheduling waits.
         for: "15m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          push_notify: "true",
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "Kubernetes Pod not healthy (namespace: {{ $labels.namespace }}; pod: {{ $labels.pod }})",
@@ -956,8 +799,8 @@ export function addAlerts(scope: Construct, id: string): void {
       },
       {
         // Covers every CronJob, so a new one is watched without a rule of its
-        // own; the two with dedicated rules (AlliantCollectorNotSucceeding,
-        // PostgresDumpNotSucceeding) are excluded so a failure pages once.
+        // own. pg-dump is excluded because PostgresDumpNotSucceeding watches it
+        // on a tighter threshold, so a failure pages once.
         //
         // Keyed on time since the last success, not on failed Jobs. Backtested
         // over 2026-09-19..12-18: seedbox-pull and alliant-collector failed 52
@@ -978,8 +821,8 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "CronJobNotSucceeding",
         expr: heredoc`
           time() - (
-            kube_cronjob_status_last_successful_time{cronjob!~"alliant-collector|pg-dump"}
-            or on (namespace, cronjob) kube_cronjob_created{cronjob!~"alliant-collector|pg-dump"}
+            kube_cronjob_status_last_successful_time{cronjob!="pg-dump"}
+            or on (namespace, cronjob) kube_cronjob_created{cronjob!="pg-dump"}
           )
           > on (namespace, cronjob) clamp_min(
             2 * (
@@ -992,10 +835,7 @@ export function addAlerts(scope: Construct, id: string): void {
           unless on (namespace, cronjob) (kube_cronjob_spec_suspend == 1)
         `,
         for: "1h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "CronJob {{ $labels.namespace }}/{{ $labels.cronjob }} hasn't succeeded in {{ $value | humanizeDuration }}",
@@ -1023,10 +863,7 @@ export function addAlerts(scope: Construct, id: string): void {
         // blind for a full window after each rollout.
         expr: "increase(max without (instance) (kube_pod_container_status_restarts_total)[15m:1m]) > 3",
         for: "5m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          push_notify: "true",
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           // Deliberately not {{ $labels.instance }}: that was KSM's IP, identical on every alert,
           // which made a batch of these indistinguishable in notifications.
@@ -1049,10 +886,7 @@ export function addAlerts(scope: Construct, id: string): void {
         // above.
         expr: 'max without (instance) (max_over_time(kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"}[10m])) == 1',
         for: "30m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          push_notify: "true",
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "Kubernetes pod stuck in CrashLoopBackOff (namespace: {{ $labels.namespace }}; pod: {{ $labels.pod }})",
@@ -1076,10 +910,7 @@ export function addAlerts(scope: Construct, id: string): void {
         // the same KSM-churn reason as above.
         expr: "max without (instance, pod, container, endpoint) (kube_deployment_spec_replicas > kube_deployment_status_replicas_available)",
         for: "15m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          push_notify: "true",
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "Kubernetes Deployment replicas unavailable (namespace: {{ $labels.namespace }}; deployment: {{ $labels.deployment }})",
@@ -1091,53 +922,42 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "KubernetesDeploymentGenerationMismatch",
         expr: "kube_deployment_status_observed_generation != kube_deployment_metadata_generation",
         for: "10m",
-        labels: {
-          priority: PRIORITY.HIGH,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Kubernetes Deployment generation mismatch (instance {{ $labels.instance }})",
-          description:
-            "A Deployment has failed but has not been rolled back.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary:
+            "Deployment {{ $labels.namespace }}/{{ $labels.deployment }} spec change hasn't been picked up",
+          description: "The controller hasn't observed the latest generation in 10 minutes.",
         },
       },
       {
         alert: "KubernetesStatefulsetGenerationMismatch",
         expr: "kube_statefulset_status_observed_generation != kube_statefulset_metadata_generation",
         for: "10m",
-        labels: {
-          priority: PRIORITY.HIGH,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Kubernetes StatefulSet generation mismatch (instance {{ $labels.instance }})",
-          description:
-            "A StatefulSet has failed but has not been rolled back.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary:
+            "StatefulSet {{ $labels.namespace }}/{{ $labels.statefulset }} spec change hasn't been picked up",
+          description: "The controller hasn't observed the latest generation in 10 minutes.",
         },
       },
       {
         alert: "KubernetesStatefulsetUpdateNotRolledOut",
         expr: "max without (revision) (kube_statefulset_status_current_revision unless kube_statefulset_status_update_revision) * (kube_statefulset_replicas != kube_statefulset_status_replicas_updated)",
         for: "10m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Kubernetes StatefulSet update not rolled out (instance {{ $labels.instance }})",
-          description:
-            "StatefulSet update has not been rolled out.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary:
+            "StatefulSet {{ $labels.namespace }}/{{ $labels.statefulset }} update hasn't rolled out",
         },
       },
       {
         alert: "KubernetesDaemonsetRolloutStuck",
         expr: "kube_daemonset_status_number_ready / kube_daemonset_status_desired_number_scheduled * 100 < 100 or kube_daemonset_status_desired_number_scheduled - kube_daemonset_status_current_number_scheduled > 0",
         for: "10m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          push_notify: "true",
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Kubernetes DaemonSet rollout stuck (instance {{ $labels.instance }})",
-          description:
-            "Some Pods of DaemonSet are not scheduled or not ready\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary:
+            "DaemonSet {{ $labels.namespace }}/{{ $labels.daemonset }} has pods missing or not ready",
         },
       },
       {
@@ -1150,15 +970,12 @@ export function addAlerts(scope: Construct, id: string): void {
         // once caught anything but a rolling reboot. A genuinely misscheduled pod does
         // not self-heal, so 15m keeps the real signal and drops all of the reboot noise.
         for: "15m",
-        labels: {
-          // dropped from HIGH: this is a "look at it tomorrow" condition, and HIGH
-          // punches through Pushover quiet hours.
-          priority: PRIORITY.NORMAL,
-        },
+        // Not HIGH: this is a "look at it tomorrow" condition, and HIGH punches
+        // through Pushover quiet hours.
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Kubernetes DaemonSet misscheduled (instance {{ $labels.instance }})",
-          description:
-            "Some DaemonSet Pods are running where they are not supposed to run\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+          summary:
+            "DaemonSet {{ $labels.namespace }}/{{ $labels.daemonset }} is running where it shouldn't be",
         },
       },
       {
@@ -1171,9 +988,7 @@ export function addAlerts(scope: Construct, id: string): void {
         // every night for a non-issue; 10m rides out the known blip while
         // still catching a real sustained outage.
         for: "10m",
-        labels: {
-          priority: PRIORITY.HIGH,
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
           summary: "Kubernetes API server errors",
           description:
@@ -1182,24 +997,25 @@ export function addAlerts(scope: Construct, id: string): void {
       },
       {
         alert: "KubernetesApiClientErrors",
+        // 4xx counts on purpose: it's what a controller stuck in a retry loop looks like, and
+        // is how the gateway-api-crd loop surfaced on 2026-12-04 (apps/traefik/app.ts). That
+        // makes it a "look at it tomorrow" alert, not a HIGH one: it fired for most of two
+        // days without anything being down.
         expr: '(sum(rate(rest_client_requests_total{code=~"(4|5)..",job!="metrics-victoria-metrics-operator"}[1m])) by (instance, job) / sum(rate(rest_client_requests_total[1m])) by (instance, job)) * 100 > 1',
         for: "20m",
-        labels: {
-          priority: PRIORITY.HIGH,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "Kubernetes API client errors (instance {{ $labels.instance }})",
+          summary:
+            "{{ $value | humanize }}% of Kubernetes API requests from {{ $labels.job }} on {{ $labels.instance }} are failing",
           description:
-            "Kubernetes API client is experiencing high error rate\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}",
+            "Usually a controller stuck in a retry loop. Break it down with rest_client_requests_total by (code, method).",
         },
       },
       {
         alert: "KubernetesClientCertificateExpiresNextWeek",
         expr: 'sum by (job) (apiserver_client_certificate_expiration_seconds_count{job="apiserver"}) > 0 and histogram_quantile(0.01, sum by (job, le) (rate(apiserver_client_certificate_expiration_seconds_bucket{job="apiserver"}[5m]))) < 7*24*60*60',
         for: "0m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "Kubernetes client certificate expires next week",
           description:
@@ -1207,26 +1023,10 @@ export function addAlerts(scope: Construct, id: string): void {
         },
       },
       {
-        alert: "KubernetesApiServerLatency",
-        expr: 'histogram_quantile(0.99, sum(rate(apiserver_request_latencies_bucket{subresource!="log",verb!~"(?:CONNECT|WATCHLIST|WATCH|PROXY)"} [10m])) WITHOUT (instance, resource)) / 1e+06 > 1',
-        for: "2m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
-        annotations: {
-          summary: "Kubernetes API server latency",
-          description:
-            "Kubernetes API server has a 99th percentile latency of {{ $value }} seconds for {{ $labels.verb }}.\n\nVALUE = {{ $value }}\nLABELS = {{ $labels }}",
-        },
-      },
-      {
         alert: "KubeRebootRequired",
         expr: "max(kured_reboot_required) by (node) != 0",
         for: "4h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          push_notify: "true",
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "{{ $labels.node }} requires being rebooted, and the reboot daemon has failed to do so for 4 hours",
@@ -1239,25 +1039,20 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "KubeletVersionSkew",
         expr: "min(count(kube_node_info) by (kubelet_version)) < count(kube_node_info)",
         for: "1h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          push_notify: "true",
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "{{ $value }} nodes are not running the same kubelet version as the others",
         },
       },
       {
         alert: "KubernetesPodCpuThrottling",
-        expr: `increase(container_cpu_cfs_throttled_periods_total{}[5m]) / increase(container_cpu_cfs_periods_total{}[5m]) * 100 > 25`,
+        // container!="" drops cAdvisor's pod-level rollup, which doubled every alert.
+        expr: `increase(container_cpu_cfs_throttled_periods_total{container!=""}[5m]) / increase(container_cpu_cfs_periods_total{container!=""}[5m]) * 100 > 25`,
         for: "30m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          push_notify: "true",
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
-            "Pod {{ $labels.pod }} in {{ $labels.namespace }} seeing 25% of CFS periods throttled.",
+            '{{ $labels.container }} in {{ $labels.namespace }}/{{ $labels.pod }} is CPU throttled {{ $value | printf "%.0f" }}% of the time',
         },
       },
     ],
@@ -1265,15 +1060,12 @@ export function addAlerts(scope: Construct, id: string): void {
 
   new Alert(scope, `${id}-network`, {
     name: "network",
-    namespace: namespace,
     rules: [
       {
         alert: "HighPingLossMax",
         expr: 'min(probe_success{job!="blackbox-ping-lakelair",job=~"blackbox-ping.*"}) < 0.9',
         for: "10m",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
+        priority: PRIORITY.LOW,
         annotations: {
           summary: "Ping loss from at least one source > 10%",
           description: "Ping loss from at least one source > 10%\n  VALUE = {{ $value }}",
@@ -1283,10 +1075,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "HighPingLossAvg",
         expr: 'avg(probe_success{job!="blackbox-ping-lakelair",job=~"blackbox-ping.*"}) < 0.9',
         for: "10m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          push_notify: "true",
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
           summary: "Ping loss across all sources > 10%",
           description: "Ping loss across all sources > 10%\n  VALUE = {{ $value }}",
@@ -1295,31 +1084,93 @@ export function addAlerts(scope: Construct, id: string): void {
     ],
   });
 
+  // GitLab's VM, scraped by the gitlab-* jobs in scrapeconfigs.ts. The recording rules
+  // behind the workhorse and puma alerts are in apps/gitlab/app.ts.
   new Alert(scope, `${id}-gitlab`, {
     name: "gitlab",
-    namespace: namespace,
     rules: [
       {
-        alert: "GitLabSidekiqJobsQueuedHigh",
-        expr: "gitlab_sidekiq_queue_size > 1000",
-        for: "15m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
+        alert: "GitLabRedisDown",
+        expr: `redis_up{job="gitlab-redis"} == 0`,
+        for: "5m",
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "GitLab Sidekiq queue {{ $labels.name }} has {{ $value }} jobs backed up",
+          summary: "GitLab's Redis is down",
         },
       },
       {
-        alert: "GitLabSidekiqJobsFailing",
-        expr: "increase(gitlab_sidekiq_jobs_failed_total[5m]) > 0",
-        for: "15m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        alert: "GitLabPostgresDown",
+        expr: `pg_up{job="gitlab-postgres"} == 0`,
+        for: "5m",
+        priority: PRIORITY.NORMAL,
         annotations: {
-          summary: "GitLab Sidekiq jobs failing in queue {{ $labels.queue }}",
+          summary: "GitLab's Postgres is down",
+        },
+      },
+      {
+        // Upstream splits this into low- and high-traffic rules, but its `a / b > 10` compares
+        // the ratio rather than the traffic, so the high-traffic rule could never fire and
+        // the low-traffic one matched everything. The rate floor here does what they meant.
+        alert: "GitLabWorkhorseHighErrorRate",
+        expr: heredoc`
+          sum by (route) (job_route_method_code:gitlab_workhorse_http_request_duration_seconds_count:rate5m{code=~"5.."})
+          / sum by (route) (job_route_method_code:gitlab_workhorse_http_request_duration_seconds_count:rate5m)
+          > 0.1
+          and sum by (route) (job_route_method_code:gitlab_workhorse_http_request_duration_seconds_count:rate5m) > 0.1
+          `,
+        for: "15m",
+        priority: PRIORITY.NORMAL,
+        annotations: {
+          summary:
+            "GitLab route {{ $labels.route }} is returning {{ $value | humanizePercentage }} errors",
+        },
+      },
+      {
+        // Latency is the age of the oldest waiting job, so unlike queue size it needs no
+        // guess at what a normal backlog is.
+        alert: "GitLabSidekiqQueueStuck",
+        expr: `max by (name) (sidekiq_queue_latency_seconds{job="gitlab-exporter"}) > 900`,
+        for: "15m",
+        priority: PRIORITY.NORMAL,
+        annotations: {
+          summary:
+            "GitLab Sidekiq queue {{ $labels.name }} is {{ $value | humanizeDuration }} behind",
+          description: "Pipelines, webhooks and mail wait on this queue.",
+        },
+      },
+      {
+        // LOW until there's history to set a threshold from; Sidekiq retries most failures.
+        alert: "GitLabSidekiqJobsFailing",
+        expr: `increase(sidekiq_jobs_failed_total{job="gitlab-exporter"}[5m]) > 0`,
+        for: "15m",
+        priority: PRIORITY.LOW,
+        annotations: {
+          summary: "GitLab Sidekiq jobs have been failing for 15 minutes",
+        },
+      },
+      {
+        alert: "GitLabPumaQueueing",
+        expr: "avg_over_time(puma_queued_connections[30m]) > 1",
+        priority: PRIORITY.LOW,
+        annotations: {
+          summary: "GitLab Puma has been queueing requests for 30 minutes",
+        },
+      },
+      {
+        alert: "GitLabPumaSaturated",
+        expr: "instance:puma_utilization:ratio * 100 > 90",
+        for: "60m",
+        priority: PRIORITY.LOW,
+        annotations: {
+          summary: "GitLab Puma has had over 90% of its threads busy for an hour",
+        },
+      },
+      {
+        alert: "GitLabPostgresDeadlocks",
+        expr: `increase(pg_stat_database_deadlocks{job="gitlab-postgres"}[5m]) > 0`,
+        priority: PRIORITY.LOW,
+        annotations: {
+          summary: "GitLab's Postgres hit {{ $value }} deadlocks in 5 minutes",
         },
       },
     ],
@@ -1327,7 +1178,6 @@ export function addAlerts(scope: Construct, id: string): void {
 
   new Alert(scope, `${id}-immich`, {
     name: "immich",
-    namespace: namespace,
     rules: [
       {
         alert: "ImmichWorkerStalled",
@@ -1345,10 +1195,7 @@ export function addAlerts(scope: Construct, id: string): void {
           (sum(increase({__name__=~"immich_.+_repository_.+_duration_count", __name__!~"immich_(machine_learning|event|job)_repository_.+", job="immich-microservices"}[30m])) > 0)
           `,
         for: "15m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "Immich microservices has active jobs but has made no progress in 45 minutes",
           description: heredoc`
@@ -1366,15 +1213,12 @@ export function addAlerts(scope: Construct, id: string): void {
 
   new Alert(scope, `${id}-smarthome`, {
     name: "smarthome",
-    namespace: namespace,
     rules: [
       {
         alert: "SmartHomeAirQualityDropping",
         expr: "delta(hass_sensor_pm25_u0xb5g_per_mu0xb3[30m]) > 2.5",
         for: "5m",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
+        priority: PRIORITY.LOW,
         annotations: {
           summary: "PM2.5 in living room is rising rapidly (delta {{ $value }})",
         },
@@ -1383,9 +1227,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "SmartHomeBadAirQuality",
         expr: "max_over_time(hass_sensor_pm25_u0xb5g_per_mu0xb3[1h]) > 100",
         for: "60m",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
+        priority: PRIORITY.LOW,
         annotations: {
           summary: "PM2.5 has been > 100 for the past hour ({{ $value }})",
         },
@@ -1395,7 +1237,6 @@ export function addAlerts(scope: Construct, id: string): void {
 
   new Alert(scope, `${id}-ups`, {
     name: "ups",
-    namespace: namespace,
     rules: [
       {
         alert: "UpsOnBattery",
@@ -1403,10 +1244,7 @@ export function addAlerts(scope: Construct, id: string): void {
         // label hon95's nut_status never carried, so it could not fire.
         expr: "network_ups_tools_ups_status{flag='OB'} == 1",
         for: "0m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
           summary: "UPS {{ $labels.ups }} is running on battery!",
         },
@@ -1416,10 +1254,7 @@ export function addAlerts(scope: Construct, id: string): void {
         // battery.charge is a percentage (0-100) from nut_exporter.
         expr: "network_ups_tools_battery_charge < 50",
         for: "1m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
           summary: "UPS {{ $labels.ups }} battery is below 50% ({{ $value }})",
         },
@@ -1428,9 +1263,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "UpsHighLoad",
         expr: "network_ups_tools_ups_load > 75",
         for: "5m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "UPS load over 75% on UPS {{ $labels.ups }}",
           description:
@@ -1444,9 +1277,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "UpsBatteryReplacementNeeded",
         expr: "network_ups_tools_ups_status{flag='RB'} == 1",
         for: "1h",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
+        priority: PRIORITY.LOW,
         annotations: {
           summary: "UPS {{ $labels.ups }} reports that its battery needs replacing",
         },
@@ -1456,40 +1287,30 @@ export function addAlerts(scope: Construct, id: string): void {
 
   new Alert(scope, `${id}-velero`, {
     name: "velero",
-    namespace: namespace,
     rules: [
       {
         alert: "VeleroBackupPartialFailures",
         annotations: {
-          message: "Velero backup {{ $labels.schedule }} has partially failed backups.",
+          summary: "Velero schedule {{ $labels.schedule }} had a partially failed backup",
         },
         expr: 'sum by (schedule) (increase(velero_backup_partial_failure_total{schedule!=""}[1h])) > 0',
         for: "0m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          push_notify: "true",
-        },
+        priority: PRIORITY.NORMAL,
       },
       {
         alert: "VeleroBackupFailures",
         annotations: {
-          message: "Velero backup {{ $labels.schedule }} has failed backups.",
+          summary: "Velero schedule {{ $labels.schedule }} had a failed backup",
         },
         expr: 'sum by (schedule) (increase(velero_backup_failure_total{schedule!=""}[1h])) > 0',
         for: "0m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          push_notify: "true",
-        },
+        priority: PRIORITY.NORMAL,
       },
       {
         alert: "VeleroBackupStaleDaily",
         expr: `time() - velero_backup_last_successful_timestamp{schedule!="",schedule!~".*weekly.*"} > 86400 * 2`,
         for: "1h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "Velero schedule {{ $labels.schedule }} hasn't had a successful backup in 2 days",
@@ -1499,10 +1320,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "VeleroBackupStaleWeekly",
         expr: `time() - velero_backup_last_successful_timestamp{schedule=~".*weekly.*"} > 86400 * 8`,
         for: "1h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "Velero schedule {{ $labels.schedule }} hasn't had a successful backup in 8 days",
@@ -1517,7 +1335,6 @@ export function addAlerts(scope: Construct, id: string): void {
   // watched by the age of the last good upload, not by the job's exit status.
   new Alert(scope, `${id}-openbao`, {
     name: "openbao",
-    namespace: namespace,
     rules: [
       {
         // Daily timer, so 36h means one missed night plus slack. Keyed on
@@ -1526,10 +1343,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "OpenBaoSnapshotOffsiteStale",
         expr: `time() - openbao_snapshot_last_success_timestamp_seconds{stage="offsite"} > 36 * 3600`,
         for: "1h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "OpenBao off-site snapshot is {{ $value | humanizeDuration }} old",
           description: heredoc`
@@ -1547,10 +1361,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "OpenBaoSnapshotMetricAbsent",
         expr: `absent(openbao_snapshot_last_success_timestamp_seconds{stage="offsite"})`,
         for: "6h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "No OpenBao off-site snapshot metric, so snapshot staleness can't alert",
         },
@@ -1565,7 +1376,6 @@ export function addAlerts(scope: Construct, id: string): void {
   // runs that never happen (timer stopped or disabled, bad schedule, host off).
   new Alert(scope, `${id}-scheduled-jobs`, {
     name: "scheduled-jobs",
-    namespace: namespace,
     rules: [
       {
         // A job that has never exited 0 is aged from its first deploy instead,
@@ -1581,10 +1391,7 @@ export function addAlerts(scope: Construct, id: string): void {
           ) > on(instance, unit) last_over_time(scheduled_job_max_age_seconds[7d])
           `,
         for: "1h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "{{ $labels.unit }} on {{ $labels.instance }} has not succeeded in {{ $value | humanizeDuration }}",
@@ -1599,10 +1406,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "ScheduledJobMetricAbsent",
         expr: `absent(scheduled_job_max_age_seconds)`,
         for: "6h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "No scheduled job metrics from any host, so job staleness can't alert",
         },
@@ -1616,7 +1420,6 @@ export function addAlerts(scope: Construct, id: string): void {
   // reached VictoriaMetrics and backups could fail unnoticed indefinitely.
   new Alert(scope, `${id}-pbs`, {
     name: "pbs",
-    namespace: namespace,
     rules: [
       {
         // 01:00 plus up to 1h of RandomizedDelay, and failed runs retry inside
@@ -1627,10 +1430,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "PbsBackupStale",
         expr: `time() - last_over_time(pbs_backup_last_success_timestamp_seconds[7d]) > 36 * 3600`,
         for: "1h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "PBS backup of {{ $labels.instance }} is {{ $value | humanizeDuration }} old",
           description: heredoc`
@@ -1646,10 +1446,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "PbsBackupMetricAbsent",
         expr: `absent(pbs_backup_last_success_timestamp_seconds)`,
         for: "6h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "No PBS backup metric from any host, so backup staleness can't alert",
         },
@@ -1662,7 +1459,6 @@ export function addAlerts(scope: Construct, id: string): void {
   // the database restorable, so it is watched by the age of the last good dump.
   new Alert(scope, `${id}-seafile`, {
     name: "seafile",
-    namespace: namespace,
     rules: [
       {
         // Daily, so 36h is one missed night plus slack. last_over_time as in
@@ -1670,10 +1466,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "SeafileDbDumpStale",
         expr: `time() - last_over_time(seafile_db_dump_last_success_timestamp_seconds[7d]) > 36 * 3600`,
         for: "1h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "Seafile database dump is {{ $value | humanizeDuration }} old",
           description: heredoc`
@@ -1686,10 +1479,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "SeafileDbDumpMetricAbsent",
         expr: `absent(seafile_db_dump_last_success_timestamp_seconds)`,
         for: "6h",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "No Seafile database dump metric, so dump staleness can't alert",
         },
@@ -1701,16 +1491,12 @@ export function addAlerts(scope: Construct, id: string): void {
   // cover the scrape itself and answer quality.
   new Alert(scope, `${id}-technitium`, {
     name: "technitium",
-    namespace: namespace,
     rules: [
       {
         alert: "TechnitiumScrapeFailing",
         expr: `up{job="technitium"} == 0`,
         for: "15m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "Technitium metrics scrape failing on {{ $labels.instance }}",
           description:
@@ -1730,10 +1516,7 @@ export function addAlerts(scope: Construct, id: string): void {
           and rate(technitium_queries_total{job="technitium"}[10m]) > 0.2
           `,
         for: "15m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary:
             "Technitium SERVFAIL ratio on {{ $labels.instance }} is {{ $value | humanizePercentage }}",
@@ -1746,16 +1529,14 @@ export function addAlerts(scope: Construct, id: string): void {
 
   new Alert(scope, `${id}-versitygw`, {
     name: "versitygw",
-    namespace: namespace,
     rules: [
       {
-        alert: "VersityGWDown",
+        // Only the metrics path (gateway -> statsd-exporter), not S3 itself: a dead gateway
+        // shows up as Caddy 502s in VersityGWServerErrors.
+        alert: "VersityGWMetricsDown",
         expr: `up{job="statsd-exporter", namespace="metrics-exporters"} == 0`,
         for: "5m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "VersityGW metrics pipeline is down (statsd-exporter scrape failing)",
         },
@@ -1769,10 +1550,7 @@ export function addAlerts(scope: Construct, id: string): void {
           > 0.01
           `,
         for: "5m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "VersityGW S3 server error rate exceeds 1% ({{ $value | humanizePercentage }})",
           description:
@@ -1789,9 +1567,7 @@ export function addAlerts(scope: Construct, id: string): void {
           ) > 10
           `,
         for: "10m",
-        labels: {
-          priority: PRIORITY.NORMAL,
-        },
+        priority: PRIORITY.NORMAL,
         annotations: {
           summary: "VersityGW S3 p99 latency is above 10s ({{ $value | humanizeDuration }})",
           description:
@@ -1803,15 +1579,12 @@ export function addAlerts(scope: Construct, id: string): void {
 
   new Alert(scope, `${id}-zfs`, {
     name: "zfs",
-    namespace: namespace,
     rules: [
       {
         alert: "ZfsLowArcHitRate",
         expr: "node_zfs_arc_hits / (node_zfs_arc_misses + node_zfs_arc_hits) * 100 < 90",
         for: "5m",
-        labels: {
-          priority: PRIORITY.LOW,
-        },
+        priority: PRIORITY.LOW,
         annotations: {
           summary: "ZFS ARC hit ratio below 90% (instance {{ $labels.instance }})",
           description:
@@ -1822,10 +1595,7 @@ export function addAlerts(scope: Construct, id: string): void {
         alert: "ZfsPoolDegraded",
         expr: `node_zfs_zpool_state{state!="online"} == 1`,
         for: "1m",
-        labels: {
-          priority: PRIORITY.HIGH,
-          ...SEND_TO_PUSHOVER,
-        },
+        priority: PRIORITY.HIGH,
         annotations: {
           summary: "ZFS pool {{ $labels.zpool }} is {{ $labels.state }} on {{ $labels.instance }}",
         },
