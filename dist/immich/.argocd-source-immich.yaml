@@ -1,5 +1,5 @@
 kustomize:
   images:
-  - ghcr.io/immich-app/immich-machine-learning:v3@sha256:a8a8c972335745250e80b45d4bbaa5f011c3d66f17729f4ecb0ce9147d07525d
+  - ghcr.io/immich-app/immich-machine-learning:v4@sha256:0d8d2f2fcb6da353f4b1ed033300f96748b4a22153bea0d7c47f95053637ccc5
   - ghcr.io/immich-app/immich-server:v4@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907
   - ghcr.io/valkey-io/valkey:8-alpine@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
