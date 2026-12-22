@@ -1,0 +1,10 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: mealie-canonical-host
+  namespace: mealie
+spec:
+  redirectRegex:
+    permanent: false
+    regex: ^https?://recipes\.cmdcentral\.xyz/(.*)
+    replacement: https://mealie.cmdcentral.xyz/${1}

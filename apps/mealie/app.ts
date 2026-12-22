@@ -1,6 +1,7 @@
 import { App, Duration, Size } from "cdk8s";
 import { Cpu, EnvFrom, EnvValue, Probe } from "cdk8s-plus-34";
 import { basename } from "path";
+import { Middleware } from "../../imports/traefik.io";
 import { AppPlus } from "../../lib/app-plus";
 import { NewArgoApp } from "../../lib/argo";
 import { BRAND, FRAPPE, LATTE } from "../../lib/branding";
@@ -18,6 +19,12 @@ const app = new App(DEFAULT_APP_PROPS(namespace));
 // renovate: datasource=docker depName=ghcr.io/mealie-recipes/mealie
 const majorVersion = "v3";
 const port = 9000;
+// The canonical host. Mealie takes one BASE_URL and always sends the SSO callback
+// there, but keeps the login state in a cookie on whichever host the login
+// started from, so a login begun on any other host fails with mismatching_state.
+const domain = "mealie.cmdcentral.xyz";
+// Redirected to `domain` below rather than served.
+const aliasDomain = "recipes.cmdcentral.xyz";
 
 NewArgoApp(name, {
   namespace: namespace,
@@ -52,7 +59,7 @@ const aiSecrets = new OpenBaoSecret(app, "ai-secrets", {
   keys: ["OPENAI_BASE_URL", "OPENAI_API_KEY"],
 });
 
-new AppPlus(app, `${name}-app`, {
+const mealie = new AppPlus(app, `${name}-app`, {
   name: name,
   namespace: namespace,
   image: "ghcr.io/mealie-recipes/mealie",
@@ -87,12 +94,12 @@ new AppPlus(app, `${name}-app`, {
     periodSeconds: Duration.seconds(20),
     failureThreshold: 3,
   }),
-  extraIngressHosts: ["recipes.cmdcentral.xyz"],
+  extraIngressHosts: [aliasDomain],
   extraEnv: {
     // shared-config
     API_URL: EnvValue.fromValue("http://mealie-api:9000"),
     API_PORT: EnvValue.fromValue("9000"),
-    BASE_URL: EnvValue.fromValue("https://mealie.cmdcentral.xyz"),
+    BASE_URL: EnvValue.fromValue(`https://${domain}`),
     TZ: EnvValue.fromValue(TZ),
 
     // db-config
@@ -149,6 +156,26 @@ new AppPlus(app, `${name}-app`, {
     },
   ],
 });
+
+// Temporary, so browsers don't cache it if the canonical host ever changes.
+// Base cdk8s: Middleware is a traefik CRD with no cdk8s-plus equivalent.
+const canonicalHost = new Middleware(mealie, `${name}-canonical-host`, {
+  metadata: {
+    name: `${name}-canonical-host`,
+    namespace: namespace,
+  },
+  spec: {
+    redirectRegex: {
+      regex: `^https?://${aliasDomain.replaceAll(".", "\\.")}/(.*)`,
+      replacement: `https://${domain}/$\{1}`,
+      permanent: false,
+    },
+  },
+});
+mealie.Ingress?.metadata.addAnnotation(
+  "traefik.ingress.kubernetes.io/router.middlewares",
+  `${namespace}-${canonicalHost.name}@kubernetescrd`,
+);
 
 app.synth();
 NewKustomize(app.outdir);

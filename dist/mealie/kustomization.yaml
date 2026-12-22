@@ -4,5 +4,6 @@ resources:
   - ExternalSecret.db-creds.yaml
   - ExternalSecret.oidc-creds.yaml
   - Ingress.mealie.yaml
+  - Middleware.mealie-canonical-host.yaml
   - PersistentVolumeClaim.config.yaml
   - Service.mealie.yaml

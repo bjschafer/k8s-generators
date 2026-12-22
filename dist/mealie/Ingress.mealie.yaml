@@ -3,6 +3,7 @@ kind: Ingress
 metadata:
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt
+    traefik.ingress.kubernetes.io/router.middlewares: mealie-mealie-canonical-host@kubernetescrd
   labels:
     app.kubernetes.io/name: mealie
   name: mealie
