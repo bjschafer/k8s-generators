@@ -122,6 +122,15 @@ const server = new AppPlus(app, "immich-server", {
     },
   },
   ports: [2283],
+  // The API only listens once migrations finish, and major upgrades can rewrite
+  // and reindex the vector tables first (v4 converts them to halfvec, then
+  // vacuums). Liveness alone would kill the pod about a minute in, so allow 10
+  // minutes.
+  startupProbe: Probe.fromHttpGet("/server-info/ping", {
+    port: 2283,
+    failureThreshold: 60,
+    periodSeconds: Duration.seconds(10),
+  }),
   livenessProbe: Probe.fromHttpGet("/server-info/ping", {
     port: 2283,
     initialDelaySeconds: Duration.seconds(30),
