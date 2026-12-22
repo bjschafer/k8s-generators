@@ -167,8 +167,12 @@ const bambuddy = new AppPlus(app, `${name}-app`, {
         "bambuddy users": "Operators",
       }),
     ),
-    // /login?fallback=local skips the redirect, for the local break-glass admin.
-    BAMBUDDY_OIDC_AUTOLOGIN: EnvValue.fromValue("true"),
+    // Off because autologin can't be remembered: it redirects before the login
+    // page's "Remember me" box is ever read, so the token only goes to
+    // sessionStorage and closing the tab (or the iOS home screen app) signs you
+    // out, whatever the session lifetime setting says. Turn it back on once
+    // upstream's autologin effect in LoginPage.tsx sets auth_remember_me.
+    BAMBUDDY_OIDC_AUTOLOGIN: EnvValue.fromValue("false"),
   },
   // The entrypoint chowns /app/data and /app/logs and gosus to 1000 when
   // started as root, and execs the app directly otherwise. The virtual printer
