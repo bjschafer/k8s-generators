@@ -632,8 +632,6 @@ class VectorPostgres extends Chart {
 }
 
 const prod = new ProdPostgres(app, "prod");
-// Export the ProdPostgres instance so other apps can register databases
-export const PROD_CLUSTER = prod;
 
 // Import database provisioning functions
 import {

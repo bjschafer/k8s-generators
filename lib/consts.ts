@@ -1,9 +1,5 @@
 import { AppProps, YamlOutputType } from "cdk8s";
 import { Capability, DnsPolicy, EnvValue, SeccompProfileType } from "cdk8s-plus-34";
-import { EnvVar, Quantity } from "../imports/k8s";
-
-export const DEFAULT_CPU_LIMIT = Quantity.fromString("250m");
-export const DEFAULT_MEM_LIMIT = Quantity.fromString("256Mi");
 
 // The k3s release every node runs. Bumping this is what actually triggers a
 // rolling cluster upgrade (apps/system-upgrade compares it against each node's
@@ -51,20 +47,6 @@ if (Math.abs(minorOrdinal(KUBECTL_IMAGE_VERSION) - minorOrdinal(KUBERNETES_VERSI
 export const TZ = "America/Chicago";
 export const MEDIA_UID = "8675309";
 export const MEDIA_GID = "8675309";
-export const LSIO_ENV: EnvVar[] = [
-  {
-    name: "TZ",
-    value: TZ,
-  },
-  {
-    name: "PUID",
-    value: MEDIA_UID,
-  },
-  {
-    name: "PGID",
-    value: MEDIA_GID,
-  },
-];
 
 export const LSIO_ENVVALUE: { [key: string]: EnvValue } = {
   TZ: EnvValue.fromValue(TZ),
@@ -91,8 +73,6 @@ export function DEFAULT_APP_PROPS(namespace: string): AppProps {
   };
 }
 
-export const INGRESS_CLASS_NAME = "traefik";
-
 export const CLUSTER_ISSUER = {
   kind: "ClusterIssuer",
   name: "letsencrypt",
@@ -113,14 +93,6 @@ export function GET_SERVICE_URL(
     pieces.push(`:${port}`);
   }
   return pieces.join("");
-}
-
-export function GET_COMMON_LABELS(name: string, instance?: string): { [name: string]: string } {
-  return {
-    "app.kubernetes.io/name": name,
-    "app.kubernetes.io/instance": instance ?? name,
-    "app.kubernetes.io/managed-by": "generators",
-  };
 }
 
 // The container runtime's default seccomp filter. Applied to every container
@@ -160,18 +132,6 @@ export function NONROOT_SECURITY_CONTEXT_UID(user: number, group?: number) {
     group: group,
   };
 }
-
-export const IP_CIDRS_V4: { [name: string]: string } = {
-  WIRED_LAN: "10.0.3.0/24",
-  DMZ: "10.0.4.0/24",
-  GUEST: "10.5.0.0/23",
-  SERVERS_STATIC: "10.0.10.0/24",
-  SERVERS_DHCP: "10.0.11.0/24",
-  WIRELESS_LAN: "10.0.30.0/24",
-  IOT: "10.50.0.0/24",
-  IP_CAMERAS: "10.0.45.0/24",
-  NETWORK_MANAGEMENT: "10.0.99.0/24",
-};
 
 // For workloads whose outage takes others down with it -- ingress, the DB
 // pooler, secrets, auth. Ranks them above ordinary apps for preemption and
