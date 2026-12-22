@@ -70,6 +70,18 @@ const dbCreds = new OpenBaoSecret(app, "dbcreds", {
   keys: ["DB_PASSWORD"],
 });
 
+// Published by tf/authentik (local.kv_oauth2_clients). The rest of the OAuth
+// config still lives in Immich's admin settings; this key overrides whatever
+// secret is saved there. Both server workers need it, since upstream wants
+// identical config env on every server container.
+const oidc = new OpenBaoSecret(app, "authentik", {
+  name: "authentik",
+  namespace: namespace,
+  refs: {
+    IMMICH_CONFIG_OAUTH_CLIENT_SECRET: { property: "client_secret" },
+  },
+});
+
 const valkey = new Valkey(app, "valkey", {
   name: "immich",
   namespace: namespace,
@@ -144,6 +156,7 @@ const server = new AppPlus(app, "immich-server", {
   },
   extraEnv: {
     IMMICH_WORKERS_INCLUDE: EnvValue.fromValue("api"),
+    ...oidc.toEnvValues(),
     IMMICH_TELEMETRY_INCLUDE: EnvValue.fromValue("all"),
     ...commonEnv,
   },
@@ -286,6 +299,7 @@ const microservices = new AppPlus(app, "immich-microservices", {
   extraEnv: {
     ...commonEnv,
     IMMICH_WORKERS_EXCLUDE: EnvValue.fromValue("api"),
+    ...oidc.toEnvValues(),
     IMMICH_TELEMETRY_INCLUDE: EnvValue.fromValue("all"),
     ...dbCreds.toEnvValues(),
   },

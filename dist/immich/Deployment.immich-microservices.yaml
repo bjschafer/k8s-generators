@@ -56,6 +56,11 @@ spec:
                   name: db-creds
             - name: IMMICH_WORKERS_EXCLUDE
               value: api
+            - name: IMMICH_CONFIG_OAUTH_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: IMMICH_CONFIG_OAUTH_CLIENT_SECRET
+                  name: authentik
             - name: IMMICH_TELEMETRY_INCLUDE
               value: all
           image: ghcr.io/immich-app/immich-server

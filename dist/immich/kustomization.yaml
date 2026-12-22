@@ -2,6 +2,7 @@ resources:
   - Deployment.immich-machine-learning.yaml
   - Deployment.immich-microservices.yaml
   - Deployment.immich-server.yaml
+  - ExternalSecret.authentik.yaml
   - ExternalSecret.db-creds.yaml
   - ExternalSecret.immich-valkey-auth.yaml
   - Ingress.immich-server.yaml
