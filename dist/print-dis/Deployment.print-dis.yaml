@@ -58,6 +58,18 @@ spec:
               value: http://spoolman.spoolman.svc.cluster.local:8000
             - name: PREVIEW_ALLOW_HOSTS
               value: manyfold.cmdcentral.xyz,models.cmdcentral.xyz
+            - name: MANYFOLD_URL
+              value: https://manyfold.cmdcentral.xyz
+            - name: MANYFOLD_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  key: client_id
+                  name: manyfold
+            - name: MANYFOLD_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: client_secret
+                  name: manyfold
             - name: FILES_BACKEND
               value: s3
             - name: S3_ENDPOINT

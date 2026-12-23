@@ -59,6 +59,14 @@ const s3 = new OpenBaoSecret(app, "s3", {
   keys: ["access_key_id", "secret_access_key"],
 });
 
+// print-dis's own OAuth application in Manyfold (Settings > API), scopes
+// public and read.
+const manyfold = new OpenBaoSecret(app, "manyfold", {
+  name: "manyfold",
+  namespace: namespace,
+  keys: ["client_id", "client_secret"],
+});
+
 new AppPlus(app, `${name}-app`, {
   name: name,
   namespace: namespace,
@@ -100,6 +108,14 @@ new AppPlus(app, `${name}-app`, {
     // The link-preview fetch refuses private addresses; Manyfold resolves to
     // the ingress, which is one.
     PREVIEW_ALLOW_HOSTS: EnvValue.fromValue("manyfold.cmdcentral.xyz,models.cmdcentral.xyz"),
+    // The past-print search. The ingress rather than the Service, because
+    // links on request pages use this address too.
+    MANYFOLD_URL: EnvValue.fromValue("https://manyfold.cmdcentral.xyz"),
+    MANYFOLD_CLIENT_ID: EnvValue.fromSecretValue({ secret: manyfold.secret, key: "client_id" }),
+    MANYFOLD_CLIENT_SECRET: EnvValue.fromSecretValue({
+      secret: manyfold.secret,
+      key: "client_secret",
+    }),
     FILES_BACKEND: EnvValue.fromValue("s3"),
     // Path-style is hard-coded in the app; versitygw needs it.
     S3_ENDPOINT: EnvValue.fromValue("https://s3.cmdcentral.xyz"),
