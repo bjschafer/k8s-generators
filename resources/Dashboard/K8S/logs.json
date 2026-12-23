@@ -24,8 +24,23 @@
     },
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
-    "links": [],
+    "graphTooltip": 1,
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "kubernetes"
+        ],
+        "targetBlank": false,
+        "title": "Kubernetes",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "datasource": {
@@ -131,8 +146,8 @@
     "preload": false,
     "schemaVersion": 40,
     "tags": [
-      "logs",
-      "kubernetes"
+      "kubernetes",
+      "logs"
     ],
     "templating": {
       "list": [
@@ -276,8 +291,10 @@
     },
     "timepicker": {},
     "timezone": "browser",
-    "title": "K8s Logs",
+    "title": "Kubernetes Logs",
     "uid": "k8s-logs",
-    "weekStart": ""
+    "weekStart": "",
+    "refresh": "1m",
+    "description": "Search pod logs by namespace, container, level and text."
   }
 }

@@ -21,7 +21,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "target": {
             "limit": 100,
             "matchAny": false,
@@ -33,7 +33,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "$ds"
+            "uid": "${datasource}"
           },
           "enable": true,
           "expr": "sum(vm_app_version{job=~\"$job\", instance=~\"$instance\"}) by(short_version) unless (sum(vm_app_version{job=~\"$job\", instance=~\"$instance\"} offset $__interval) by(short_version))",
@@ -46,7 +46,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "$ds"
+            "uid": "${datasource}"
           },
           "enable": true,
           "expr": "sum(changes(vm_app_start_timestamp{job=~\"$job\", instance=~\"$instance\"}[$__interval])) by(job, instance)",
@@ -57,11 +57,25 @@
         }
       ]
     },
-    "description": "Overview for VictoriaMetrics vmalert v1.102.0 or higher",
+    "description": "Alert and recording rule evaluation: errors, missed runs and slow groups.",
     "editable": true,
     "fiscalYearStartMonth": 0,
     "graphTooltip": 1,
     "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "monitoring"
+        ],
+        "targetBlank": false,
+        "title": "Monitoring",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      },
       {
         "asDropdown": false,
         "icon": "external link",
@@ -73,18 +87,6 @@
         "tooltip": "",
         "type": "link",
         "url": "https://docs.victoriametrics.com/vmalert/"
-      },
-      {
-        "asDropdown": false,
-        "icon": "external link",
-        "includeVars": false,
-        "keepTime": false,
-        "tags": [],
-        "targetBlank": true,
-        "title": "Found a bug?",
-        "tooltip": "",
-        "type": "link",
-        "url": " https://github.com/VictoriaMetrics/VictoriaMetrics/issues"
       },
       {
         "asDropdown": false,
@@ -115,8 +117,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Shows if the last configuration update was successful. \"Not Ok\" means there was an unsuccessful attempt to update the configuration due to some error. Check the log for details.",
         "fieldConfig": {
@@ -186,11 +188,11 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "exemplar": false,
-            "expr": "count(vmalert_config_last_reload_successful{job=~\"$job\", instance=~\"$instance\"} \u003c 1 ) or 0",
+            "expr": "count(vmalert_config_last_reload_successful{job=~\"$job\", instance=~\"$instance\"} < 1 ) or 0",
             "interval": "",
             "legendFormat": "",
             "refId": "A"
@@ -201,8 +203,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Shows the total number of loaded alerting rules across selected instances and groups.",
         "fieldConfig": {
@@ -250,8 +252,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "exemplar": false,
             "expr": "count(vmalert_alerting_rules_last_evaluation_samples{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"})",
@@ -265,8 +267,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Shows the total number of loaded recording rules across selected instances and groups.",
         "fieldConfig": {
@@ -314,8 +316,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "exemplar": false,
             "expr": "count(vmalert_recording_rules_last_evaluation_samples{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"})",
@@ -329,8 +331,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Shows the total number of errors generated by recording/alerting rules for selected instances and groups.",
         "fieldConfig": {
@@ -382,8 +384,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "exemplar": false,
             "expr": "(sum(increase(vmalert_alerting_rules_errors_total{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"}[$__rate_interval])) or vector(0)) + \n(sum(increase(vmalert_recording_rules_errors_total{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"}[$__rate_interval])) or vector(0))",
@@ -397,8 +399,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Shows number of Recording Rules which produce no data.\n\n Usually it means that such rules are misconfigured, since they give no output during the evaluation.\nPlease check if rule's expression is correct and it is working as expected.",
         "fieldConfig": {
@@ -450,12 +452,12 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "exemplar": false,
-            "expr": "count(vmalert_recording_rules_last_evaluation_samples{job=~\"$job\", instance=~\"$instance\"} \u003c 1) or 0",
+            "expr": "count(vmalert_recording_rules_last_evaluation_samples{job=~\"$job\", instance=~\"$instance\"} < 1) or 0",
             "interval": "",
             "legendFormat": "",
             "range": true,
@@ -467,8 +469,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -548,8 +550,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "exemplar": false,
@@ -565,8 +567,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -655,8 +657,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "exemplar": false,
@@ -686,8 +688,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Shows the number of fired alerts by job.",
         "fieldConfig": {
@@ -776,8 +778,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "exemplar": false,
@@ -793,8 +795,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Top $topk groups by evaluation duration. Shows groups that take the most of time during the evaluation across all instances.\n\nThe panel uses MetricsQL functions and may not work with Prometheus.",
         "fieldConfig": {
@@ -883,8 +885,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "exemplar": false,
@@ -900,8 +902,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Shows how many requests (executions) per second vmalert sends to the configured datasource.",
         "fieldConfig": {
@@ -988,8 +990,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "exemplar": false,
@@ -1005,8 +1007,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Shows the error rate while executing configured rules. Non-zero value means there are some issues with existing rules. Check the logs to get more details.",
         "fieldConfig": {
@@ -1061,7 +1063,8 @@
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "None in this time range"
           },
           "overrides": []
         },
@@ -1093,12 +1096,12 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "exemplar": false,
-            "expr": "sum(rate(vmalert_execution_errors_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by(job) \u003e 0",
+            "expr": "sum(rate(vmalert_execution_errors_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by(job) > 0",
             "interval": "",
             "legendFormat": "__auto",
             "range": true,
@@ -1120,8 +1123,8 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "The precentage of used RSS memory\n\nIf you think that usage is abnormal or unexpected, please file an issue and attach memory profile if possible.",
             "fieldConfig": {
@@ -1217,8 +1220,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
@@ -1234,8 +1237,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Amount of used RSS memory\n\nIf you think that usage is abnormal or unexpected, please file an issue and attach memory profile if possible.",
             "fieldConfig": {
@@ -1330,8 +1333,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
@@ -1347,8 +1350,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows the CPU usage percentage per vmalert instance. \nIf you think that usage is abnormal or unexpected pls file an issue and attach CPU profile if possible.",
             "fieldConfig": {
@@ -1444,8 +1447,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
@@ -1463,8 +1466,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows the max number of CPU cores used  by a `job` and the corresponding limit.",
             "fieldConfig": {
@@ -1560,8 +1563,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
@@ -1575,8 +1578,8 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
@@ -1595,8 +1598,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Panel shows the percentage of open file descriptors in the OS.\nReaching the limit of open files can cause various issues and must be prevented.\n\nSee how to change limits here https://medium.com/@muhammadtriwibowo/set-permanently-ulimit-n-open-files-in-ubuntu-4d61064429a",
             "fieldConfig": {
@@ -1684,8 +1687,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
@@ -1703,8 +1706,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -1791,8 +1794,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "expr": "sum(go_goroutines{job=~\"$job\", instance=~\"$instance\"}) by(job)",
@@ -1809,8 +1812,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows the percent of CPU spent on garbage collection.\n\nIf % is high, then CPU usage can be decreased by changing GOGC to higher values. Increasing GOGC value will increase memory usage, and decrease CPU usage.\n\nTry searching for keyword `GOGC` at https://docs.victoriametrics.com/troubleshooting/ ",
             "fieldConfig": {
@@ -1898,8 +1901,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "expr": "max(\n  rate(go_gc_cpu_seconds_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]) \n / rate(process_cpu_seconds_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])\n ) by(job)",
@@ -1916,8 +1919,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows the time goroutines have spent in runnable state before actually running. The lower is better.\n\nHigh values or values exceeding the threshold is usually a sign of            insufficient CPU resources or CPU throttling. \n\nVerify that service has enough CPU resources. Otherwise, the service could work unreliably with delays in processing.",
             "fieldConfig": {
@@ -2004,8 +2007,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "expr": "max(histogram_quantile(0.99, sum(rate(go_sched_latencies_seconds_bucket{job=~\"$job\"}[$__rate_interval])) by (job, instance, le))) by(job)",
@@ -2036,8 +2039,8 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -2121,8 +2124,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
@@ -2166,8 +2169,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Missed evaluation means that group evaluation time takes longer than the configured evaluation interval. \nThis may result in missed alerting notifications or recording rules samples. Try increasing evaluation interval or concurrency for such groups. See https://docs.victoriametrics.com/vmalert/#groups\n\nIf rule expressions are taking longer than expected, please see https://docs.victoriametrics.com/troubleshooting/#slow-queries.\"",
             "fieldConfig": {
@@ -2220,7 +2223,8 @@
                     }
                   ]
                 },
-                "unit": "short"
+                "unit": "short",
+                "noValue": "None in this time range"
               },
               "overrides": []
             },
@@ -2251,12 +2255,12 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
-                "expr": "sum(increase(vmalert_iteration_missed_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by(job, group, file) \u003e 0",
+                "expr": "sum(increase(vmalert_iteration_missed_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by(job, group, file) > 0",
                 "interval": "1m",
                 "legendFormat": "({{job}}) {{group}}({{file}})",
                 "range": true,
@@ -2268,8 +2272,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows the number of restarts per job. The chart can be useful to identify periodic process restarts and correlate them with potential issues or anomalies. Normally, processes shouldn't restart unless restart was inited by user. The reason of restarts should be figured out by checking the logs of each specific service. ",
             "fieldConfig": {
@@ -2325,7 +2329,8 @@
                     }
                   ]
                 },
-                "unit": "none"
+                "unit": "none",
+                "noValue": "None in this time range"
               },
               "overrides": []
             },
@@ -2356,11 +2361,11 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
-                "expr": "sum(changes(vm_app_start_timestamp{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]) \u003e 0) by(job)",
+                "expr": "sum(changes(vm_app_start_timestamp{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]) > 0) by(job)",
                 "format": "time_series",
                 "instant": false,
                 "legendFormat": "{{job}}",
@@ -2386,8 +2391,8 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows top $topk current active (firing) alerting rules.\n\nThe panel uses MetricsQL functions and may not work with Prometheus.",
             "fieldConfig": {
@@ -2438,7 +2443,8 @@
                     }
                   ]
                 },
-                "unit": "short"
+                "unit": "short",
+                "noValue": "None in this time range"
               },
               "overrides": []
             },
@@ -2471,12 +2477,12 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
-                "expr": "topk_max($topk, sum(vmalert_alerts_firing{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"}) by(job, group, file, alertname) \u003e 0)",
+                "expr": "topk_max($topk, sum(vmalert_alerts_firing{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"}) by(job, group, file, alertname) > 0)",
                 "interval": "",
                 "legendFormat": "({{job}}) {{group}}.{{alertname}}({{file}})",
                 "range": true,
@@ -2488,8 +2494,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows the events when rule execution resulted into an error. Check the logs for more details.",
             "fieldConfig": {
@@ -2540,7 +2546,8 @@
                     }
                   ]
                 },
-                "unit": "short"
+                "unit": "short",
+                "noValue": "None in this time range"
               },
               "overrides": []
             },
@@ -2573,12 +2580,12 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
-                "expr": "sum(increase(vmalert_alerting_rules_errors_total{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"}[$__rate_interval])) by(job, group, file, alertname) \u003e 0",
+                "expr": "sum(increase(vmalert_alerting_rules_errors_total{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"}[$__rate_interval])) by(job, group, file, alertname) > 0",
                 "interval": "",
                 "legendFormat": "({{job}}) {{group}}.{{alertname}}({{file}})",
                 "range": true,
@@ -2590,8 +2597,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows the current pending alerting rules per group.\nBy pending means the rule which remains active less than configured `for` parameter.",
             "fieldConfig": {
@@ -2642,7 +2649,8 @@
                     }
                   ]
                 },
-                "unit": "short"
+                "unit": "short",
+                "noValue": "None in this time range"
               },
               "overrides": []
             },
@@ -2675,12 +2683,12 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
-                "expr": "sum(vmalert_alerts_pending{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"}) by(job, group, file, alertname) \u003e 0",
+                "expr": "sum(vmalert_alerts_pending{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"}) by(job, group, file, alertname) > 0",
                 "interval": "",
                 "legendFormat": "({{job}}) {{group}}.{{alertname}}({{file}})",
                 "range": true,
@@ -2692,8 +2700,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows the error rate for the attempts to send alerts to Alertmanager. If not zero it means there issues on attempt to send notification to Alertmanager and some alerts may be not delivered properly. Check the logs for more details.",
             "fieldConfig": {
@@ -2745,7 +2753,8 @@
                     }
                   ]
                 },
-                "unit": "short"
+                "unit": "short",
+                "noValue": "None in this time range"
               },
               "overrides": []
             },
@@ -2776,13 +2785,13 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "exemplar": false,
-                "expr": "sum(rate(vmalert_alerts_send_errors_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by(instance, addr) \u003e 0",
+                "expr": "sum(rate(vmalert_alerts_send_errors_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by(instance, addr) > 0",
                 "interval": "",
-                "legendFormat": "{{instance}} =\u003e {{addr}}",
+                "legendFormat": "{{instance}} => {{addr}}",
                 "refId": "A"
               }
             ],
@@ -2791,8 +2800,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows how many alerts are sent to Alertmanager per second. Only active alerts are sent.",
             "fieldConfig": {
@@ -2844,7 +2853,8 @@
                     }
                   ]
                 },
-                "unit": "short"
+                "unit": "short",
+                "noValue": "None in this time range"
               },
               "overrides": []
             },
@@ -2875,14 +2885,14 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
-                "expr": "sum(rate(vmalert_alerts_sent_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by(job, addr) \u003e 0",
+                "expr": "sum(rate(vmalert_alerts_sent_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by(job, addr) > 0",
                 "interval": "",
-                "legendFormat": "{{job}} =\u003e {{addr}}",
+                "legendFormat": "{{job}} => {{addr}}",
                 "range": true,
                 "refId": "A"
               }
@@ -2906,8 +2916,8 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows the top $topk recording rules which generate the most of [samples](https://docs.victoriametrics.com/keyconcepts/#raw-samples). Each generated sample is basically a time series which then ingested into configured remote storage. Rules with high numbers may cause the most pressure on the remote database and become a source of too high cardinality.\n\nThe panel uses MetricsQL functions and may not work with Prometheus.",
             "fieldConfig": {
@@ -2991,12 +3001,12 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
-                "expr": "topk_max($topk, \n  max(\n    sum(vmalert_recording_rules_last_evaluation_samples{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"}) by(job, instance, group, file, recording) \u003e 0\n  ) by(job, group, file, recording)\n)",
+                "expr": "topk_max($topk, \n  max(\n    sum(vmalert_recording_rules_last_evaluation_samples{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"}) by(job, instance, group, file, recording) > 0\n  ) by(job, group, file, recording)\n)",
                 "interval": "",
                 "legendFormat": "({{job}}) {{group}}.{{recording}}({{file}})",
                 "range": true,
@@ -3008,8 +3018,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows the rules which do not produce any [samples](https://docs.victoriametrics.com/keyconcepts/#raw-samples) during the evaluation. Usually it means that such rules are misconfigured, since they give no output during the evaluation.\nPlease check if rule's expression is correct and it is working as expected.",
             "fieldConfig": {
@@ -3093,12 +3103,12 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
-                "expr": "count(vmalert_recording_rules_last_evaluation_samples{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"} \u003c 1) by(job, group, file, recording)",
+                "expr": "count(vmalert_recording_rules_last_evaluation_samples{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"} < 1) by(job, group, file, recording)",
                 "interval": "",
                 "legendFormat": "({{job}}) {{group}}.{{recording}}({{file}})",
                 "range": true,
@@ -3110,8 +3120,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -3161,7 +3171,8 @@
                     }
                   ]
                 },
-                "unit": "short"
+                "unit": "short",
+                "noValue": "None in this time range"
               },
               "overrides": []
             },
@@ -3192,12 +3203,12 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": false,
-                "expr": "sum(increase(vmalert_recording_rules_errors_total{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"}[$__rate_interval])) by(job, group, file, recording) \u003e 0",
+                "expr": "sum(increase(vmalert_recording_rules_errors_total{job=~\"$job\", instance=~\"$instance\", group=~\"$group\", file=~\"$file\"}[$__rate_interval])) by(job, group, file, recording) > 0",
                 "interval": "",
                 "legendFormat": "({{job}}) {{group}}.{{recording}}({{file}})",
                 "range": true,
@@ -3223,8 +3234,8 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -3299,8 +3310,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "expr": "sum(rate(vmalert_remotewrite_sent_rows_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by(job)",
@@ -3314,8 +3325,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows the number of datapoints dropped by vmalert while sending to the configured remote write URL. vmalert performs up to 5 retries before dropping the data. Check vmalert's error logs for the specific error message.",
             "fieldConfig": {
@@ -3365,7 +3376,8 @@
                       "value": 80
                     }
                   ]
-                }
+                },
+                "noValue": "None in this time range"
               },
               "overrides": []
             },
@@ -3391,11 +3403,11 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
-                "expr": "sum(rate(vmalert_remotewrite_dropped_rows_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by(job) \u003e 0",
+                "expr": "sum(rate(vmalert_remotewrite_dropped_rows_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by(job) > 0",
                 "legendFormat": "__auto",
                 "range": true,
                 "refId": "A"
@@ -3406,8 +3418,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows current number of established connections to remote write endpoints.\n\n",
             "fieldConfig": {
@@ -3492,8 +3504,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": true,
@@ -3509,8 +3521,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "description": "Shows the global rate for number of written bytes via remote write connections.",
             "fieldConfig": {
@@ -3565,7 +3577,8 @@
                     }
                   ]
                 },
-                "unit": "decbytes"
+                "unit": "decbytes",
+                "noValue": "None in this time range"
               },
               "overrides": []
             },
@@ -3595,12 +3608,12 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "exemplar": true,
-                "expr": "sum(rate(vmalert_remotewrite_conn_bytes_written_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by(job) \u003e 0",
+                "expr": "sum(rate(vmalert_remotewrite_conn_bytes_written_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) by(job) > 0",
                 "interval": "",
                 "legendFormat": "__auto",
                 "range": true,
@@ -3616,9 +3629,10 @@
       }
     ],
     "preload": false,
-    "refresh": "",
+    "refresh": "1m",
     "schemaVersion": 41,
     "tags": [
+      "monitoring",
       "victoriametrics",
       "vmalert"
     ],
@@ -3629,8 +3643,10 @@
             "text": "metrics",
             "value": "fe6cssq0m2v40d"
           },
+          "hide": 2,
           "includeAll": false,
-          "name": "ds",
+          "label": "Data source",
+          "name": "datasource",
           "options": [],
           "query": "victoriametrics-metrics-datasource",
           "refresh": 1,
@@ -3643,8 +3659,8 @@
             "value": "$__all"
           },
           "datasource": {
-            "type": "prometheus",
-            "uid": "$ds"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "label_values(vm_app_version{version=~\"^vmalert.*\"}, job)",
           "includeAll": true,
@@ -3666,8 +3682,8 @@
             "value": "$__all"
           },
           "datasource": {
-            "type": "prometheus",
-            "uid": "$ds"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "label_values(vm_app_version{job=~\"$job\"}, instance)",
           "includeAll": true,
@@ -3689,8 +3705,8 @@
             "value": "$__all"
           },
           "datasource": {
-            "type": "prometheus",
-            "uid": "$ds"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "label_values(vmalert_iteration_total{job=~\"$job\", instance=~\"$instance\"},file)",
           "includeAll": true,
@@ -3712,8 +3728,8 @@
             "value": "$__all"
           },
           "datasource": {
-            "type": "prometheus",
-            "uid": "$ds"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "label_values(vmalert_iteration_total{job=~\"$job\", instance=~\"$instance\"}, group)",
           "includeAll": true,
@@ -3773,8 +3789,8 @@
         {
           "baseFilters": [],
           "datasource": {
-            "type": "prometheus",
-            "uid": "$ds"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "filters": [],
           "name": "adhoc",
@@ -3787,7 +3803,7 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "",
-    "title": "VictoriaMetrics - vmalert"
+    "timezone": "browser",
+    "title": "VictoriaMetrics (vmalert)"
   }
 }

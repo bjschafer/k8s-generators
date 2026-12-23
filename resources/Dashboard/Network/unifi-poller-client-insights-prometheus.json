@@ -21,12 +21,12 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
     },
-    "description": "UniFi Poller v2.0.1 Displays detailed information for clients in a UniFi network using Prometheus.",
+    "description": "Per-client bandwidth, signal, retries and roaming.",
     "editable": true,
     "fiscalYearStartMonth": 0,
     "graphTooltip": 1,
@@ -37,37 +37,20 @@
         "includeVars": false,
         "keepTime": true,
         "tags": [
-          "unifi-poller"
+          "network"
         ],
-        "title": "UniFi Poller",
-        "type": "dashboards"
-      },
-      {
-        "icon": "question",
-        "tags": [],
-        "title": "Help",
-        "type": "link",
-        "url": "https://golift.io/unifi-poller/issues"
-      },
-      {
-        "icon": "doc",
-        "tags": [],
-        "title": "Wiki",
-        "type": "link",
-        "url": "https://golift.io/unifi-poller/wiki"
-      },
-      {
-        "icon": "bolt",
-        "tags": [],
-        "title": "Discord",
-        "type": "link",
-        "url": "https://discord.gg/KnyKYt2"
+        "targetBlank": false,
+        "title": "Network",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
       }
     ],
     "panels": [
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "This table represents current (latest) data.\nBytes columns are lifetime totals.",
         "fieldConfig": {
@@ -772,7 +755,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (channel,essid,ip,mac,name,network,oui,radio_desc,site_name,source) (\n unpoller_client_receive_bytes_total{wired!=\"true\", site_name=~\"$Site\", name=~\"$Wireless\"})",
             "format": "table",
@@ -783,7 +767,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (channel,essid,ip,mac,name,network,oui,radio_desc,site_name,source) (\n unpoller_client_transmit_bytes_total{wired!=\"true\",site_name=~\"$Site\", name=~\"$Wireless\"})",
             "format": "table",
@@ -794,7 +779,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (channel,essid,ip,mac,name,network,oui,radio_desc,site_name,source) (\n unpoller_client_uptime_seconds{wired!=\"true\",site_name=~\"$Site\", name=~\"$Wireless\"})",
             "format": "table",
@@ -805,11 +791,18 @@
           }
         ],
         "title": "Wireless Devices",
-        "type": "table"
+        "type": "table",
+        "transformations": [
+          {
+            "id": "merge",
+            "options": {}
+          }
+        ]
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "This table represents current (latest) data.\nBytes columns are lifetime totals.",
         "fieldConfig": {
@@ -1337,7 +1330,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (ap_name,ip,mac,name,network,oui,site_name,source,sw_port) (\n     unpoller_client_uptime_seconds{wired=\"true\", site_name=~\"$Site\", name=~\"$Wired\", sw_name=~\"$Switch\"})",
             "format": "table",
@@ -1347,7 +1341,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (ap_name,ip,mac,name,network,oui,site_name,source,sw_port) (\n     unpoller_client_receive_bytes_total{wired=\"true\", site_name=~\"$Site\", name=~\"$Wired\", sw_name=~\"$Switch\"})",
             "format": "table",
@@ -1358,7 +1353,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (ap_name,ip,mac,name,network,oui,site_name,source,sw_port) (\n     unpoller_client_transmit_bytes_total{wired=\"true\", site_name=~\"$Site\", name=~\"$Wired\", sw_name=~\"$Switch\"})",
             "format": "table",
@@ -1369,11 +1365,18 @@
           }
         ],
         "title": "Wired Devices",
-        "type": "table"
+        "type": "table",
+        "transformations": [
+          {
+            "id": "merge",
+            "options": {}
+          }
+        ]
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Visualize wireless channel usage w/ wired client counts.",
         "fieldConfig": {
@@ -1394,7 +1397,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "count by (hostname) (unpoller_client_uptime_seconds{site_name=~\"$Site\", name=~\"$Wired\", sw_name=~\"$Switch\"})",
             "instant": true,
@@ -1403,7 +1407,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "count by (channel) (unpoller_client_roam_count_total{site_name=~\"$Site\", name=~\"$Wireless\", ap_name=~\"$AP\"})",
             "instant": true,
@@ -1418,7 +1423,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Visualize how many clients are connected to which radios/APs.",
         "fieldConfig": {
@@ -1439,7 +1445,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "count by (radio_proto) (unpoller_client_roam_count_total{site_name=~\"$Site\", name=~\"$Wireless\", ap_name=~\"$AP\"})",
             "instant": true,
@@ -1454,7 +1461,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "This shows an OUI breakdown from Unifi's perspective. e = wired, w = wireless",
         "fieldConfig": {
@@ -1475,7 +1483,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "count by (oui) (unpoller_client_uptime_seconds{site_name=~\"$Site\", name=~\"$Wireless\", ap_name=~\"$AP\"})",
             "hide": false,
@@ -1486,7 +1495,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "count by (oui) (+unpoller_client_uptime_seconds{site_name=~\"$Site\", name=~\"$Wired\", sw_name=~\"$Switch\"})",
             "hide": false,
@@ -1502,12 +1512,14 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Bandwidth usage per wireless devices as reported by the UAPs. Rx is on the negative axis. Does not include amazon devices.",
         "fieldConfig": {
           "defaults": {
-            "custom": {}
+            "custom": {},
+            "unit": "Bps"
           },
           "overrides": []
         },
@@ -1524,7 +1536,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (rate(unpoller_client_transmit_bytes_total{name!~\".*camera.*|.*cam(era)?$\", name=~\"$Wireless\", site_name=~\"$Site\", ap_name=~\"$AP\"}[$__interval]))",
             "instant": false,
@@ -1534,7 +1547,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (rate(unpoller_client_receive_bytes_total{name!~\".*camera.*|.*cam(era)?$\", name=~\"$Wireless\", site_name=~\"$Site\", ap_name=~\"$AP\"}[$__interval]))",
             "instant": false,
@@ -1548,12 +1562,14 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Wired TX / RX bytes per second (calculated in 30 second buckets). Rx is on the negative axis. Does not include amazon and camera devices. Unaffected by the AP setting.",
         "fieldConfig": {
           "defaults": {
-            "custom": {}
+            "custom": {},
+            "unit": "Bps"
           },
           "overrides": []
         },
@@ -1570,7 +1586,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (rate(unpoller_client_transmit_bytes_total{name!~\".*camera.*|.*cam(era)?$\", name=~\"$Wired\", site_name=~\"$Site\", sw_name=~\"$Switch\"}[$__interval]))",
             "interval": "$Smooth",
@@ -1579,7 +1596,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (rate(unpoller_client_receive_bytes_total{name!~\".*camera.*|.*cam(era)?$\", name=~\"$Wired\", site_name=~\"$Site\", sw_name=~\"$Switch\"}[$__interval]))",
             "hide": false,
@@ -1595,144 +1613,13 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
-        },
-        "description": "Amazon Devices TX / RX bytes per second. Rx is on the negative axis. My home network has a ton of Amazon devices, so I broke them out separately. If you don't have Amazon devices, or they have different names, you can edit the query to use a different name. e = wired, w = wireless",
-        "fieldConfig": {
-          "defaults": {
-            "custom": {}
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 11,
-          "w": 12,
-          "x": 0,
-          "y": 66
-        },
-        "id": 23,
-        "options": {
-          "dataLinks": []
-        },
-        "targets": [
-          {
-            "datasource": {
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "sum by ($Identifier) (rate(unpoller_client_transmit_bytes_total{name=~\"^amazon.*\", name=~\"$Wireless\", site_name=~\"$Site\", ap_name=~\"$AP\"}[$__interval]))",
-            "hide": false,
-            "interval": "$Smooth",
-            "legendFormat": "w {{name}} {{mac}} Tx",
-            "refId": "A"
-          },
-          {
-            "datasource": {
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "sum by ($Identifier) (rate(unpoller_client_receive_bytes_total{name=~\"^amazon.*\", name=~\"$Wireless\", site_name=~\"$Site\", ap_name=~\"$AP\"}[$__interval]))",
-            "hide": false,
-            "interval": "$Smooth",
-            "legendFormat": "w {{name}} {{mac}} Rx",
-            "refId": "B"
-          },
-          {
-            "datasource": {
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "sum by ($Identifier) (rate(unpoller_client_transmit_bytes_total{name=~\"^amazon.*\", name=~\"$Wired\", site_name=~\"$Site\", sw_name=~\"$Switch\"}[$__interval]))",
-            "hide": false,
-            "interval": "$Smooth",
-            "legendFormat": "e {{name}} {{mac}} Tx",
-            "refId": "C"
-          },
-          {
-            "datasource": {
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "sum by ($Identifier) (rate(unpoller_client_receive_bytes_total{name=~\"^amazon.*\", name=~\"$Wired\", site_name=~\"$Site\", sw_name=~\"$Switch\"}[$__interval]))",
-            "hide": false,
-            "interval": "$Smooth",
-            "legendFormat": "e {{name}} {{mac}} Rx",
-            "refId": "D"
-          }
-        ],
-        "title": "Client Bandwidth / Echos \u0026 FireTVs",
-        "type": "timeseries"
-      },
-      {
-        "datasource": {
-          "uid": "fe6cssq0m2v40d"
-        },
-        "description": "Cameras TX / RX bytes per second. Rx is on the negative axis. This graph shows any device with the word \"camera\" in its name and has nothing to do with UniFi Protect/video products. e = wired, w = wireless",
-        "fieldConfig": {
-          "defaults": {
-            "custom": {}
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 11,
-          "w": 12,
-          "x": 12,
-          "y": 66
-        },
-        "id": 15,
-        "options": {
-          "dataLinks": []
-        },
-        "targets": [
-          {
-            "datasource": {
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "sum by ($Identifier) (rate(unpoller_client_transmit_bytes_total{ap_name=~\"$AP\", name=~\".*camera.*|.*cam$\", site_name=~\"$Site\"}[$__interval]))",
-            "hide": false,
-            "instant": false,
-            "interval": "$Smooth",
-            "legendFormat": "w {{name}} {{mac}} Tx",
-            "refId": "A"
-          },
-          {
-            "datasource": {
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "sum by ($Identifier) (rate(unpoller_client_receive_bytes_total{ap_name=~\"$AP\", name=~\".*camera.*|.*cam$\", site_name=~\"$Site\"}[$__interval]))",
-            "hide": false,
-            "interval": "$Smooth",
-            "legendFormat": "w {{name}} {{mac}} Rx",
-            "refId": "B"
-          },
-          {
-            "datasource": {
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "sum by ($Identifier) (rate(unpoller_client_transmit_bytes_total{sw_name=~\"$Switch\", name=~\".*camera.*|.*cam$\", site_name=~\"$Site\"}[$__interval]))",
-            "hide": false,
-            "interval": "$Smooth",
-            "legendFormat": "e {{name}} {{mac}} Tx",
-            "refId": "C"
-          },
-          {
-            "datasource": {
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "sum by ($Identifier) (rate(unpoller_client_receive_bytes_total{sw_name=~\"$Switch\", name=~\".*camera.*|.*cam$\", site_name=~\"$Site\"}[$__interval]))",
-            "hide": false,
-            "interval": "$Smooth",
-            "legendFormat": "e {{name}} {{mac}} Rx",
-            "refId": "D"
-          }
-        ],
-        "title": "Client Bandwidth: Cameras",
-        "type": "timeseries"
-      },
-      {
-        "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
-            "custom": {}
+            "custom": {},
+            "unit": "dB"
           },
           "overrides": []
         },
@@ -1740,7 +1627,7 @@
           "h": 9,
           "w": 12,
           "x": 0,
-          "y": 77
+          "y": 66
         },
         "id": 7,
         "options": {
@@ -1749,7 +1636,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (unpoller_client_rssi_db{ap_name=~\"$AP\", site_name=~\"$Site\", name=~\"$Wireless\"})",
             "interval": "1m",
@@ -1763,11 +1651,13 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
-            "custom": {}
+            "custom": {},
+            "unit": "dBm"
           },
           "overrides": []
         },
@@ -1775,7 +1665,7 @@
           "h": 9,
           "w": 12,
           "x": 12,
-          "y": 77
+          "y": 66
         },
         "id": 10,
         "options": {
@@ -1784,7 +1674,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (unpoller_client_radio_signal_db{ap_name=~\"$AP\", site_name=~\"$Site\", name=~\"$Wireless\"})",
             "instant": false,
@@ -1800,11 +1691,13 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
-            "custom": {}
+            "custom": {},
+            "unit": "dB"
           },
           "overrides": []
         },
@@ -1812,7 +1705,7 @@
           "h": 8,
           "w": 12,
           "x": 0,
-          "y": 86
+          "y": 75
         },
         "id": 6,
         "options": {
@@ -1821,7 +1714,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (unpoller_client_noise_db{ap_name=~\"$AP\", site_name=~\"$Site\", name=~\"$Wireless\"})",
             "instant": false,
@@ -1835,12 +1729,14 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Client reported transmit rate.",
         "fieldConfig": {
           "defaults": {
-            "custom": {}
+            "custom": {},
+            "unit": "bps"
           },
           "overrides": []
         },
@@ -1848,7 +1744,7 @@
           "h": 8,
           "w": 12,
           "x": 12,
-          "y": 86
+          "y": 75
         },
         "id": 19,
         "options": {
@@ -1857,7 +1753,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (unpoller_client_radio_transmit_rate_bps{ap_name=~\"$AP\", site_name=~\"$Site\", name=~\"$Wireless\"})",
             "interval": "$Smooth",
@@ -1870,7 +1767,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1882,7 +1780,7 @@
           "h": 8,
           "w": 12,
           "x": 0,
-          "y": 94
+          "y": 83
         },
         "id": 24,
         "options": {
@@ -1891,7 +1789,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "avg by ($Identifier) (rate(unpoller_client_wifi_attempts_transmit_total{ap_name=~\"$AP\", site_name=~\"$Site\", name=~\"$Wireless\"}[$__interval]))",
             "interval": "$Smooth",
@@ -1905,12 +1804,14 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Client reported receive rate.",
         "fieldConfig": {
           "defaults": {
-            "custom": {}
+            "custom": {},
+            "unit": "bps"
           },
           "overrides": []
         },
@@ -1918,7 +1819,7 @@
           "h": 8,
           "w": 12,
           "x": 12,
-          "y": 94
+          "y": 83
         },
         "id": 26,
         "options": {
@@ -1927,7 +1828,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (unpoller_client_radio_receive_rate_bps{ap_name=~\"$AP\", site_name=~\"$Site\", name=~\"$Wireless\"})",
             "interval": "$Smooth",
@@ -1941,7 +1843,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1953,7 +1856,7 @@
           "h": 8,
           "w": 12,
           "x": 0,
-          "y": 102
+          "y": 91
         },
         "id": 30,
         "options": {
@@ -1962,7 +1865,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (rate(unpoller_client_transmit_retries_total{ap_name=~\"$AP\", site_name=~\"$Site\", name=~\"$Wireless\"}[$__interval]))",
             "interval": "$Smooth",
@@ -1975,11 +1879,13 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
-            "custom": {}
+            "custom": {},
+            "unit": "dBm"
           },
           "overrides": []
         },
@@ -1987,7 +1893,7 @@
           "h": 8,
           "w": 12,
           "x": 12,
-          "y": 102
+          "y": 91
         },
         "id": 29,
         "options": {
@@ -1996,7 +1902,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (unpoller_client_radio_transmit_power_dbm{ap_name=~\"$AP\", site_name=~\"$Site\", name=~\"$Wireless\"})",
             "interval": "$Smooth",
@@ -2009,7 +1916,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -2021,7 +1929,7 @@
           "h": 8,
           "w": 12,
           "x": 0,
-          "y": 110
+          "y": 99
         },
         "id": 25,
         "options": {
@@ -2030,7 +1938,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (unpoller_client_anomalies{ap_name=~\"$AP\", site_name=~\"$Site\", name=~\"$Wireless\"})",
             "interval": "$Smooth",
@@ -2044,11 +1953,13 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
-            "custom": {}
+            "custom": {},
+            "unit": "percentunit"
           },
           "overrides": []
         },
@@ -2056,7 +1967,7 @@
           "h": 8,
           "w": 12,
           "x": 12,
-          "y": 110
+          "y": 99
         },
         "id": 31,
         "options": {
@@ -2065,7 +1976,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (unpoller_client_satisfaction_ratio{ap_name=~\"$AP\", site_name=~\"$Site\", name=~\"$Wireless\"})",
             "interval": "$Smooth",
@@ -2079,7 +1991,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -2091,7 +2004,7 @@
           "h": 8,
           "w": 12,
           "x": 0,
-          "y": 118
+          "y": 107
         },
         "id": 28,
         "options": {
@@ -2100,7 +2013,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (unpoller_client_roam_count_total{ap_name=~\"$AP\", site_name=~\"$Site\", name=~\"$Wireless\"})",
             "interval": "$Smooth",
@@ -2113,11 +2027,13 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
-            "custom": {}
+            "custom": {},
+            "unit": "percentunit"
           },
           "overrides": []
         },
@@ -2125,7 +2041,7 @@
           "h": 8,
           "w": 12,
           "x": 12,
-          "y": 118
+          "y": 107
         },
         "id": 27,
         "options": {
@@ -2134,7 +2050,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by ($Identifier) (unpoller_client_ccq_ratio{ap_name=~\"$AP\", site_name=~\"$Site\", name=~\"$Wireless\"})",
             "interval": "$Smooth",
@@ -2150,6 +2067,7 @@
     "refresh": "1m",
     "schemaVersion": 40,
     "tags": [
+      "network",
       "unifi",
       "unifi-poller"
     ],
@@ -2157,10 +2075,28 @@
       "list": [
         {
           "current": {
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
+          },
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
+          "name": "datasource",
+          "options": [],
+          "query": "victoriametrics-metrics-datasource",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
+        {
+          "current": {
             "text": "",
             "value": ""
           },
-          "datasource": "fe6cssq0m2v40d",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "definition": "label_values(unpoller_client_uptime_seconds,source)",
           "hide": 2,
           "includeAll": true,
@@ -2179,7 +2115,10 @@
             "text": "",
             "value": ""
           },
-          "datasource": "fe6cssq0m2v40d",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "definition": "label_values(unpoller_client_uptime_seconds{source=~\"$Controller\"},site_name)",
           "includeAll": true,
           "multi": true,
@@ -2196,7 +2135,10 @@
             "text": "",
             "value": ""
           },
-          "datasource": "fe6cssq0m2v40d",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "definition": "label_values(unpoller_client_uptime_seconds{site_name=~\"$Site\"},ap_name)",
           "includeAll": true,
           "multi": true,
@@ -2213,7 +2155,10 @@
             "text": "",
             "value": ""
           },
-          "datasource": "fe6cssq0m2v40d",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "definition": "label_values(unpoller_client_uptime_seconds{site_name=~\"$Site\"},sw_name)",
           "includeAll": true,
           "multi": true,
@@ -2231,7 +2176,10 @@
             "text": "",
             "value": ""
           },
-          "datasource": "fe6cssq0m2v40d",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "definition": "label_values(unpoller_client_uptime_seconds{site_name=~\"$Site\", ap_name=~\"$AP\", wired=\"false\"},name)",
           "includeAll": true,
           "multi": true,
@@ -2249,7 +2197,10 @@
             "text": "",
             "value": ""
           },
-          "datasource": "fe6cssq0m2v40d",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "definition": "label_values(unpoller_client_uptime_seconds{site_name=~\"$Site\", sw_name=~\"$Switch\", wired=\"true\"},name)",
           "includeAll": true,
           "multi": true,
@@ -2354,7 +2305,7 @@
       ]
     },
     "timezone": "browser",
-    "title": "UniFi-Poller: Client Insights - Prometheus",
+    "title": "UniFi Clients",
     "weekStart": ""
   }
 }

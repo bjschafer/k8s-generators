@@ -21,15 +21,30 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
     },
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
-    "links": [],
+    "graphTooltip": 1,
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "kubernetes"
+        ],
+        "targetBlank": false,
+        "title": "Kubernetes",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "collapsed": false,
@@ -46,7 +61,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -106,7 +122,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sort_desc(sum(irate(container_network_receive_bytes_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
             "format": "time_series",
@@ -121,7 +138,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -181,7 +199,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sort_desc(sum(irate(container_network_transmit_bytes_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
             "format": "time_series",
@@ -196,7 +215,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -257,7 +277,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Current Bandwidth Received"
+                  "value": "Received"
                 },
                 {
                   "id": "unit",
@@ -280,7 +300,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Current Bandwidth Transmitted"
+                  "value": "Sent"
                 },
                 {
                   "id": "unit",
@@ -303,7 +323,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Average Bandwidth Received"
+                  "value": "Avg received"
                 },
                 {
                   "id": "unit",
@@ -326,7 +346,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Average Bandwidth Transmitted"
+                  "value": "Avg sent"
                 },
                 {
                   "id": "unit",
@@ -349,7 +369,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Rate of Received Packets"
+                  "value": "Packets in"
                 },
                 {
                   "id": "unit",
@@ -372,7 +392,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Rate of Transmitted Packets"
+                  "value": "Packets out"
                 },
                 {
                   "id": "unit",
@@ -395,7 +415,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Rate of Received Packets Dropped"
+                  "value": "Drops in"
                 },
                 {
                   "id": "unit",
@@ -418,7 +438,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Rate of Transmitted Packets Dropped"
+                  "value": "Drops out"
                 },
                 {
                   "id": "unit",
@@ -457,7 +477,7 @@
                     {
                       "targetBlank": false,
                       "title": "Drill down",
-                      "url": "d/8b7a8b326d7a6f1f04244066368c67af/kubernetes-networking-namespace-pods?orgId=1\u0026refresh=30s\u0026var-namespace=$__cell"
+                      "url": "d/8b7a8b326d7a6f1f04244066368c67af/kubernetes-networking-namespace-pods?orgId=1&refresh=30s&var-namespace=$__cell"
                     }
                   ]
                 },
@@ -491,7 +511,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sort_desc(sum(irate(container_network_receive_bytes_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
             "format": "table",
@@ -503,7 +524,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sort_desc(sum(irate(container_network_transmit_bytes_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
             "format": "table",
@@ -515,7 +537,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sort_desc(avg(irate(container_network_receive_bytes_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
             "format": "table",
@@ -527,7 +550,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sort_desc(avg(irate(container_network_transmit_bytes_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
             "format": "table",
@@ -539,7 +563,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sort_desc(sum(irate(container_network_receive_packets_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
             "format": "table",
@@ -551,7 +576,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sort_desc(sum(irate(container_network_transmit_packets_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
             "format": "table",
@@ -563,7 +589,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sort_desc(sum(irate(container_network_receive_packets_dropped_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
             "format": "table",
@@ -575,7 +602,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sort_desc(sum(irate(container_network_transmit_packets_dropped_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
             "format": "table",
@@ -587,7 +615,13 @@
           }
         ],
         "title": "Current Status",
-        "type": "table"
+        "type": "table",
+        "transformations": [
+          {
+            "id": "merge",
+            "options": {}
+          }
+        ]
       },
       {
         "collapsed": true,
@@ -601,7 +635,8 @@
         "panels": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {},
@@ -618,7 +653,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sort_desc(avg(irate(container_network_receive_bytes_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
                 "format": "time_series",
@@ -633,7 +669,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {},
@@ -650,7 +687,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sort_desc(avg(irate(container_network_transmit_bytes_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
                 "format": "time_series",
@@ -682,7 +720,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -810,7 +849,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sort_desc(sum(irate(container_network_receive_bytes_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
             "format": "time_series",
@@ -825,7 +865,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -953,7 +994,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sort_desc(sum(irate(container_network_transmit_bytes_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
             "format": "time_series",
@@ -978,7 +1020,8 @@
         "panels": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {},
@@ -995,7 +1038,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sort_desc(sum(irate(container_network_receive_packets_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
                 "format": "time_series",
@@ -1010,7 +1054,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {},
@@ -1027,7 +1072,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sort_desc(sum(irate(container_network_transmit_packets_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
                 "format": "time_series",
@@ -1056,7 +1102,8 @@
         "panels": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {},
@@ -1073,7 +1120,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sort_desc(sum(irate(container_network_receive_packets_dropped_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
                 "format": "time_series",
@@ -1088,7 +1136,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {},
@@ -1105,7 +1154,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sort_desc(sum(irate(container_network_transmit_packets_dropped_total{cluster=\"$cluster\",namespace=~\".+\"}[$interval:$resolution])) by (namespace))",
                 "format": "time_series",
@@ -1120,7 +1170,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {},
@@ -1144,7 +1195,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sort_desc(sum(rate(node_netstat_Tcp_RetransSegs{cluster=\"$cluster\"}[$interval:$resolution]) / rate(node_netstat_Tcp_OutSegs{cluster=\"$cluster\"}[$interval:$resolution])) by (instance))",
                 "format": "time_series",
@@ -1159,7 +1211,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {},
@@ -1183,7 +1236,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sort_desc(sum(rate(node_netstat_TcpExt_TCPSynRetrans{cluster=\"$cluster\"}[$interval:$resolution]) / rate(node_netstat_Tcp_RetransSegs{cluster=\"$cluster\"}[$interval:$resolution])) by (instance))",
                 "format": "time_series",
@@ -1202,13 +1256,29 @@
       }
     ],
     "preload": false,
-    "refresh": "10s",
+    "refresh": "30s",
     "schemaVersion": 41,
     "tags": [
+      "kubernetes",
       "kubernetes-mixin"
     ],
     "templating": {
       "list": [
+        {
+          "current": {
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
+          },
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
+          "name": "datasource",
+          "options": [],
+          "query": "victoriametrics-metrics-datasource",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
         {
           "auto": false,
           "auto_count": 30,
@@ -1261,26 +1331,16 @@
           "type": "interval"
         },
         {
-          "current": {
-            "text": "default",
-            "value": "default"
-          },
-          "label": "Data source",
-          "name": "datasource",
-          "options": [],
-          "query": "victoriametrics-metrics-datasource",
-          "refresh": 1,
-          "regex": "",
-          "type": "datasource"
-        },
-        {
           "current": {},
-          "datasource": "$datasource",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "hide": 2,
           "includeAll": false,
           "name": "cluster",
           "options": [],
-          "query": "label_values(up{job=\"cadvisor\"}, cluster)",
+          "query": "label_values(up{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\"}, cluster)",
           "refresh": 2,
           "regex": "",
           "type": "query"
@@ -1292,7 +1352,8 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "UTC",
-    "title": "Networking / Cluster"
+    "timezone": "browser",
+    "title": "Networking / Cluster",
+    "description": "Network traffic, drops and TCP retransmits by namespace."
   }
 }

@@ -21,7 +21,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "showIn": 0,
           "tags": [],
           "type": "dashboard"
@@ -30,16 +30,18 @@
     },
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
+    "graphTooltip": 1,
     "links": [
       {
         "asDropdown": true,
         "icon": "external link",
         "includeVars": true,
         "keepTime": true,
-        "tags": [],
+        "tags": [
+          "ceph"
+        ],
         "targetBlank": false,
-        "title": "Browse Dashboards",
+        "title": "Ceph",
         "tooltip": "",
         "type": "dashboards",
         "url": ""
@@ -61,7 +63,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -122,7 +125,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "count(sum by (ceph_daemon) (ceph_osd_metadata{cluster=~\"$cluster\", }))",
             "format": "time_series",
@@ -136,7 +140,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -209,7 +214,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (mode) (\n  rate(node_cpu{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\", mode=~\"(irq|nice|softirq|steal|system|user|iowait)\"}[$__rate_interval]) or\n  rate(node_cpu_seconds_total{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\", mode=~\"(irq|nice|softirq|steal|system|user|iowait)\"}[$__rate_interval])\n) / (\n  scalar(\n    sum(rate(node_cpu{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval]) or\n    rate(node_cpu_seconds_total{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval]))\n  ) * 100\n)\n",
             "format": "time_series",
@@ -223,7 +229,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -296,7 +303,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "node_memory_MemFree{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"} or\nnode_memory_MemFree_bytes{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}\n",
             "format": "time_series",
@@ -306,7 +314,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "node_memory_MemTotal{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"} or\nnode_memory_MemTotal_bytes{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}\n",
             "format": "time_series",
@@ -316,7 +325,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "(\n  node_memory_Cached{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"} or\n  node_memory_Cached_bytes{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}\n) + (\n  node_memory_Buffers{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"} or\n  node_memory_Buffers_bytes{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}\n) + (\n  node_memory_Slab{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"} or\n  node_memory_Slab_bytes{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}\n)\n",
             "format": "time_series",
@@ -326,7 +336,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "(\n  node_memory_MemTotal{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"} or\n  node_memory_MemTotal_bytes{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}\n) - (\n  (\n    node_memory_MemFree{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"} or\n    node_memory_MemFree_bytes{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}\n  ) + (\n    node_memory_Cached{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"} or\n    node_memory_Cached_bytes{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}\n  ) + (\n    node_memory_Buffers{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"} or\n    node_memory_Buffers_bytes{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}\n  ) + (\n    node_memory_Slab{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"} or\n    node_memory_Slab_bytes{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}\n  )\n)\n",
             "format": "time_series",
@@ -340,7 +351,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -413,7 +425,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (device) (\n  rate(node_network_receive_bytes{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\",device!=\"lo\"}[$__rate_interval]) or\n  rate(node_network_receive_bytes_total{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\",device!=\"lo\"}[$__rate_interval])\n)\n",
             "format": "time_series",
@@ -423,7 +436,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (device) (\n  rate(node_network_transmit_bytes{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\",device!=\"lo\"}[$__rate_interval]) or\n  rate(node_network_transmit_bytes_total{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\",device!=\"lo\"}[$__rate_interval])\n)\n",
             "format": "time_series",
@@ -437,7 +451,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -510,7 +525,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(node_network_receive_drop{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}[$__rate_interval]) or\nrate(node_network_receive_drop_total{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}[$__rate_interval])\n",
             "format": "time_series",
@@ -520,7 +536,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(node_network_transmit_drop{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}[$__rate_interval]) or\nrate(node_network_transmit_drop_total{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}[$__rate_interval])\n",
             "format": "time_series",
@@ -534,7 +551,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Each OSD consists of a Journal/WAL partition and a data partition. The RAW Capacity shown is the sum of the data partitions across all OSDs on the selected OSD hosts.",
         "fieldConfig": {
@@ -596,7 +614,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  ceph_osd_stat_bytes{cluster=~\"$cluster\", } and\n    on (ceph_daemon) ceph_disk_occupation{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\", cluster=~\"$cluster\", }\n)\n",
             "format": "time_series",
@@ -605,12 +624,13 @@
             "refId": "A"
           }
         ],
-        "title": "Raw Capacity",
+        "title": "Raw size",
         "type": "stat"
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -683,7 +703,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(node_network_receive_errs{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}[$__rate_interval]) or\nrate(node_network_receive_errs_total{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}[$__rate_interval])\n",
             "format": "time_series",
@@ -693,7 +714,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(node_network_transmit_errs{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}[$__rate_interval]) or\nrate(node_network_transmit_errs_total{instance=~\"$ceph_hosts([\\\\\\\\.:].*)?\"}[$__rate_interval])\n",
             "format": "time_series",
@@ -720,7 +742,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -793,7 +816,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "label_replace(\n  (\n    rate(node_disk_writes_completed{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval]) or\n    rate(node_disk_writes_completed_total{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval])\n  ), \"instance\", \"$1\", \"instance\", \"([^:.]*).*\"\n) * on(instance, device) group_left(ceph_daemon) label_replace(\n  label_replace(\n    ceph_disk_occupation_human{cluster=~\"$cluster\", }, \"device\", \"$1\", \"device\", \"/dev/(.*)\"\n  ), \"instance\", \"$1\", \"instance\", \"([^:.]*).*\"\n)\n",
             "format": "time_series",
@@ -803,7 +827,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "label_replace(\n  (\n    rate(node_disk_reads_completed{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval]) or\n    rate(node_disk_reads_completed_total{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval])\n  ), \"instance\", \"$1\", \"instance\", \"([^:.]*).*\"\n) * on(instance, device) group_left(ceph_daemon) label_replace(\n  label_replace(\n    ceph_disk_occupation_human{cluster=~\"$cluster\", }, \"device\", \"$1\", \"device\", \"/dev/(.*)\"\n  ), \"instance\", \"$1\", \"instance\", \"([^:.]*).*\"\n)\n",
             "format": "time_series",
@@ -817,7 +842,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -890,7 +916,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "label_replace(\n  (\n    rate(node_disk_bytes_written{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval]) or\n    rate(node_disk_written_bytes_total{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval])\n  ), \"instance\", \"$1\", \"instance\", \"([^:.]*).*\"\n) * on(instance, device)\ngroup_left(ceph_daemon) label_replace(\n  label_replace(ceph_disk_occupation_human{cluster=~\"$cluster\", }, \"device\", \"$1\", \"device\", \"/dev/(.*)\"),\n  \"instance\", \"$1\", \"instance\", \"([^:.]*).*\"\n)\n",
             "format": "time_series",
@@ -900,7 +927,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "label_replace(\n  (\n    rate(node_disk_bytes_read{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval]) or\n    rate(node_disk_read_bytes_total{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval])\n  ), \"instance\", \"$1\", \"instance\", \"([^:.]*).*\"\n) * on(instance, device)\ngroup_left(ceph_daemon) label_replace(\n  label_replace(ceph_disk_occupation_human{cluster=~\"$cluster\", }, \"device\", \"$1\", \"device\", \"/dev/(.*)\"),\n  \"instance\", \"$1\", \"instance\", \"([^:.]*).*\"\n)\n",
             "format": "time_series",
@@ -914,7 +942,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -987,7 +1016,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "max by(instance, device) (\n  label_replace(\n    (\n      (rate(node_disk_write_time_seconds_total{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval])) /\n      clamp_min(rate(node_disk_writes_completed_total{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval]), 0.001) or\n      (rate(node_disk_read_time_seconds_total{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval])) /\n      clamp_min(rate(node_disk_reads_completed_total{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval]), 0.001)\n    ),\n    \"instance\", \"$1\", \"instance\", \"([^:.]*).*\"\n  )\n) * on(instance, device) group_left(ceph_daemon) label_replace(\n  label_replace(\n    ceph_disk_occupation_human{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"},\n    \"device\", \"$1\", \"device\", \"/dev/(.*)\"\n  ), \"instance\", \"$1\", \"instance\", \"([^:.]*).*\"\n)\n",
             "format": "time_series",
@@ -1001,7 +1031,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1074,7 +1105,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "label_replace(\n  (\n    (rate(node_disk_io_time_ms{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval]) / 10) or\n    rate(node_disk_io_time_seconds_total{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\"}[$__rate_interval]) * 100\n  ), \"instance\", \"$1\", \"instance\", \"([^:.]*).*\"\n) * on(instance, device) group_left(ceph_daemon) label_replace(\n  label_replace(ceph_disk_occupation_human{instance=~\"($ceph_hosts)([\\\\\\\\.:].*)?\", cluster=~\"$cluster\", },\n  \"device\", \"$1\", \"device\", \"/dev/(.*)\"), \"instance\", \"$1\", \"instance\", \"([^:.]*).*\"\n)\n",
             "format": "time_series",
@@ -1088,6 +1120,7 @@
       },
       {
         "datasource": {
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "fieldConfig": {
@@ -1189,6 +1222,7 @@
         "targets": [
           {
             "datasource": {
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "expr": "topk(10,\n  (sum by (instance)(ceph_daemon_health_metrics{type=\"SLOW_OPS\", ceph_daemon=~\"osd.*\", cluster=~\"$cluster\", }))\n)\n",
@@ -1221,6 +1255,7 @@
     "refresh": "30s",
     "schemaVersion": 40,
     "tags": [
+      "ceph",
       "ceph-mixin",
       "overview"
     ],
@@ -1231,7 +1266,9 @@
             "text": "metrics",
             "value": "fe6cssq0m2v40d"
           },
-          "label": "Data Source",
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
           "name": "datasource",
           "options": [],
           "query": "victoriametrics-metrics-datasource",
@@ -1244,7 +1281,10 @@
             "text": "",
             "value": ""
           },
-          "datasource": "$datasource",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "includeAll": false,
           "label": "cluster",
           "name": "cluster",
@@ -1253,14 +1293,18 @@
           "refresh": 1,
           "regex": "(.*)",
           "sort": 1,
-          "type": "query"
+          "type": "query",
+          "hide": 2
         },
         {
           "current": {
             "text": "All",
             "value": "$__all"
           },
-          "datasource": "$datasource",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "includeAll": true,
           "name": "ceph_hosts",
           "options": [],
@@ -1277,8 +1321,9 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "",
-    "title": "Host Details",
-    "weekStart": ""
+    "timezone": "browser",
+    "title": "Ceph Host Details",
+    "weekStart": "",
+    "description": "CPU, memory, network and per-OSD disk behaviour for one Ceph host."
   }
 }

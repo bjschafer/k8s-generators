@@ -11,6 +11,7 @@
     "title": "Electric Usage (Alliant)",
     "description": "Hourly, daily and billing-period electricity usage pulled from Alliant Energy's MyAccount API. Data lags roughly 4 days behind real time.",
     "tags": [
+      "household",
       "energy",
       "alliant"
     ],
@@ -26,7 +27,22 @@
     "timezone": "America/Chicago",
     "timepicker": {},
     "fiscalYearStartMonth": 0,
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "household"
+        ],
+        "targetBlank": false,
+        "title": "Household",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "annotations": {
       "list": []
     },

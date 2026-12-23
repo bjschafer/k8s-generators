@@ -22,21 +22,36 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
     },
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
-    "links": [],
+    "graphTooltip": 1,
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "kubernetes"
+        ],
+        "targetBlank": false,
+        "title": "Kubernetes",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "collapsed": false,
         "datasource": {
-          "type": "prometheus",
-          "uid": "cscCMfXnz"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "gridPos": {
           "h": 1,
@@ -49,8 +64,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "cscCMfXnz"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "refId": "A"
           }
@@ -60,7 +75,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -112,7 +128,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{cluster=\"$cluster\", namespace=\"$namespace\"}) / sum(kube_pod_container_resource_requests{job=\"kube-state-metrics\", cluster=\"$cluster\", namespace=\"$namespace\", resource=\"cpu\"})",
             "format": "time_series",
@@ -125,7 +142,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -177,7 +195,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{cluster=\"$cluster\", namespace=\"$namespace\"}) / sum(kube_pod_container_resource_limits{job=\"kube-state-metrics\", cluster=\"$cluster\", namespace=\"$namespace\", resource=\"cpu\"})",
             "format": "time_series",
@@ -190,7 +209,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -242,7 +262,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(container_memory_working_set_bytes{cluster=\"$cluster\", namespace=\"$namespace\",container!=\"\", image!=\"\"}) / sum(kube_pod_container_resource_requests{job=\"kube-state-metrics\", cluster=\"$cluster\", namespace=\"$namespace\", resource=\"memory\"})",
             "format": "time_series",
@@ -255,7 +276,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -307,7 +329,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(container_memory_working_set_bytes{cluster=\"$cluster\", namespace=\"$namespace\",container!=\"\", image!=\"\"}) / sum(kube_pod_container_resource_limits{job=\"kube-state-metrics\", cluster=\"$cluster\", namespace=\"$namespace\", resource=\"memory\"})",
             "format": "time_series",
@@ -321,8 +344,8 @@
       {
         "collapsed": false,
         "datasource": {
-          "type": "prometheus",
-          "uid": "cscCMfXnz"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "gridPos": {
           "h": 1,
@@ -335,8 +358,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "cscCMfXnz"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "refId": "A"
           }
@@ -346,7 +369,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -508,7 +532,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
             "format": "time_series",
@@ -517,7 +542,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "scalar(kube_resourcequota{cluster=\"$cluster\", namespace=\"$namespace\", type=\"hard\",resource=\"requests.cpu\"})",
             "format": "time_series",
@@ -526,7 +552,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "scalar(kube_resourcequota{cluster=\"$cluster\", namespace=\"$namespace\", type=\"hard\",resource=\"limits.cpu\"})",
             "format": "time_series",
@@ -540,8 +567,8 @@
       {
         "collapsed": false,
         "datasource": {
-          "type": "prometheus",
-          "uid": "cscCMfXnz"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "gridPos": {
           "h": 1,
@@ -554,8 +581,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "cscCMfXnz"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "refId": "A"
           }
@@ -564,16 +591,177 @@
         "type": "row"
       },
       {
-        "aliasColors": {},
-        "bars": false,
-        "columns": [],
-        "dashLength": 10,
-        "dashes": false,
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
-        "fill": 1,
-        "fontSize": "100%",
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "auto",
+              "cellOptions": {
+                "type": "auto"
+              },
+              "filterable": false,
+              "inspect": false
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            }
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Time"
+              },
+              "properties": [
+                {
+                  "id": "custom.hidden",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #A"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "CPU Usage"
+                },
+                {
+                  "id": "unit",
+                  "value": "short"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #B"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "CPU Requests"
+                },
+                {
+                  "id": "unit",
+                  "value": "short"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #C"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "CPU Requests %"
+                },
+                {
+                  "id": "unit",
+                  "value": "percentunit"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #D"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "CPU Limits"
+                },
+                {
+                  "id": "unit",
+                  "value": "short"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #E"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "CPU Limits %"
+                },
+                {
+                  "id": "unit",
+                  "value": "percentunit"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "pod"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Pod"
+                },
+                {
+                  "id": "unit",
+                  "value": "short"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                },
+                {
+                  "id": "links",
+                  "value": [
+                    {
+                      "title": "Drill down",
+                      "url": "/d/6581e46e4e5c7ba40a07646395ef7b23/k8s-resources-pod?var-datasource=$datasource&var-cluster=$cluster&var-namespace=$namespace&var-pod=${__value.raw}",
+                      "targetBlank": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
         "gridPos": {
           "h": 7,
           "w": 24,
@@ -581,226 +769,91 @@
           "y": 13
         },
         "id": 6,
-        "legend": {
-          "avg": false,
-          "current": false,
-          "max": false,
-          "min": false,
-          "show": true,
-          "total": false,
-          "values": false
+        "options": {
+          "cellHeight": "sm",
+          "showHeader": true
         },
-        "lines": true,
-        "linewidth": 1,
-        "nullPointMode": "null as zero",
-        "percentage": false,
-        "pointradius": 5,
-        "points": false,
-        "renderer": "flot",
-        "seriesOverrides": [],
-        "showHeader": true,
-        "sort": {
-          "col": 0,
-          "desc": true
-        },
-        "spaceLength": 10,
-        "stack": false,
-        "steppedLine": false,
-        "styles": [
-          {
-            "alias": "Time",
-            "align": "auto",
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "pattern": "Time",
-            "type": "hidden"
-          },
-          {
-            "alias": "CPU Usage",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #A",
-            "thresholds": [],
-            "type": "number",
-            "unit": "short"
-          },
-          {
-            "alias": "CPU Requests",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #B",
-            "thresholds": [],
-            "type": "number",
-            "unit": "short"
-          },
-          {
-            "alias": "CPU Requests %",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #C",
-            "thresholds": [],
-            "type": "number",
-            "unit": "percentunit"
-          },
-          {
-            "alias": "CPU Limits",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #D",
-            "thresholds": [],
-            "type": "number",
-            "unit": "short"
-          },
-          {
-            "alias": "CPU Limits %",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #E",
-            "thresholds": [],
-            "type": "number",
-            "unit": "percentunit"
-          },
-          {
-            "alias": "Pod",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": true,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "/d/6581e46e4e5c7ba40a07646395ef7b23/k8s-resources-pod?var-datasource=$datasource\u0026var-cluster=$cluster\u0026var-namespace=$namespace\u0026var-pod=$__cell",
-            "pattern": "pod",
-            "thresholds": [],
-            "type": "number",
-            "unit": "short"
-          },
-          {
-            "alias": "",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "pattern": "/.*/",
-            "thresholds": [],
-            "type": "string",
-            "unit": "short"
-          }
-        ],
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "A"
+            "range": false,
+            "refId": "A",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "B"
+            "range": false,
+            "refId": "B",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod) / sum(cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "C"
+            "range": false,
+            "refId": "C",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "D"
+            "range": false,
+            "refId": "D",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod) / sum(cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "E"
+            "range": false,
+            "refId": "E",
+            "instant": true,
+            "format": "table"
           }
         ],
-        "thresholds": [],
         "title": "CPU Quota",
-        "tooltip": {
-          "shared": true,
-          "sort": 2,
-          "value_type": "individual"
-        },
-        "transform": "table",
-        "type": "table-old",
-        "xaxis": {
-          "mode": "time",
-          "show": true,
-          "values": []
-        },
-        "yaxes": [
+        "transformations": [
           {
-            "format": "short",
-            "logBase": 1,
-            "min": 0,
-            "show": true
-          },
-          {
-            "format": "short",
-            "logBase": 1,
-            "show": false
+            "id": "merge",
+            "options": {}
           }
-        ]
+        ],
+        "type": "table"
       },
       {
         "collapsed": false,
         "datasource": {
-          "type": "prometheus",
-          "uid": "cscCMfXnz"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "gridPos": {
           "h": 1,
@@ -813,8 +866,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "cscCMfXnz"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "refId": "A"
           }
@@ -824,7 +877,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -986,7 +1040,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(container_memory_working_set_bytes{cluster=\"$cluster\", namespace=\"$namespace\", container!=\"\", image!=\"\"}) by (pod)",
             "format": "time_series",
@@ -995,7 +1050,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "scalar(kube_resourcequota{cluster=\"$cluster\", namespace=\"$namespace\", type=\"hard\",resource=\"requests.memory\"})",
             "format": "time_series",
@@ -1004,7 +1060,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "scalar(kube_resourcequota{cluster=\"$cluster\", namespace=\"$namespace\", type=\"hard\",resource=\"limits.memory\"})",
             "format": "time_series",
@@ -1018,8 +1075,8 @@
       {
         "collapsed": false,
         "datasource": {
-          "type": "prometheus",
-          "uid": "cscCMfXnz"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "gridPos": {
           "h": 1,
@@ -1032,8 +1089,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "cscCMfXnz"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "refId": "A"
           }
@@ -1042,16 +1099,237 @@
         "type": "row"
       },
       {
-        "aliasColors": {},
-        "bars": false,
-        "columns": [],
-        "dashLength": 10,
-        "dashes": false,
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
-        "fill": 1,
-        "fontSize": "100%",
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "auto",
+              "cellOptions": {
+                "type": "auto"
+              },
+              "filterable": false,
+              "inspect": false
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            }
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Time"
+              },
+              "properties": [
+                {
+                  "id": "custom.hidden",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #A"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Memory Usage"
+                },
+                {
+                  "id": "unit",
+                  "value": "bytes"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #B"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Memory Requests"
+                },
+                {
+                  "id": "unit",
+                  "value": "bytes"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #C"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Memory Requests %"
+                },
+                {
+                  "id": "unit",
+                  "value": "percentunit"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #D"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Memory Limits"
+                },
+                {
+                  "id": "unit",
+                  "value": "bytes"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #E"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Memory Limits %"
+                },
+                {
+                  "id": "unit",
+                  "value": "percentunit"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #F"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Memory Usage (RSS)"
+                },
+                {
+                  "id": "unit",
+                  "value": "bytes"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #G"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Memory Usage (Cache)"
+                },
+                {
+                  "id": "unit",
+                  "value": "bytes"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #H"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Memory Usage (Swap)"
+                },
+                {
+                  "id": "unit",
+                  "value": "bytes"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "pod"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Pod"
+                },
+                {
+                  "id": "unit",
+                  "value": "short"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                },
+                {
+                  "id": "links",
+                  "value": [
+                    {
+                      "title": "Drill down",
+                      "url": "/d/6581e46e4e5c7ba40a07646395ef7b23/k8s-resources-pod?var-datasource=$datasource&var-cluster=$cluster&var-namespace=$namespace&var-pod=${__value.raw}",
+                      "targetBlank": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
         "gridPos": {
           "h": 7,
           "w": 24,
@@ -1059,301 +1337,130 @@
           "y": 29
         },
         "id": 8,
-        "legend": {
-          "avg": false,
-          "current": false,
-          "max": false,
-          "min": false,
-          "show": true,
-          "total": false,
-          "values": false
+        "options": {
+          "cellHeight": "sm",
+          "showHeader": true
         },
-        "lines": true,
-        "linewidth": 1,
-        "nullPointMode": "null as zero",
-        "percentage": false,
-        "pointradius": 5,
-        "points": false,
-        "renderer": "flot",
-        "seriesOverrides": [],
-        "showHeader": true,
-        "sort": {
-          "col": 0,
-          "desc": true
-        },
-        "spaceLength": 10,
-        "stack": false,
-        "steppedLine": false,
-        "styles": [
-          {
-            "alias": "Time",
-            "align": "auto",
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "pattern": "Time",
-            "type": "hidden"
-          },
-          {
-            "alias": "Memory Usage",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #A",
-            "thresholds": [],
-            "type": "number",
-            "unit": "bytes"
-          },
-          {
-            "alias": "Memory Requests",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #B",
-            "thresholds": [],
-            "type": "number",
-            "unit": "bytes"
-          },
-          {
-            "alias": "Memory Requests %",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #C",
-            "thresholds": [],
-            "type": "number",
-            "unit": "percentunit"
-          },
-          {
-            "alias": "Memory Limits",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #D",
-            "thresholds": [],
-            "type": "number",
-            "unit": "bytes"
-          },
-          {
-            "alias": "Memory Limits %",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #E",
-            "thresholds": [],
-            "type": "number",
-            "unit": "percentunit"
-          },
-          {
-            "alias": "Memory Usage (RSS)",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #F",
-            "thresholds": [],
-            "type": "number",
-            "unit": "bytes"
-          },
-          {
-            "alias": "Memory Usage (Cache)",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #G",
-            "thresholds": [],
-            "type": "number",
-            "unit": "bytes"
-          },
-          {
-            "alias": "Memory Usage (Swap)",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #H",
-            "thresholds": [],
-            "type": "number",
-            "unit": "bytes"
-          },
-          {
-            "alias": "Pod",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": true,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "/d/6581e46e4e5c7ba40a07646395ef7b23/k8s-resources-pod?var-datasource=$datasource\u0026var-cluster=$cluster\u0026var-namespace=$namespace\u0026var-pod=$__cell",
-            "pattern": "pod",
-            "thresholds": [],
-            "type": "number",
-            "unit": "short"
-          },
-          {
-            "alias": "",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "pattern": "/.*/",
-            "thresholds": [],
-            "type": "string",
-            "unit": "short"
-          }
-        ],
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(container_memory_working_set_bytes{cluster=\"$cluster\", namespace=\"$namespace\",container!=\"\", image!=\"\"}) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "A"
+            "range": false,
+            "refId": "A",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "B"
+            "range": false,
+            "refId": "B",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(container_memory_working_set_bytes{cluster=\"$cluster\", namespace=\"$namespace\",container!=\"\", image!=\"\"}) by (pod) / sum(cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "C"
+            "range": false,
+            "refId": "C",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "D"
+            "range": false,
+            "refId": "D",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(container_memory_working_set_bytes{cluster=\"$cluster\", namespace=\"$namespace\",container!=\"\", image!=\"\"}) by (pod) / sum(cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{cluster=\"$cluster\", namespace=\"$namespace\"}) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "E"
+            "range": false,
+            "refId": "E",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(container_memory_rss{cluster=\"$cluster\", namespace=\"$namespace\",container!=\"\"}) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "F"
+            "range": false,
+            "refId": "F",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(container_memory_cache{cluster=\"$cluster\", namespace=\"$namespace\",container!=\"\"}) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "G"
+            "range": false,
+            "refId": "G",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(container_memory_swap{cluster=\"$cluster\", namespace=\"$namespace\",container!=\"\"}) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "H"
+            "range": false,
+            "refId": "H",
+            "instant": true,
+            "format": "table"
           }
         ],
-        "thresholds": [],
         "title": "Memory Quota",
-        "tooltip": {
-          "shared": true,
-          "sort": 2,
-          "value_type": "individual"
-        },
-        "transform": "table",
-        "type": "table-old",
-        "xaxis": {
-          "mode": "time",
-          "show": true,
-          "values": []
-        },
-        "yaxes": [
+        "transformations": [
           {
-            "format": "short",
-            "logBase": 1,
-            "min": 0,
-            "show": true
-          },
-          {
-            "format": "short",
-            "logBase": 1,
-            "show": false
+            "id": "merge",
+            "options": {}
           }
-        ]
+        ],
+        "type": "table"
       },
       {
         "collapsed": false,
         "datasource": {
-          "type": "prometheus",
-          "uid": "cscCMfXnz"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "gridPos": {
           "h": 1,
@@ -1366,8 +1473,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "cscCMfXnz"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "refId": "A"
           }
@@ -1376,16 +1483,197 @@
         "type": "row"
       },
       {
-        "aliasColors": {},
-        "bars": false,
-        "columns": [],
-        "dashLength": 10,
-        "dashes": false,
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
-        "fill": 1,
-        "fontSize": "100%",
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "auto",
+              "cellOptions": {
+                "type": "auto"
+              },
+              "filterable": false,
+              "inspect": false
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            }
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Time"
+              },
+              "properties": [
+                {
+                  "id": "custom.hidden",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #A"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Received"
+                },
+                {
+                  "id": "unit",
+                  "value": "Bps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #B"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Sent"
+                },
+                {
+                  "id": "unit",
+                  "value": "Bps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #C"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Packets in"
+                },
+                {
+                  "id": "unit",
+                  "value": "pps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #D"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Packets out"
+                },
+                {
+                  "id": "unit",
+                  "value": "pps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #E"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Drops in"
+                },
+                {
+                  "id": "unit",
+                  "value": "pps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #F"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Drops out"
+                },
+                {
+                  "id": "unit",
+                  "value": "pps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "pod"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Pod"
+                },
+                {
+                  "id": "unit",
+                  "value": "short"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                },
+                {
+                  "id": "links",
+                  "value": [
+                    {
+                      "title": "Drill down to pods",
+                      "url": "/d/6581e46e4e5c7ba40a07646395ef7b23/k8s-resources-pod?var-datasource=$datasource&var-cluster=$cluster&var-namespace=$namespace&var-pod=${__value.raw}",
+                      "targetBlank": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
         "gridPos": {
           "h": 7,
           "w": 24,
@@ -1393,251 +1681,104 @@
           "y": 37
         },
         "id": 9,
-        "legend": {
-          "avg": false,
-          "current": false,
-          "max": false,
-          "min": false,
-          "show": true,
-          "total": false,
-          "values": false
+        "options": {
+          "cellHeight": "sm",
+          "showHeader": true
         },
-        "lines": true,
-        "linewidth": 1,
-        "nullPointMode": "null as zero",
-        "percentage": false,
-        "pointradius": 5,
-        "points": false,
-        "renderer": "flot",
-        "seriesOverrides": [],
-        "showHeader": true,
-        "sort": {
-          "col": 0,
-          "desc": true
-        },
-        "spaceLength": 10,
-        "stack": false,
-        "steppedLine": false,
-        "styles": [
-          {
-            "alias": "Time",
-            "align": "auto",
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "pattern": "Time",
-            "type": "hidden"
-          },
-          {
-            "alias": "Current Receive Bandwidth",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #A",
-            "thresholds": [],
-            "type": "number",
-            "unit": "Bps"
-          },
-          {
-            "alias": "Current Transmit Bandwidth",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #B",
-            "thresholds": [],
-            "type": "number",
-            "unit": "Bps"
-          },
-          {
-            "alias": "Rate of Received Packets",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #C",
-            "thresholds": [],
-            "type": "number",
-            "unit": "pps"
-          },
-          {
-            "alias": "Rate of Transmitted Packets",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #D",
-            "thresholds": [],
-            "type": "number",
-            "unit": "pps"
-          },
-          {
-            "alias": "Rate of Received Packets Dropped",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #E",
-            "thresholds": [],
-            "type": "number",
-            "unit": "pps"
-          },
-          {
-            "alias": "Rate of Transmitted Packets Dropped",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #F",
-            "thresholds": [],
-            "type": "number",
-            "unit": "pps"
-          },
-          {
-            "alias": "Pod",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": true,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down to pods",
-            "linkUrl": "/d/6581e46e4e5c7ba40a07646395ef7b23/k8s-resources-pod?var-datasource=$datasource\u0026var-cluster=$cluster\u0026var-namespace=$namespace\u0026var-pod=$__cell",
-            "pattern": "pod",
-            "thresholds": [],
-            "type": "number",
-            "unit": "short"
-          },
-          {
-            "alias": "",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "pattern": "/.*/",
-            "thresholds": [],
-            "type": "string",
-            "unit": "short"
-          }
-        ],
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_receive_bytes_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "A"
+            "range": false,
+            "refId": "A",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_transmit_bytes_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "B"
+            "range": false,
+            "refId": "B",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_receive_packets_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "C"
+            "range": false,
+            "refId": "C",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_transmit_packets_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "D"
+            "range": false,
+            "refId": "D",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_receive_packets_dropped_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "E"
+            "range": false,
+            "refId": "E",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_transmit_packets_dropped_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "F"
+            "range": false,
+            "refId": "F",
+            "instant": true,
+            "format": "table"
           }
         ],
-        "thresholds": [],
         "title": "Current Network Usage",
-        "tooltip": {
-          "shared": true,
-          "sort": 2,
-          "value_type": "individual"
-        },
-        "transform": "table",
-        "type": "table-old",
-        "xaxis": {
-          "mode": "time",
-          "show": true,
-          "values": []
-        },
-        "yaxes": [
+        "transformations": [
           {
-            "format": "short",
-            "logBase": 1,
-            "min": 0,
-            "show": true
-          },
-          {
-            "format": "short",
-            "logBase": 1,
-            "show": false
+            "id": "merge",
+            "options": {}
           }
-        ]
+        ],
+        "type": "table"
       },
       {
         "collapsed": false,
         "datasource": {
-          "type": "prometheus",
-          "uid": "cscCMfXnz"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "gridPos": {
           "h": 1,
@@ -1650,8 +1791,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "cscCMfXnz"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "refId": "A"
           }
@@ -1661,7 +1802,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1742,7 +1884,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(irate(container_network_receive_bytes_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
             "format": "time_series",
@@ -1755,7 +1898,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1836,7 +1980,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(irate(container_network_transmit_bytes_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
             "format": "time_series",
@@ -1850,8 +1995,8 @@
       {
         "collapsed": false,
         "datasource": {
-          "type": "prometheus",
-          "uid": "cscCMfXnz"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "gridPos": {
           "h": 1,
@@ -1864,8 +2009,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "cscCMfXnz"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "refId": "A"
           }
@@ -1875,7 +2020,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1956,7 +2102,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(irate(container_network_receive_packets_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
             "format": "time_series",
@@ -1969,7 +2116,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -2050,7 +2198,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(irate(container_network_transmit_packets_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
             "format": "time_series",
@@ -2064,8 +2213,8 @@
       {
         "collapsed": false,
         "datasource": {
-          "type": "prometheus",
-          "uid": "cscCMfXnz"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "gridPos": {
           "h": 1,
@@ -2078,8 +2227,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "cscCMfXnz"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "refId": "A"
           }
@@ -2089,7 +2238,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -2170,7 +2320,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(irate(container_network_receive_packets_dropped_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
             "format": "time_series",
@@ -2183,7 +2334,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -2264,7 +2416,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(irate(container_network_transmit_packets_dropped_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])) by (pod)",
             "format": "time_series",
@@ -2278,8 +2431,8 @@
       {
         "collapsed": false,
         "datasource": {
-          "type": "prometheus",
-          "uid": "cscCMfXnz"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "gridPos": {
           "h": 1,
@@ -2292,8 +2445,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "cscCMfXnz"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "refId": "A"
           }
@@ -2303,7 +2456,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -2384,7 +2538,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "ceil(sum by(pod) (rate(container_fs_reads_total{container!=\"\", device=~\"(/dev.+)|mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|dasd.+\", cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]) + rate(container_fs_writes_total{container!=\"\", device=~\"(/dev.+)|mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|dasd.+\", cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])))",
             "format": "time_series",
@@ -2397,7 +2552,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -2478,7 +2634,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by(pod) (rate(container_fs_reads_bytes_total{container!=\"\", device=~\"(/dev.+)|mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|dasd.+\", cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]) + rate(container_fs_writes_bytes_total{container!=\"\", device=~\"(/dev.+)|mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|dasd.+\", cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]))",
             "format": "time_series",
@@ -2492,8 +2649,8 @@
       {
         "collapsed": false,
         "datasource": {
-          "type": "prometheus",
-          "uid": "cscCMfXnz"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "gridPos": {
           "h": 1,
@@ -2506,8 +2663,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "cscCMfXnz"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "refId": "A"
           }
@@ -2516,16 +2673,197 @@
         "type": "row"
       },
       {
-        "aliasColors": {},
-        "bars": false,
-        "columns": [],
-        "dashLength": 10,
-        "dashes": false,
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
-        "fill": 1,
-        "fontSize": "100%",
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "auto",
+              "cellOptions": {
+                "type": "auto"
+              },
+              "filterable": false,
+              "inspect": false
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            }
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Time"
+              },
+              "properties": [
+                {
+                  "id": "custom.hidden",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #A"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "IOPS(Reads)"
+                },
+                {
+                  "id": "unit",
+                  "value": "iops"
+                },
+                {
+                  "id": "decimals",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #B"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "IOPS(Writes)"
+                },
+                {
+                  "id": "unit",
+                  "value": "iops"
+                },
+                {
+                  "id": "decimals",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #C"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "IOPS(Reads + Writes)"
+                },
+                {
+                  "id": "unit",
+                  "value": "iops"
+                },
+                {
+                  "id": "decimals",
+                  "value": 3
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #D"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Throughput(Read)"
+                },
+                {
+                  "id": "unit",
+                  "value": "Bps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #E"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Throughput(Write)"
+                },
+                {
+                  "id": "unit",
+                  "value": "Bps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #F"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Throughput(Read + Write)"
+                },
+                {
+                  "id": "unit",
+                  "value": "Bps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "pod"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Pod"
+                },
+                {
+                  "id": "unit",
+                  "value": "short"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                },
+                {
+                  "id": "links",
+                  "value": [
+                    {
+                      "title": "Drill down to pods",
+                      "url": "/d/6581e46e4e5c7ba40a07646395ef7b23/k8s-resources-pod?var-datasource=$datasource&var-cluster=$cluster&var-namespace=$namespace&var-pod=${__value.raw}",
+                      "targetBlank": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
         "gridPos": {
           "h": 7,
           "w": 24,
@@ -2533,270 +2871,121 @@
           "y": 77
         },
         "id": 18,
-        "legend": {
-          "avg": false,
-          "current": false,
-          "max": false,
-          "min": false,
-          "show": true,
-          "total": false,
-          "values": false
+        "options": {
+          "cellHeight": "sm",
+          "showHeader": true
         },
-        "lines": true,
-        "linewidth": 1,
-        "nullPointMode": "null as zero",
-        "percentage": false,
-        "pointradius": 5,
-        "points": false,
-        "renderer": "flot",
-        "seriesOverrides": [],
-        "showHeader": true,
-        "sort": {
-          "col": 4,
-          "desc": true
-        },
-        "spaceLength": 10,
-        "stack": false,
-        "steppedLine": false,
-        "styles": [
-          {
-            "alias": "Time",
-            "align": "auto",
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "pattern": "Time",
-            "type": "hidden"
-          },
-          {
-            "alias": "IOPS(Reads)",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 3,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #A",
-            "thresholds": [],
-            "type": "number",
-            "unit": "iops"
-          },
-          {
-            "alias": "IOPS(Writes)",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 3,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #B",
-            "thresholds": [],
-            "type": "number",
-            "unit": "iops"
-          },
-          {
-            "alias": "IOPS(Reads + Writes)",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 3,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #C",
-            "thresholds": [],
-            "type": "number",
-            "unit": "iops"
-          },
-          {
-            "alias": "Throughput(Read)",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #D",
-            "thresholds": [],
-            "type": "number",
-            "unit": "Bps"
-          },
-          {
-            "alias": "Throughput(Write)",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #E",
-            "thresholds": [],
-            "type": "number",
-            "unit": "Bps"
-          },
-          {
-            "alias": "Throughput(Read + Write)",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #F",
-            "thresholds": [],
-            "type": "number",
-            "unit": "Bps"
-          },
-          {
-            "alias": "Pod",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": true,
-            "linkTargetBlank": false,
-            "linkTooltip": "Drill down to pods",
-            "linkUrl": "/d/6581e46e4e5c7ba40a07646395ef7b23/k8s-resources-pod?var-datasource=$datasource\u0026var-cluster=$cluster\u0026var-namespace=$namespace\u0026var-pod=$__cell",
-            "pattern": "pod",
-            "thresholds": [],
-            "type": "number",
-            "unit": "short"
-          },
-          {
-            "alias": "",
-            "align": "auto",
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "pattern": "/.*/",
-            "thresholds": [],
-            "type": "string",
-            "unit": "short"
-          }
-        ],
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum by(pod) (rate(container_fs_reads_total{device=~\"(/dev.+)|mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|dasd.+\", container!=\"\", cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]))",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "A"
+            "range": false,
+            "refId": "A",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum by(pod) (rate(container_fs_writes_total{device=~\"(/dev.+)|mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|dasd.+\", container!=\"\", cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]))",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "B"
+            "range": false,
+            "refId": "B",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum by(pod) (rate(container_fs_reads_total{device=~\"(/dev.+)|mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|dasd.+\", container!=\"\", cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]) + rate(container_fs_writes_total{device=~\"(/dev.+)|mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|dasd.+\", container!=\"\", cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]))",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "C"
+            "range": false,
+            "refId": "C",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum by(pod) (rate(container_fs_reads_bytes_total{device=~\"(/dev.+)|mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|dasd.+\", container!=\"\", cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]))",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "D"
+            "range": false,
+            "refId": "D",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum by(pod) (rate(container_fs_writes_bytes_total{device=~\"(/dev.+)|mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|dasd.+\", container!=\"\", cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]))",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "E"
+            "range": false,
+            "refId": "E",
+            "instant": true,
+            "format": "table"
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
+            "editorMode": "code",
             "expr": "sum by(pod) (rate(container_fs_reads_bytes_total{device=~\"(/dev.+)|mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|dasd.+\", container!=\"\", cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]) + rate(container_fs_writes_bytes_total{device=~\"(/dev.+)|mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|dasd.+\", container!=\"\", cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval]))",
-            "format": "table",
-            "instant": true,
             "legendFormat": "",
-            "refId": "F"
+            "range": false,
+            "refId": "F",
+            "instant": true,
+            "format": "table"
           }
         ],
-        "thresholds": [],
         "title": "Current Storage IO",
-        "tooltip": {
-          "shared": true,
-          "sort": 2,
-          "value_type": "individual"
-        },
-        "transform": "table",
-        "type": "table-old",
-        "xaxis": {
-          "mode": "time",
-          "show": true,
-          "values": []
-        },
-        "yaxes": [
+        "transformations": [
           {
-            "format": "short",
-            "logBase": 1,
-            "min": 0,
-            "show": true
-          },
-          {
-            "format": "short",
-            "logBase": 1,
-            "show": false
+            "id": "merge",
+            "options": {}
           }
-        ]
+        ],
+        "type": "table"
       }
     ],
-    "refresh": "10s",
+    "refresh": "30s",
     "schemaVersion": 39,
     "tags": [
+      "kubernetes",
       "kubernetes-mixin"
     ],
     "templating": {
       "list": [
         {
           "current": {
-            "selected": false,
-            "text": "default",
-            "value": "default"
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
           },
-          "hide": 0,
+          "hide": 2,
           "includeAll": false,
           "label": "Data source",
-          "multi": false,
           "name": "datasource",
           "options": [],
-          "query": "prometheus",
+          "query": "victoriametrics-metrics-datasource",
           "refresh": 1,
           "regex": "",
-          "skipUrlSync": false,
           "type": "datasource"
         },
         {
@@ -2807,8 +2996,8 @@
             "value": ""
           },
           "datasource": {
-            "type": "prometheus",
-            "uid": "$datasource"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "",
           "hide": 2,
@@ -2833,8 +3022,8 @@
             "value": "authentik"
           },
           "datasource": {
-            "type": "prometheus",
-            "uid": "$datasource"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "",
           "hide": 0,
@@ -2883,8 +3072,9 @@
         "30d"
       ]
     },
-    "timezone": "UTC",
-    "title": "Compute Resources / Namespace (Pods)",
-    "weekStart": ""
+    "timezone": "browser",
+    "title": "Compute / Namespace (Pods)",
+    "weekStart": "",
+    "description": "CPU, memory, network and disk for one namespace, by pod."
   }
 }

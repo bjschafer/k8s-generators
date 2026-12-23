@@ -21,7 +21,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
@@ -29,7 +29,22 @@
     "editable": true,
     "fiscalYearStartMonth": 0,
     "graphTooltip": 1,
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "gitlab"
+        ],
+        "targetBlank": false,
+        "title": "GitLab",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "collapsed": false,
@@ -46,7 +61,8 @@
       },
       {
         "datasource": {
-          "uid": "$PROMETHEUS_DS"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Saturation is a measure of the most saturated component of the service. Lower is better.",
         "fieldConfig": {
@@ -155,7 +171,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$PROMETHEUS_DS"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "\n        max(\n          max_over_time(\n            gitlab_sli:gitlab_service_saturation:ratio[$__interval]\n          )\n        ) by (component)\n        ",
             "format": "time_series",
@@ -171,7 +188,8 @@
       },
       {
         "datasource": {
-          "uid": "$PROMETHEUS_DS"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Availability measures the ratio of component processes in the service that are currently healthy and able to handle requests. The closer to 100% the better.",
         "fieldConfig": {
@@ -295,7 +313,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$PROMETHEUS_DS"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "\n        min(\n          min_over_time(\n            gitlab_sli:job:availability:ratio[$__interval]\n          )\n        ) by (job)\n        ",
             "format": "time_series",
@@ -311,7 +330,8 @@
       },
       {
         "datasource": {
-          "uid": "$PROMETHEUS_DS"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Error rates are a measure of unhandled service exceptions within a minute period. Client errors are excluded when possible. Lower is better",
         "fieldConfig": {
@@ -450,7 +470,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$PROMETHEUS_DS"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "\n      max(\n        max_over_time(\n          gitlab_sli:gitlab_component_errors:ratio[$__interval]\n        )\n      ) by (job)\n      ",
             "format": "time_series",
@@ -465,7 +486,8 @@
       },
       {
         "datasource": {
-          "uid": "$PROMETHEUS_DS"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "The operation rate is the sum total of all requests being handle for all components within this service. Note that a single user request can lead to requests to multiple components. Higher is busier.",
         "fieldConfig": {
@@ -574,7 +596,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$PROMETHEUS_DS"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "\n        max(\n          avg_over_time(\n            gitlab_sli:code_method_route:workhorse_http_request_count:rate1m[$__interval]\n          ) \n        ) \n          ",
             "format": "time_series",
@@ -602,7 +625,8 @@
       },
       {
         "datasource": {
-          "uid": "$PROMETHEUS_DS"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "The amount of non-idle time consumed by nodes for this service",
         "fieldConfig": {
@@ -705,7 +729,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$PROMETHEUS_DS"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "avg(1 - rate(node_cpu_seconds_total{mode=\"idle\",instance=~\"($instance):9100\"}[$__interval])) by (instance)",
             "format": "time_series",
@@ -721,7 +746,8 @@
       },
       {
         "datasource": {
-          "uid": "$PROMETHEUS_DS"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "The maximum utilization of a single core on each node. Lower is better",
         "fieldConfig": {
@@ -831,7 +857,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$PROMETHEUS_DS"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "clamp_min(clamp_max(\n          max(1 - rate(node_cpu_seconds_total{mode=\"idle\",instance=~\"($instance):9100\"}[$__interval])) by (instance)\n        ,1),0)",
             "format": "time_series",
@@ -846,7 +873,8 @@
       },
       {
         "datasource": {
-          "uid": "$PROMETHEUS_DS"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Network utilization for nodes for this service",
         "fieldConfig": {
@@ -864,7 +892,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$PROMETHEUS_DS"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "\n          sum(rate(node_network_transmit_bytes_total{instance=~\"($instance):9100\"}[$__interval])) by (instance)\n          ",
             "format": "time_series",
@@ -875,7 +904,8 @@
           },
           {
             "datasource": {
-              "uid": "$PROMETHEUS_DS"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "\n          sum(rate(node_network_receive_bytes_total{instance=~\"($instance):9100\"}[$__interval])) by (instance)\n          ",
             "format": "time_series",
@@ -890,7 +920,8 @@
       },
       {
         "datasource": {
-          "uid": "$PROMETHEUS_DS"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Memory utilization. Lower is better.",
         "fieldConfig": {
@@ -908,7 +939,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$PROMETHEUS_DS"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "clamp_min(clamp_max(\n        1 -\n        (\n          (\n            node_memory_MemFree_bytes{instance=~\"($instance):9100\"} +\n            node_memory_Buffers_bytes{instance=~\"($instance):9100\"} +\n            node_memory_Cached_bytes{instance=~\"($instance):9100\"}\n          )\n        )\n        /\n        node_memory_MemTotal_bytes{instance=~\"($instance):9100\"}\n      ,1),0)",
             "format": "time_series",
@@ -926,28 +958,31 @@
     "refresh": "1m",
     "schemaVersion": 40,
     "tags": [
-      "managed",
-      "general",
-      "general"
+      "gitlab"
     ],
     "templating": {
       "list": [
         {
           "current": {
-            "text": "GitLab Omnibus",
-            "value": "GitLab Omnibus"
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
           },
+          "hide": 2,
           "includeAll": false,
-          "name": "PROMETHEUS_DS",
+          "label": "Data source",
+          "name": "datasource",
           "options": [],
-          "query": "victoriametrics-datasource",
+          "query": "victoriametrics-metrics-datasource",
           "refresh": 1,
           "regex": "",
           "type": "datasource"
         },
         {
           "current": {},
-          "datasource": "$PROMETHEUS_DS",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "definition": "label_values(up{job=\"gitlab-node\"},instance)",
           "includeAll": true,
           "label": "Node",
@@ -969,8 +1004,9 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "UTC",
-    "title": "Service Platform Metrics",
-    "weekStart": ""
+    "timezone": "browser",
+    "title": "GitLab Service Levels",
+    "weekStart": "",
+    "description": "Availability, saturation and error ratios from the recording rules GitLab ships."
   }
 }

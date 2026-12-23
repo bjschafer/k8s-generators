@@ -11,8 +11,8 @@
     "panels": [
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Cluster-wide OSD write operations per second. Baseline ~200, spike threshold ~400.",
         "fieldConfig": {
@@ -58,8 +58,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(rate(ceph_osd_op_w[5m]))",
             "legendFormat": "Write Ops/s",
@@ -71,8 +71,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Cluster-wide OSD write throughput. Baseline ~800 KB/s, spike peak ~3.9 MB/s.",
         "fieldConfig": {
@@ -118,8 +118,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(rate(ceph_osd_op_w_in_bytes[5m]))",
             "legendFormat": "Write Bytes/s",
@@ -131,8 +131,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Average OSD write commit latency across all OSDs.",
         "fieldConfig": {
@@ -178,8 +178,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "avg(ceph_osd_commit_latency_ms)",
             "legendFormat": "Commit Latency",
@@ -203,8 +203,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Write ops per second, summed by Proxmox host using OSD metadata. Imbalance here points to VMs or CTs on one host generating disproportionate I/O.",
         "fieldConfig": {
@@ -244,8 +244,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by(hostname) (rate(ceph_osd_op_w[5m]) * on(ceph_daemon) group_left(hostname) ceph_osd_metadata)",
             "legendFormat": "{{hostname}}",
@@ -257,8 +257,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Write bytes/s, summed by Proxmox host. Peak was ~1.5–2 MB/s sustained on vmhost01 during the May 24 incident (k8s-work-02 ImageGC loop).",
         "fieldConfig": {
@@ -298,8 +298,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by(hostname) (rate(ceph_osd_op_w_in_bytes[5m]) * on(ceph_daemon) group_left(hostname) ceph_osd_metadata)",
             "legendFormat": "{{hostname}}",
@@ -323,8 +323,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Individual OSD write op rates. OSD→host mapping: vmhost01=osd.2–4,14–17,24–25; vmhost02=osd.5–13; vmhost03=osd.0–1,18–23.",
         "fieldConfig": {
@@ -364,8 +364,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(ceph_osd_op_w[5m])",
             "legendFormat": "{{ceph_daemon}}",
@@ -377,8 +377,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Commit latency per OSD (end-to-end write durability). Elevated latency on a subset of OSDs indicates disk contention or failing hardware.",
         "fieldConfig": {
@@ -418,8 +418,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "ceph_osd_commit_latency_ms",
             "legendFormat": "{{ceph_daemon}}",
@@ -443,8 +443,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Pool 2 (pveceph) = VM OS disks (RBD, 3× replication). Pool 3 (k8s) = Kubernetes PVCs. A spike in pool 2 points to VM/CT disk activity; pool 3 points to workloads writing to PVCs.",
         "fieldConfig": {
@@ -480,8 +480,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(ceph_pool_wr_bytes{pool_id=\"2\"}[5m])",
             "legendFormat": "pveceph (pool 2 — VM disks)",
@@ -489,8 +489,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(ceph_pool_wr_bytes{pool_id=\"3\"}[5m])",
             "legendFormat": "k8s (pool 3 — PVCs)",
@@ -498,8 +498,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(ceph_pool_wr_bytes{pool_id!~\"2|3\"}[5m])",
             "legendFormat": "pool {{pool_id}} (CephFS/other)",
@@ -511,8 +511,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -547,8 +547,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(ceph_pool_wr{pool_id=\"2\"}[5m])",
             "legendFormat": "pveceph (pool 2 — VM disks)",
@@ -556,8 +556,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(ceph_pool_wr{pool_id=\"3\"}[5m])",
             "legendFormat": "k8s (pool 3 — PVCs)",
@@ -565,8 +565,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(ceph_pool_wr{pool_id!~\"2|3\"}[5m])",
             "legendFormat": "pool {{pool_id}} (CephFS/other)",
@@ -590,8 +590,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Total write bytes/s per VM across all physical Ceph-backed disks (sda, sdb, etc.). Excludes Proxmox hosts, bare metal nodes, and virtual devices (nbd/rbd/loop/dm). Some VMs have multiple data disks — this sums them. Incident baseline: k8s-work-02 at 84 KB/s; peak: 1.62 MB/s.",
         "fieldConfig": {
@@ -644,8 +644,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by(instance) (max by(instance, device) (rate(node_disk_written_bytes_total{instance!~\"vmhost.*\", device!~\"nbd.*|rbd.*|loop.*|dm-.*|mmcblk.*p[0-9]+\"}[5m])))",
             "legendFormat": "{{instance}}",
@@ -657,8 +657,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Root filesystem usage per VM (mountpoint=/ only). kubelet ImageGC fires at 85% on k8s nodes — keep below 75%. Other VMs: alert is a sign of runaway logs or data accumulation.",
         "fieldConfig": {
@@ -713,8 +713,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "max by(instance) (1 - (node_filesystem_avail_bytes{instance!~\"vmhost.*\", mountpoint=\"/\"} / node_filesystem_size_bytes{instance!~\"vmhost.*\", mountpoint=\"/\"}))",
             "legendFormat": "{{instance}}",
@@ -738,8 +738,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Filesystem utilisation per PVC, by namespace and claim name. Use the legend table to sort by Last to find the fullest volumes. Threshold at 80% (yellow) / 90% (red). Note: write throughput per PVC is not available without Ceph CSI metrics — fill rate (next panel) is the best proxy.",
         "fieldConfig": {
@@ -798,8 +798,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "max by(namespace, persistentvolumeclaim) (1 - (kubelet_volume_stats_available_bytes{job=\"kubelet\"} / kubelet_volume_stats_capacity_bytes{job=\"kubelet\"}))",
             "legendFormat": "{{namespace}}/{{persistentvolumeclaim}}",
@@ -811,8 +811,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Actual write bytes/s per RBD block device per node — each rbd# corresponds to one PVC. Captures all writes including overwrites, unlike fill rate. Cross-reference with PVC Fill % (left) to identify which named PVC maps to an active device.",
         "fieldConfig": {
@@ -852,8 +852,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "max by(instance, device) (rate(node_disk_written_bytes_total{device=~\"rbd[0-9]+\", job=\"node-exporter\"}[5m]))",
             "legendFormat": "{{instance}} — {{device}}",
@@ -877,8 +877,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Rate of CSI gRPC calls from kubelet to each driver. NodeGetCapabilities and NodeGetVolumeStats are background health-checks; NodeStageVolume and NodePublishVolume reflect actual mount activity.",
         "fieldConfig": {
@@ -918,21 +918,21 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by(method_name, driver_name) (rate(csi_operations_seconds_count{job=\"kubelet\"}[5m]))",
             "legendFormat": "{{driver_name}} — {{method_name}}",
             "refId": "A"
           }
         ],
-        "title": "CSI Op Rate by Method \u0026 Driver",
+        "title": "CSI Op Rate by Method & Driver",
         "type": "timeseries"
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Rate of CSI calls that returned a non-OK gRPC status. Spikes here indicate driver failures or Ceph connectivity issues from the kubelet's perspective.",
         "fieldConfig": {
@@ -975,8 +975,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by(grpc_status_code, driver_name) (rate(csi_operations_seconds_count{job=\"kubelet\", grpc_status_code!=\"OK\"}[5m]))",
             "legendFormat": "{{driver_name}} — {{grpc_status_code}}",
@@ -988,8 +988,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "99th-percentile latency for each CSI gRPC method, as observed by kubelet. High NodeStageVolume latency correlates with slow PVC attach times.",
         "fieldConfig": {
@@ -1029,8 +1029,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "histogram_quantile(0.99, sum by(le, method_name, driver_name) (rate(csi_operations_seconds_bucket{job=\"kubelet\"}[5m])))",
             "legendFormat": "{{driver_name}} — {{method_name}}",
@@ -1052,6 +1052,44 @@
       "to": "now"
     },
     "timezone": "browser",
-    "title": "Ceph Performance Drill-Down"
+    "title": "Ceph Performance Drill-Down",
+    "templating": {
+      "list": [
+        {
+          "current": {
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
+          },
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
+          "name": "datasource",
+          "options": [],
+          "query": "victoriametrics-metrics-datasource",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        }
+      ]
+    },
+    "graphTooltip": 1,
+    "editable": true,
+    "description": "Work out why Ceph is slow: client latency, then OSDs, then disks, then network.",
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "ceph"
+        ],
+        "targetBlank": false,
+        "title": "Ceph",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ]
   }
 }

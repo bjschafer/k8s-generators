@@ -21,20 +21,36 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
     },
-    "description": "fe6cssq0m2v40d dashboard for Redis servers",
+    "description": "The Redis bundled with GitLab: hit rate, memory, clients and command load.",
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
-    "links": [],
+    "graphTooltip": 1,
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "gitlab"
+        ],
+        "targetBlank": false,
+        "title": "GitLab",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -96,7 +112,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "avg(time() - redis_start_time_seconds{instance=~\"$instance\"})",
             "format": "time_series",
@@ -114,7 +131,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -181,7 +199,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  avg_over_time(redis_connected_clients{instance=~\"$instance\"}[$__interval])\n)",
             "format": "time_series",
@@ -199,7 +218,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -281,7 +301,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(redis_commands_processed_total{instance=~\"$instance\"}[$__interval])\n)",
             "format": "time_series",
@@ -299,7 +320,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -381,7 +403,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(redis_keyspace_hits_total{instance=~\"$instance\"}[$__interval])\n)",
             "format": "time_series",
@@ -396,7 +419,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(redis_keyspace_misses_total{instance=~\"$instance\"}[$__interval])\n)",
             "format": "time_series",
@@ -415,7 +439,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -531,7 +556,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "redis_memory_used_bytes{instance=~\"$instance\"}",
             "format": "time_series",
@@ -544,9 +570,10 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "expr": "redis_config_maxmemory{instance=~\"$instance\"} \u003e 0",
+            "expr": "redis_config_maxmemory{instance=~\"$instance\"} > 0",
             "format": "time_series",
             "hide": false,
             "intervalFactor": 2,
@@ -560,7 +587,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -700,7 +728,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(rate(redis_expired_keys_total{instance=~\"$instance\"}[$__interval]))",
             "format": "time_series",
@@ -714,7 +743,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(rate(redis_evicted_keys_total{instance=~\"$instance\"}[$__interval]))",
             "format": "time_series",
@@ -730,7 +760,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -812,7 +843,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(redis_net_input_bytes_total{instance=~\"$instance\"}[$__interval])\n)",
             "format": "time_series",
@@ -824,7 +856,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(redis_net_output_bytes_total{instance=~\"$instance\"}[$__interval])\n)",
             "format": "time_series",
@@ -840,7 +873,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -895,7 +929,8 @@
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "None in this time range"
           },
           "overrides": []
         },
@@ -926,9 +961,10 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "expr": "sum without (instance) (\n  rate(redis_commands_total{instance=~\"$instance\"}[$__interval])\n) \u003e 0",
+            "expr": "sum without (instance) (\n  rate(redis_commands_total{instance=~\"$instance\"}[$__interval])\n) > 0",
             "format": "time_series",
             "interval": "1m",
             "intervalFactor": 2,
@@ -943,7 +979,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1025,7 +1062,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(redis_db_keys{instance=~\"$instance\"} - redis_db_keys_expiring{instance=~\"$instance\"}) ",
             "format": "time_series",
@@ -1038,7 +1076,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(redis_db_keys_expiring{instance=~\"$instance\"})",
             "format": "time_series",
@@ -1055,7 +1094,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1139,7 +1179,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (db) (\n  redis_db_keys{instance=~\"$instance\"}\n)",
             "format": "time_series",
@@ -1159,16 +1200,35 @@
     "refresh": "1m",
     "schemaVersion": 40,
     "tags": [
+      "gitlab",
       "redis"
     ],
     "templating": {
       "list": [
         {
           "current": {
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
+          },
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
+          "name": "datasource",
+          "options": [],
+          "query": "victoriametrics-metrics-datasource",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
+        {
+          "current": {
             "text": "All",
             "value": "$__all"
           },
-          "datasource": "fe6cssq0m2v40d",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "definition": "label_values(up{job=\"gitlab-redis\"},instance)",
           "includeAll": true,
           "name": "instance",
@@ -1189,8 +1249,8 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "",
-    "title": "Redis",
+    "timezone": "browser",
+    "title": "GitLab Redis",
     "weekStart": ""
   }
 }

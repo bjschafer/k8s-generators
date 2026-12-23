@@ -21,16 +21,31 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
     },
-    "description": "Official ArgoCD Dashboard as of June 2021",
+    "description": "Application sync and health, controller load and Git activity.",
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
-    "links": [],
+    "graphTooltip": 1,
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "kubernetes"
+        ],
+        "targetBlank": false,
+        "title": "Kubernetes",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "collapsed": false,
@@ -63,7 +78,7 @@
             "showLineNumbers": false,
             "showMiniMap": false
           },
-          "content": "![argoimage](https://avatars1.githubusercontent.com/u/30269780?s=110\u0026v=4)",
+          "content": "![argoimage](https://avatars1.githubusercontent.com/u/30269780?s=110&v=4)",
           "mode": "markdown"
         },
         "pluginVersion": "12.0.2",
@@ -73,7 +88,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -127,7 +143,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "time() - max(process_start_time_seconds{job=\"argocd-server-metrics\",namespace=~\"$namespace\"})",
             "format": "time_series",
@@ -140,7 +157,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -194,7 +212,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "count(count by (server) (argocd_cluster_info{namespace=~\"$namespace\"}))",
             "format": "time_series",
@@ -208,7 +227,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -262,7 +282,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(argocd_app_info{namespace=~\"$namespace\",dest_server=~\"$cluster\",health_status=~\"$health_status\",sync_status=~\"$sync_status\"})",
             "format": "time_series",
@@ -276,7 +297,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -330,7 +352,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "count(count by (repo) (argocd_app_info{namespace=~\"$namespace\"}))",
             "format": "time_series",
@@ -344,7 +367,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -405,9 +429,10 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "expr": "sum(argocd_app_info{namespace=~\"$namespace\",dest_server=~\"$cluster\",operation!=\"\"})",
+            "expr": "sum(argocd_app_info{namespace=~\"$namespace\",dest_server=~\"$cluster\",operation!=\"\"}) or vector(0)",
             "format": "time_series",
             "instant": true,
             "intervalFactor": 1,
@@ -420,7 +445,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -546,7 +572,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(argocd_app_info{namespace=~\"$namespace\",dest_server=~\"$cluster\",health_status=~\"$health_status\",sync_status=~\"$sync_status\"}) by (namespace)",
             "format": "time_series",
@@ -571,7 +598,8 @@
         "panels": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -745,7 +773,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(argocd_app_info{namespace=~\"$namespace\",dest_server=~\"$cluster\",health_status=~\"$health_status\",sync_status=~\"$sync_status\",health_status!=\"\"}) by (health_status)",
                 "format": "time_series",
@@ -760,7 +789,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -964,7 +994,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(argocd_app_info{namespace=~\"$namespace\",dest_server=~\"$cluster\",health_status=~\"$health_status\",sync_status=~\"$sync_status\",health_status!=\"\"}) by (sync_status)",
                 "format": "time_series",
@@ -993,7 +1024,8 @@
         "panels": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -1119,7 +1151,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(round(increase(argocd_app_sync_total{namespace=~\"$namespace\",dest_server=~\"$cluster\"}[$interval]))) by ($grouping)",
                 "format": "time_series",
@@ -1133,7 +1166,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -1238,7 +1272,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(round(increase(argocd_app_sync_total{namespace=~\"$namespace\",phase=~\"Error|Failed\",dest_server=~\"$cluster\"}[$interval]))) by ($grouping, phase)",
                 "format": "time_series",
@@ -1266,7 +1301,8 @@
         "panels": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -1351,7 +1387,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(increase(argocd_app_reconcile_count{namespace=~\"$namespace\",dest_server=~\"$cluster\"}[$interval])) by ($grouping)",
                 "format": "time_series",
@@ -1365,7 +1402,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -1409,7 +1447,7 @@
                 "color": "rgba(255,0,255,0.7)"
               },
               "filterValues": {
-                "le": 1e-9
+                "le": 1e-09
               },
               "legend": {
                 "show": true
@@ -1433,7 +1471,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(increase(argocd_app_reconcile_bucket{namespace=~\"$namespace\"}[$interval])) by (le)",
                 "format": "heatmap",
@@ -1448,7 +1487,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -1572,7 +1612,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(increase(argocd_app_k8s_request_total{namespace=~\"$namespace\",server=~\"$cluster\"}[$interval])) by (verb, resource_kind)",
                 "format": "time_series",
@@ -1587,7 +1628,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -1693,7 +1735,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(workqueue_depth{namespace=~\"$namespace\",name=~\"app_.*\"}) by (name)",
                 "format": "time_series",
@@ -1707,7 +1750,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -1793,7 +1837,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(argocd_kubectl_exec_pending{namespace=~\"$namespace\"}) by (command)",
                 "format": "time_series",
@@ -1821,7 +1866,8 @@
         "panels": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -1905,9 +1951,10 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
-                "expr": "go_memstats_heap_alloc_bytes{job=\"argocd-metrics\",namespace=~\"$namespace\"}",
+                "expr": "go_memstats_heap_alloc_bytes{job=\"argocd-application-controller-metrics\",namespace=~\"$namespace\"}",
                 "format": "time_series",
                 "intervalFactor": 1,
                 "legendFormat": "{{namespace}}",
@@ -1919,7 +1966,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -2045,9 +2093,10 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
-                "expr": "irate(process_cpu_seconds_total{job=\"argocd-metrics\",namespace=~\"$namespace\"}[1m])",
+                "expr": "irate(process_cpu_seconds_total{job=\"argocd-application-controller-metrics\",namespace=~\"$namespace\"}[1m])",
                 "format": "time_series",
                 "intervalFactor": 1,
                 "legendFormat": "{{namespace}}",
@@ -2059,7 +2108,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -2143,9 +2193,10 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
-                "expr": "go_goroutines{job=\"argocd-metrics\",namespace=~\"$namespace\"}",
+                "expr": "go_goroutines{job=\"argocd-application-controller-metrics\",namespace=~\"$namespace\"}",
                 "format": "time_series",
                 "intervalFactor": 1,
                 "legendFormat": "{{namespace}}",
@@ -2171,7 +2222,8 @@
         "panels": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -2253,7 +2305,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(argocd_cluster_api_resource_objects{namespace=~\"$namespace\",server=~\"$cluster\"}) by (server)",
                 "format": "time_series",
@@ -2267,7 +2320,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -2370,7 +2424,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "  sum(argocd_cluster_api_resources{namespace=~\"$namespace\",server=~\"$cluster\"}) by (server)",
                 "format": "time_series",
@@ -2384,7 +2439,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -2467,7 +2523,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(increase(argocd_cluster_events_total{namespace=~\"$namespace\",server=~\"$cluster\"}[$interval])) by (server)",
                 "format": "time_series",
@@ -2495,7 +2552,8 @@
         "panels": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -2575,7 +2633,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(increase(argocd_git_request_total{request_type=\"ls-remote\", namespace=~\"$namespace\"}[10m])) by (namespace)",
                 "format": "time_series",
@@ -2589,7 +2648,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -2669,7 +2729,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(increase(argocd_git_request_total{request_type=\"fetch\", namespace=~\"$namespace\"}[10m])) by (namespace)",
                 "format": "time_series",
@@ -2683,7 +2744,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -2725,7 +2787,7 @@
                 "color": "rgba(255,0,255,0.7)"
               },
               "filterValues": {
-                "le": 1e-9
+                "le": 1e-09
               },
               "legend": {
                 "show": false
@@ -2749,7 +2811,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(increase(argocd_git_request_duration_seconds_bucket{request_type=\"fetch\", namespace=~\"$namespace\"}[$interval])) by (le)",
                 "format": "heatmap",
@@ -2763,7 +2826,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -2805,7 +2869,7 @@
                 "color": "rgba(255,0,255,0.7)"
               },
               "filterValues": {
-                "le": 1e-9
+                "le": 1e-09
               },
               "legend": {
                 "show": false
@@ -2829,7 +2893,8 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(increase(argocd_git_request_duration_seconds_bucket{request_type=\"ls-remote\", namespace=~\"$namespace\"}[$interval])) by (le)",
                 "format": "heatmap",
@@ -2843,7 +2908,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -2923,9 +2989,10 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
-                "expr": "go_memstats_heap_alloc_bytes{job=\"argocd-repo-server\",namespace=~\"$namespace\"}",
+                "expr": "go_memstats_heap_alloc_bytes{job=\"argocd-repo-server-metrics\",namespace=~\"$namespace\"}",
                 "format": "time_series",
                 "intervalFactor": 1,
                 "legendFormat": "{{pod}}",
@@ -2937,7 +3004,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -3017,9 +3085,10 @@
             "targets": [
               {
                 "datasource": {
-                  "uid": "$datasource"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
-                "expr": "go_goroutines{job=\"argocd-repo-server\",namespace=~\"$namespace\"}",
+                "expr": "go_goroutines{job=\"argocd-repo-server-metrics\",namespace=~\"$namespace\"}",
                 "format": "time_series",
                 "intervalFactor": 1,
                 "legendFormat": "{{pod}}",
@@ -3048,7 +3117,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -3130,7 +3200,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "go_memstats_heap_alloc_bytes{job=\"argocd-server-metrics\",namespace=~\"$namespace\"}",
             "format": "time_series",
@@ -3144,7 +3215,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -3225,7 +3297,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "go_goroutines{job=\"argocd-server-metrics\",namespace=~\"$namespace\"}",
             "format": "time_series",
@@ -3239,7 +3312,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -3320,7 +3394,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "go_gc_duration_seconds{job=\"argocd-server-metrics\", quantile=\"1\", namespace=~\"$namespace\"}",
             "format": "time_series",
@@ -3360,7 +3435,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -3484,7 +3560,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(increase(grpc_server_handled_total{job=\"argocd-server-metrics\",grpc_service=\"application.ApplicationService\",namespace=~\"$namespace\"}[$interval])) by (grpc_code, grpc_method)",
             "format": "time_series",
@@ -3498,7 +3575,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -3622,7 +3700,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(increase(grpc_server_handled_total{job=\"argocd-server-metrics\",grpc_service=\"cluster.ClusterService\",namespace=~\"$namespace\"}[$interval])) by (grpc_code, grpc_method)",
             "format": "time_series",
@@ -3636,7 +3715,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -3760,7 +3840,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(increase(grpc_server_handled_total{job=\"argocd-server-metrics\",grpc_service=\"project.ProjectService\",namespace=~\"$namespace\"}[$interval])) by (grpc_code, grpc_method)",
             "format": "time_series",
@@ -3774,7 +3855,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -3897,7 +3979,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(increase(grpc_server_handled_total{job=\"argocd-server-metrics\",grpc_service=\"repository.RepositoryService\",namespace=~\"$namespace\"}[$interval])) by (grpc_code, grpc_method)",
             "format": "time_series",
@@ -3911,7 +3994,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -4035,7 +4119,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(increase(grpc_server_handled_total{job=\"argocd-server-metrics\",grpc_service=\"session.SessionService\",namespace=~\"$namespace\"}[$interval])) by (grpc_code, grpc_method)",
             "format": "time_series",
@@ -4049,7 +4134,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -4173,7 +4259,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(increase(grpc_server_handled_total{job=\"argocd-server-metrics\",grpc_service=\"version.VersionService\",namespace=~\"$namespace\"}[$interval])) by (grpc_code, grpc_method)",
             "format": "time_series",
@@ -4187,7 +4274,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -4311,7 +4399,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(increase(grpc_server_handled_total{job=\"argocd-server-metrics\",grpc_service=\"account.AccountService\",namespace=~\"$namespace\"}[$interval])) by (grpc_code, grpc_method)",
             "format": "time_series",
@@ -4325,7 +4414,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -4449,9 +4539,10 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "expr": "sum(increase(grpc_server_handled_total{job=\"argocd-server-metrics\",grpc_service=\"settings.SettingsService\",namespace=~\"$namespace\"}[$interval])) by (grpc_code, grpc_method)",
+            "expr": "sum(increase(grpc_server_handled_total{job=\"argocd-server-metrics\",grpc_service=\"cluster.SettingsService\",namespace=~\"$namespace\"}[$interval])) by (grpc_code, grpc_method)",
             "format": "time_series",
             "intervalFactor": 1,
             "legendFormat": "{{grpc_code}},{{grpc_method}}",
@@ -4473,8 +4564,8 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "cscCMfXnz"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -4554,8 +4645,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "cscCMfXnz"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "expr": "sum(increase(argocd_redis_request_total{namespace=~\"$namespace\"}[$interval])) by (failed)",
                 "refId": "A"
@@ -4570,17 +4661,21 @@
       }
     ],
     "preload": false,
-    "refresh": false,
+    "refresh": "1m",
     "schemaVersion": 41,
-    "tags": [],
+    "tags": [
+      "kubernetes"
+    ],
     "templating": {
       "list": [
         {
           "current": {
-            "text": "Prometheus",
-            "value": "Prometheus"
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
           },
+          "hide": 2,
           "includeAll": false,
+          "label": "Data source",
           "name": "datasource",
           "options": [],
           "query": "victoriametrics-metrics-datasource",
@@ -4592,8 +4687,8 @@
           "allValue": ".*",
           "current": {},
           "datasource": {
-            "type": "prometheus",
-            "uid": "$datasource"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "label_values(kube_pod_info, namespace)",
           "includeAll": true,
@@ -4698,8 +4793,8 @@
           "allValue": ".*",
           "current": {},
           "datasource": {
-            "type": "prometheus",
-            "uid": "$datasource"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "label_values(argocd_cluster_info, server)",
           "includeAll": true,
@@ -4712,7 +4807,8 @@
           "refresh": 1,
           "regex": "",
           "sort": 1,
-          "type": "query"
+          "type": "query",
+          "hide": 2
         },
         {
           "allValue": ".*",
@@ -4802,7 +4898,7 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "",
+    "timezone": "browser",
     "title": "ArgoCD"
   }
 }

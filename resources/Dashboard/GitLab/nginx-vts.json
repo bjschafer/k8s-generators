@@ -21,19 +21,35 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
     },
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
-    "links": [],
+    "graphTooltip": 1,
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "gitlab"
+        ],
+        "targetBlank": false,
+        "title": "GitLab",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -115,7 +131,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (instance) (\n  rate(nginx_vts_upstream_request_seconds_total{instance=~\"$instance\"}[$__interval])\n) /\nsum by (instance) (\n  rate(nginx_vts_upstream_requests_total{instance=~\"$instance\"}[$__interval])\n)",
             "format": "heatmap",
@@ -143,7 +160,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -229,7 +247,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum without (instance) (\n  rate(nginx_vts_server_bytes_total{instance=~\"$instance\"}[$__interval])\n)",
             "format": "time_series",
@@ -244,7 +263,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -330,7 +350,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum without (instance) (\n  rate(nginx_vts_upstream_bytes_total{instance=~\"$instance\"}[$__interval])\n)",
             "format": "time_series",
@@ -357,7 +378,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -444,7 +466,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum without (instance) (\n  rate(nginx_vts_server_requests_total{instance=~\"$instance\"}[$__interval])\n)",
             "format": "time_series",
@@ -460,7 +483,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -546,7 +570,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum without (instance) (\n  rate(nginx_vts_upstream_requests_total{instance=~\"$instance\"}[$__interval])\n)",
             "format": "time_series",
@@ -563,17 +588,34 @@
     "preload": false,
     "refresh": "1m",
     "schemaVersion": 40,
-    "tags": [],
+    "tags": [
+      "gitlab"
+    ],
     "templating": {
       "list": [
+        {
+          "current": {
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
+          },
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
+          "name": "datasource",
+          "options": [],
+          "query": "victoriametrics-metrics-datasource",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
         {
           "current": {
             "text": "All",
             "value": "$__all"
           },
           "datasource": {
-            "type": "victoriametrics-datasource",
-            "uid": "fe6cssq0m2v40d"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "label_values(up{job=\"gitlab-nginx\"},instance)",
           "includeAll": true,
@@ -595,8 +637,9 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "",
-    "title": "NGINX VTS",
-    "weekStart": ""
+    "timezone": "browser",
+    "title": "GitLab NGINX",
+    "weekStart": "",
+    "description": "Requests, status codes and traffic through the bundled NGINX."
   }
 }

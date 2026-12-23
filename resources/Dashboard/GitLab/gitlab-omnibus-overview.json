@@ -21,29 +21,36 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
     },
-    "description": "GitLab Omnibus Dashboard (\u003e= 10.3)",
+    "description": "Start here for GitLab: is each service up, and does the VM have room.",
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
+    "graphTooltip": 1,
     "links": [
       {
+        "asDropdown": true,
         "icon": "external link",
-        "tags": [],
-        "title": "GitLab Docs",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "gitlab"
+        ],
+        "targetBlank": false,
+        "title": "GitLab",
         "tooltip": "",
-        "type": "link",
-        "url": "https://docs.gitlab.com/"
+        "type": "dashboards",
+        "url": ""
       }
     ],
     "panels": [
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -83,7 +90,7 @@
         },
         "gridPos": {
           "h": 4,
-          "w": 4,
+          "w": 5,
           "x": 0,
           "y": 0
         },
@@ -110,7 +117,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "avg(\n  avg_over_time(up{job=~\"gitlab-(rails|unicorn)\",instance=~\"($node):.*\"}[$__interval])\n)",
             "format": "time_series",
@@ -120,12 +128,13 @@
             "refId": "A"
           }
         ],
-        "title": "Unicorn Up",
+        "title": "Rails",
         "type": "stat"
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -165,8 +174,8 @@
         },
         "gridPos": {
           "h": 4,
-          "w": 4,
-          "x": 4,
+          "w": 5,
+          "x": 5,
           "y": 0
         },
         "id": 9,
@@ -192,7 +201,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "avg(\n  avg_over_time(pg_up{instance=~\"($node):.*\"}[$__interval])\n)",
             "format": "time_series",
@@ -202,12 +212,13 @@
             "refId": "A"
           }
         ],
-        "title": "Postgres Up",
+        "title": "Postgres",
         "type": "stat"
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -247,8 +258,8 @@
         },
         "gridPos": {
           "h": 4,
-          "w": 4,
-          "x": 8,
+          "w": 5,
+          "x": 10,
           "y": 0
         },
         "id": 7,
@@ -274,9 +285,10 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "expr": "avg(\n  avg_over_time(up{job=\"gitlab-sidekiq\",instance=~\"($node):.*\"}[$__interval])\n) ",
+            "expr": "avg(avg_over_time(up{job=\"gitlab-exporter\",instance=~\"($node):.*\"}[$__interval])) * (max(sidekiq_processes_size{instance=~\"($node):.*\"}) > bool 0)",
             "format": "time_series",
             "interval": "1m",
             "intervalFactor": 2,
@@ -284,12 +296,14 @@
             "refId": "A"
           }
         ],
-        "title": "Sidekiq Up",
-        "type": "stat"
+        "title": "Sidekiq",
+        "type": "stat",
+        "description": "Up when the exporter answers and at least one Sidekiq process is running."
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -329,8 +343,8 @@
         },
         "gridPos": {
           "h": 4,
-          "w": 4,
-          "x": 12,
+          "w": 5,
+          "x": 15,
           "y": 0
         },
         "id": 8,
@@ -356,7 +370,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "avg(\n  avg_over_time(up{job=\"gitlab-workhorse\",instance=~\"($node):.*\"}[$__interval])\n)",
             "format": "time_series",
@@ -366,94 +381,13 @@
             "refId": "A"
           }
         ],
-        "title": "Workhorse Up",
+        "title": "Workhorse",
         "type": "stat"
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "mappings": [
-              {
-                "options": {
-                  "match": "null",
-                  "result": {
-                    "text": "N/A"
-                  }
-                },
-                "type": "special"
-              }
-            ],
-            "max": 1,
-            "min": 0,
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "#d44a3a",
-                  "value": null
-                },
-                {
-                  "color": "rgba(237, 129, 40, 0.89)",
-                  "value": 0.95
-                },
-                {
-                  "color": "#299c46",
-                  "value": 0.99
-                }
-              ]
-            },
-            "unit": "percentunit"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 16,
-          "y": 0
-        },
-        "id": 5,
-        "maxDataPoints": 100,
-        "options": {
-          "colorMode": "none",
-          "graphMode": "none",
-          "justifyMode": "auto",
-          "orientation": "horizontal",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "mean"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "11.4.0",
-        "targets": [
-          {
-            "datasource": {
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "avg(\n  avg_over_time(redis_up{instance=~\"($node):9121\"}[$__interval])\n)",
-            "format": "time_series",
-            "interval": "1m",
-            "intervalFactor": 2,
-            "legendFormat": "",
-            "refId": "A"
-          }
-        ],
-        "title": "Redis Up",
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -497,7 +431,7 @@
           "x": 20,
           "y": 0
         },
-        "id": 10,
+        "id": 5,
         "maxDataPoints": 100,
         "options": {
           "colorMode": "none",
@@ -520,9 +454,10 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "expr": "avg(\n  avg_over_time(up{job=\"gitaly\",instance=~\"($node):.*\"}[$__interval])\n)",
+            "expr": "avg(\n  avg_over_time(redis_up{instance=~\"($node):9121\"}[$__interval])\n)",
             "format": "time_series",
             "interval": "1m",
             "intervalFactor": 2,
@@ -530,12 +465,13 @@
             "refId": "A"
           }
         ],
-        "title": "Gitaly Up",
+        "title": "Redis",
         "type": "stat"
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -607,7 +543,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "(\n  node_memory_MemAvailable_bytes{instance=~\"$node:9100\"} or\n  (node_memory_MemFree_bytes{instance=~\"$node:9100\"} + node_memory_Buffers_bytes{instance=~\"$node:9100\"} + node_memory_Cached_bytes{instance=~\"$node:9100\"})\n) / node_memory_MemTotal_bytes{instance=~\"$node:9100\"}",
             "format": "time_series",
@@ -622,7 +559,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -694,7 +632,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(node_filesystem_avail_bytes{fstype!~\"tmpfs\",instance=~\"($node):9100\"}) / sum(node_filesystem_size_bytes{fstype!~\"tmpfs\",instance=~\"($node):9100\"})",
             "format": "time_series",
@@ -708,7 +647,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -780,9 +720,10 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "expr": "avg(\n  1 -\n  avg without (mode,cpu) (\n    rate(node_cpu_seconds_total{mode=\"idle\",instance=~\"($node):9100\"}[$__interval])\n  )\n)",
+            "expr": "sum(rate(node_cpu_seconds_total{mode!~\"idle|iowait|steal\",instance=~\"($node):9100\"}[$__rate_interval])) / count(node_cpu_seconds_total{mode=\"idle\",instance=~\"($node):9100\"})",
             "format": "time_series",
             "interval": "1m",
             "intervalFactor": 1,
@@ -795,7 +736,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -881,7 +823,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  avg_over_time(\n    sidekiq_queue_size{instance=~\"($node):.*\"}[$__interval]\n  )\n)",
             "format": "time_series",
@@ -896,7 +839,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -938,7 +882,7 @@
             "color": "rgba(255,0,255,0.7)"
           },
           "filterValues": {
-            "le": 1e-9
+            "le": 1e-09
           },
           "legend": {
             "show": false
@@ -963,7 +907,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (le) (\n  rate(gitlab_workhorse_http_request_duration_seconds_bucket{instance=~\"($node):9229\"}[$__interval])\n)",
             "format": "time_series",
@@ -981,18 +926,33 @@
     "refresh": "1m",
     "schemaVersion": 40,
     "tags": [
-      "GitLab"
+      "gitlab"
     ],
     "templating": {
       "list": [
+        {
+          "current": {
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
+          },
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
+          "name": "datasource",
+          "options": [],
+          "query": "victoriametrics-metrics-datasource",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
         {
           "current": {
             "text": "All",
             "value": "$__all"
           },
           "datasource": {
-            "type": "victoriametrics-datasource",
-            "uid": "fe6cssq0m2v40d"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "label_values({job=\"gitlab-node\"},instance)",
           "includeAll": true,
@@ -1014,8 +974,8 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "",
-    "title": "GitLab Omnibus - Overview",
+    "timezone": "browser",
+    "title": "GitLab Overview",
     "weekStart": ""
   }
 }

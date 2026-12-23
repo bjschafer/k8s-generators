@@ -24,8 +24,23 @@
     },
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
-    "links": [],
+    "graphTooltip": 1,
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "hosts"
+        ],
+        "targetBlank": false,
+        "title": "Hosts",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "datasource": {
@@ -131,6 +146,7 @@
     "preload": false,
     "schemaVersion": 40,
     "tags": [
+      "hosts",
       "logs",
       "journald",
       "host"
@@ -279,6 +295,8 @@
     "timezone": "browser",
     "title": "Host Logs",
     "uid": "host-logs",
-    "weekStart": ""
+    "weekStart": "",
+    "refresh": "1m",
+    "description": "Search journald logs by host, unit, level and text."
   }
 }

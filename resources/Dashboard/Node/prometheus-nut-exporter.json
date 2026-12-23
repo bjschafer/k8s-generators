@@ -2,9 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v0alpha1",
   "kind": "Dashboard",
   "metadata": {
-    "annotations": {
-      "grafana.app/folder": "f4625833-7678-4586-90b8-7a5dbecc3476"
-    },
+    "annotations": {},
     "labels": {},
     "name": "80-PUnWMk",
     "namespace": "default"
@@ -15,51 +13,71 @@
         {
           "builtIn": 1,
           "datasource": {
-            "type": "victoriametrics-datasource",
-            "uid": "fe6cssq0m2v40d"
+            "type": "grafana",
+            "uid": "-- Grafana --"
           },
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
-          "target": {
-            "limit": 100,
-            "matchAny": false,
-            "tags": [],
-            "type": "dashboard"
-          },
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
     },
-    "description": "Example dashboard for HON95's Prometheus NUT Exporter.",
+    "description": "Are we on mains, how long would the batteries last, and how much power is the rack drawing.",
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
-    "links": [],
+    "graphTooltip": 1,
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "hosts"
+        ],
+        "targetBlank": false,
+        "title": "Hosts",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "",
         "fieldConfig": {
           "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
             "mappings": [
               {
                 "options": {
                   "0": {
+                    "color": "text",
+                    "index": 0,
                     "text": "Unknown"
                   },
                   "1": {
-                    "text": "Online"
+                    "color": "green",
+                    "index": 1,
+                    "text": "On mains"
                   },
                   "2": {
+                    "color": "orange",
+                    "index": 2,
                     "text": "On battery"
                   },
                   "3": {
-                    "text": "Low battery"
+                    "color": "red",
+                    "index": 3,
+                    "text": "Battery low"
                   }
                 },
                 "type": "value"
@@ -69,27 +87,17 @@
               "mode": "absolute",
               "steps": [
                 {
-                  "color": "red"
-                },
-                {
-                  "color": "green",
-                  "value": 1
-                },
-                {
-                  "color": "orange",
-                  "value": 2
-                },
-                {
-                  "color": "red",
-                  "value": 3
+                  "color": "text",
+                  "value": null
                 }
               ]
-            }
+            },
+            "unit": "none"
           },
           "overrides": []
         },
         "gridPos": {
-          "h": 4,
+          "h": 5,
           "w": 6,
           "x": 0,
           "y": 0
@@ -103,29 +111,27 @@
           "percentChangeColorMode": "standard",
           "reduceOptions": {
             "calcs": [
-              "mean"
+              "lastNotNull"
             ],
             "fields": "",
             "values": false
           },
           "showPercentChange": false,
-          "text": {},
-          "textMode": "auto",
+          "textMode": "value_and_name",
           "wideLayout": true
         },
-        "pluginVersion": "12.0.2",
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "exemplar": true,
-            "expr": "max by (ups) (network_ups_tools_ups_status{flag=\"OL\",ups=~\"${ups:pipe}\"} or network_ups_tools_ups_status{flag=\"OB\",ups=~\"${ups:pipe}\"} * 2 or network_ups_tools_ups_status{flag=\"LB\",ups=~\"${ups:pipe}\"} * 3)",
-            "instant": true,
-            "interval": "",
+            "editorMode": "code",
+            "expr": "max by (ups) (network_ups_tools_ups_status{flag=\"OL\", ups=~\"$ups\"} or network_ups_tools_ups_status{flag=\"OB\", ups=~\"$ups\"} * 2 or network_ups_tools_ups_status{flag=\"LB\", ups=~\"$ups\"} * 3)",
             "legendFormat": "{{ups}}",
-            "refId": "A"
+            "range": false,
+            "refId": "A",
+            "instant": true
           }
         ],
         "title": "Status",
@@ -133,157 +139,22 @@
       },
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "",
         "fieldConfig": {
           "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
             "mappings": [],
             "thresholds": {
               "mode": "absolute",
               "steps": [
-                {
-                  "color": "green"
-                }
-              ]
-            },
-            "unit": "volt"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 6,
-          "y": 0
-        },
-        "id": 15,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "none",
-          "justifyMode": "auto",
-          "orientation": "auto",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "mean"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "showPercentChange": false,
-          "text": {},
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "exemplar": true,
-            "expr": "network_ups_tools_input_voltage{ups=~\"${ups:pipe}\"}",
-            "instant": true,
-            "interval": "",
-            "legendFormat": "{{ups}}",
-            "refId": "A"
-          }
-        ],
-        "title": "Input Voltage",
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "description": "",
-        "fieldConfig": {
-          "defaults": {
-            "decimals": 0,
-            "mappings": [],
-            "max": 1,
-            "min": 0,
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green"
-                },
-                {
-                  "color": "#EAB839",
-                  "value": 0.5
-                },
                 {
                   "color": "red",
-                  "value": 0.75
-                }
-              ]
-            },
-            "unit": "percentunit"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 10,
-          "y": 0
-        },
-        "id": 17,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "none",
-          "justifyMode": "auto",
-          "orientation": "auto",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "mean"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "showPercentChange": false,
-          "text": {},
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "exemplar": true,
-            "expr": "network_ups_tools_ups_load{ups=~\"${ups:pipe}\"} / 100",
-            "instant": true,
-            "interval": "",
-            "legendFormat": "{{ups}}",
-            "refId": "A"
-          }
-        ],
-        "title": "Load",
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "description": "",
-        "fieldConfig": {
-          "defaults": {
-            "mappings": [],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "red"
+                  "value": null
                 },
                 {
                   "color": "orange",
@@ -291,18 +162,19 @@
                 },
                 {
                   "color": "green",
-                  "value": 600
+                  "value": 900
                 }
               ]
             },
-            "unit": "s"
+            "unit": "s",
+            "decimals": 0
           },
           "overrides": []
         },
         "gridPos": {
-          "h": 4,
-          "w": 4,
-          "x": 14,
+          "h": 5,
+          "w": 6,
+          "x": 6,
           "y": 0
         },
         "id": 16,
@@ -314,86 +186,73 @@
           "percentChangeColorMode": "standard",
           "reduceOptions": {
             "calcs": [
-              "mean"
+              "lastNotNull"
             ],
             "fields": "",
             "values": false
           },
           "showPercentChange": false,
-          "text": {},
-          "textMode": "auto",
+          "textMode": "value_and_name",
           "wideLayout": true
         },
-        "pluginVersion": "12.0.2",
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "exemplar": true,
-            "expr": "network_ups_tools_battery_runtime{ups=~\"${ups:pipe}\"}",
-            "instant": true,
-            "interval": "",
+            "editorMode": "code",
+            "expr": "network_ups_tools_battery_runtime{ups=~\"$ups\"}",
             "legendFormat": "{{ups}}",
-            "refId": "A"
+            "range": false,
+            "refId": "A",
+            "instant": true
           }
         ],
-        "title": "Runtime",
+        "title": "Runtime left",
         "type": "stat"
       },
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "",
         "fieldConfig": {
           "defaults": {
-            "mappings": [
-              {
-                "options": {
-                  "0": {
-                    "text": "Beeper disabled"
-                  },
-                  "1": {
-                    "text": "Beeper enabled"
-                  }
-                },
-                "type": "value"
-              }
-            ],
-            "noValue": "Unknown",
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
             "thresholds": {
               "mode": "absolute",
               "steps": [
                 {
-                  "color": "red"
-                },
-                {
-                  "color": "green",
-                  "value": 1
-                },
-                {
                   "color": "red",
-                  "value": 2
+                  "value": null
                 },
                 {
                   "color": "orange",
-                  "value": 3
+                  "value": 50
+                },
+                {
+                  "color": "green",
+                  "value": 95
                 }
               ]
-            }
+            },
+            "unit": "percent",
+            "decimals": 0
           },
           "overrides": []
         },
         "gridPos": {
-          "h": 4,
-          "w": 6,
-          "x": 18,
+          "h": 5,
+          "w": 4,
+          "x": 12,
           "y": 0
         },
-        "id": 14,
+        "id": 5,
         "options": {
           "colorMode": "value",
           "graphMode": "none",
@@ -402,38 +261,185 @@
           "percentChangeColorMode": "standard",
           "reduceOptions": {
             "calcs": [
-              "mean"
+              "lastNotNull"
             ],
             "fields": "",
             "values": false
           },
           "showPercentChange": false,
-          "text": {},
-          "textMode": "auto",
+          "textMode": "value_and_name",
           "wideLayout": true
         },
-        "pluginVersion": "12.0.2",
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "exemplar": true,
-            "expr": "network_ups_tools_ups_beeper_status{ups=~\"${ups:pipe}\"}",
-            "instant": true,
-            "interval": "",
+            "editorMode": "code",
+            "expr": "network_ups_tools_battery_charge{ups=~\"$ups\"}",
             "legendFormat": "{{ups}}",
-            "refId": "A"
+            "range": false,
+            "refId": "A",
+            "instant": true
           }
         ],
-        "title": "Beeper Status",
+        "title": "Battery charge",
         "type": "stat"
       },
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "text",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "watt",
+            "decimals": 2
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 4,
+          "x": 16,
+          "y": 0
+        },
+        "id": 18,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showPercentChange": false,
+          "textMode": "auto",
+          "wideLayout": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "sum(network_ups_tools_ups_realpower{ups=~\"$ups\"})",
+            "legendFormat": "",
+            "range": false,
+            "refId": "A",
+            "instant": true
+          }
+        ],
+        "title": "Power draw",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "The UPS sets this itself after a self-test.",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [
+              {
+                "options": {
+                  "0": {
+                    "color": "green",
+                    "index": 0,
+                    "text": "No"
+                  },
+                  "1": {
+                    "color": "red",
+                    "index": 1,
+                    "text": "Yes"
+                  }
+                },
+                "type": "value"
+              }
+            ],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "text",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "none"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 4,
+          "x": 20,
+          "y": 0
+        },
+        "id": 19,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showPercentChange": false,
+          "textMode": "value_and_name",
+          "wideLayout": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "network_ups_tools_ups_status{flag=\"RB\", ups=~\"$ups\"}",
+            "legendFormat": "{{ups}}",
+            "range": false,
+            "refId": "A",
+            "instant": true
+          }
+        ],
+        "title": "Replace battery",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "",
         "fieldConfig": {
@@ -443,71 +449,48 @@
             },
             "custom": {
               "axisBorderShow": false,
-              "axisCenteredZero": false,
-              "axisColorMode": "text",
               "axisLabel": "",
               "axisPlacement": "auto",
-              "barAlignment": 0,
-              "barWidthFactor": 0.6,
               "drawStyle": "line",
-              "fillOpacity": 10,
-              "gradientMode": "opacity",
-              "hideFrom": {
-                "legend": false,
-                "tooltip": false,
-                "viz": false
-              },
-              "insertNulls": false,
+              "fillOpacity": 30,
+              "gradientMode": "none",
               "lineInterpolation": "linear",
               "lineWidth": 1,
               "pointSize": 5,
-              "scaleDistribution": {
-                "type": "linear"
-              },
               "showPoints": "never",
               "spanNulls": false,
               "stacking": {
                 "group": "A",
-                "mode": "none"
+                "mode": "normal"
               },
               "thresholdsStyle": {
                 "mode": "off"
               }
             },
-            "decimals": 0,
-            "links": [],
-            "mappings": [],
-            "max": 100,
-            "min": 0,
             "thresholds": {
               "mode": "absolute",
               "steps": [
                 {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
+                  "color": "green",
+                  "value": null
                 }
               ]
             },
-            "unit": "percent"
+            "unit": "watt",
+            "min": 0
           },
           "overrides": []
         },
         "gridPos": {
-          "h": 6,
+          "h": 8,
           "w": 12,
           "x": 0,
-          "y": 4
+          "y": 5
         },
-        "id": 5,
+        "id": 20,
         "options": {
-          "alertThreshold": true,
           "legend": {
-            "calcs": [
-              "lastNotNull"
-            ],
+            "calcs": [],
             "displayMode": "list",
             "placement": "bottom",
             "showLegend": true
@@ -515,32 +498,31 @@
           "tooltip": {
             "hideZeros": false,
             "mode": "multi",
-            "sort": "none"
+            "sort": "desc"
           }
         },
-        "pluginVersion": "12.0.2",
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "exemplar": true,
-            "expr": "avg_over_time(network_ups_tools_battery_charge{ups=~\"${ups:pipe}\"}[$smoothing_interval])",
-            "interval": "",
+            "editorMode": "code",
+            "expr": "network_ups_tools_ups_realpower{ups=~\"$ups\"}",
             "legendFormat": "{{ups}}",
+            "range": true,
             "refId": "A"
           }
         ],
-        "title": "Battery Charge [$smoothing_interval]",
+        "title": "Power draw",
         "type": "timeseries"
       },
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
-        "description": "",
+        "description": "If one side fails, the other carries everything. Above 40% each, that starts to get tight. The alert fires at 75%.",
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -548,27 +530,14 @@
             },
             "custom": {
               "axisBorderShow": false,
-              "axisCenteredZero": false,
-              "axisColorMode": "text",
               "axisLabel": "",
               "axisPlacement": "auto",
-              "barAlignment": 0,
-              "barWidthFactor": 0.6,
               "drawStyle": "line",
               "fillOpacity": 10,
-              "gradientMode": "opacity",
-              "hideFrom": {
-                "legend": false,
-                "tooltip": false,
-                "viz": false
-              },
-              "insertNulls": false,
+              "gradientMode": "none",
               "lineInterpolation": "linear",
               "lineWidth": 1,
               "pointSize": 5,
-              "scaleDistribution": {
-                "type": "linear"
-              },
               "showPoints": "never",
               "spanNulls": false,
               "stacking": {
@@ -576,142 +545,42 @@
                 "mode": "none"
               },
               "thresholdsStyle": {
-                "mode": "off"
+                "mode": "dashed"
               }
             },
-            "links": [],
-            "mappings": [],
             "thresholds": {
               "mode": "absolute",
               "steps": [
                 {
-                  "color": "green"
+                  "color": "transparent",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.4
                 },
                 {
                   "color": "red",
-                  "value": 80
+                  "value": 0.75
                 }
               ]
             },
-            "unit": "s"
+            "unit": "percentunit",
+            "min": 0,
+            "max": 1
           },
           "overrides": []
         },
         "gridPos": {
-          "h": 6,
+          "h": 8,
           "w": 12,
           "x": 12,
-          "y": 4
-        },
-        "id": 7,
-        "options": {
-          "alertThreshold": true,
-          "legend": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "displayMode": "list",
-            "placement": "bottom",
-            "showLegend": true
-          },
-          "tooltip": {
-            "hideZeros": false,
-            "mode": "multi",
-            "sort": "none"
-          }
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "exemplar": true,
-            "expr": "avg_over_time(network_ups_tools_battery_runtime{ups=~\"${ups:pipe}\"}[$smoothing_interval])",
-            "interval": "",
-            "legendFormat": "{{ups}}",
-            "refId": "A"
-          }
-        ],
-        "title": "Runtime [$smoothing_interval]",
-        "type": "timeseries"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "description": "",
-        "fieldConfig": {
-          "defaults": {
-            "color": {
-              "mode": "palette-classic"
-            },
-            "custom": {
-              "axisBorderShow": false,
-              "axisCenteredZero": false,
-              "axisColorMode": "text",
-              "axisLabel": "",
-              "axisPlacement": "auto",
-              "barAlignment": 0,
-              "barWidthFactor": 0.6,
-              "drawStyle": "line",
-              "fillOpacity": 10,
-              "gradientMode": "opacity",
-              "hideFrom": {
-                "legend": false,
-                "tooltip": false,
-                "viz": false
-              },
-              "insertNulls": false,
-              "lineInterpolation": "linear",
-              "lineWidth": 1,
-              "pointSize": 5,
-              "scaleDistribution": {
-                "type": "linear"
-              },
-              "showPoints": "never",
-              "spanNulls": false,
-              "stacking": {
-                "group": "A",
-                "mode": "none"
-              },
-              "thresholdsStyle": {
-                "mode": "off"
-              }
-            },
-            "links": [],
-            "mappings": [],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
-                }
-              ]
-            },
-            "unit": "percentunit"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 6,
-          "w": 12,
-          "x": 0,
-          "y": 10
+          "y": 5
         },
         "id": 6,
         "options": {
-          "alertThreshold": true,
           "legend": {
-            "calcs": [
-              "lastNotNull"
-            ],
+            "calcs": [],
             "displayMode": "list",
             "placement": "bottom",
             "showLegend": true
@@ -719,31 +588,29 @@
           "tooltip": {
             "hideZeros": false,
             "mode": "multi",
-            "sort": "none"
+            "sort": "desc"
           }
         },
-        "pluginVersion": "12.0.2",
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "exemplar": true,
-            "expr": "avg_over_time(network_ups_tools_ups_load{ups=~\"${ups:pipe}\"}[$smoothing_interval]) / 100",
-            "hide": false,
-            "interval": "",
+            "editorMode": "code",
+            "expr": "network_ups_tools_ups_load{ups=~\"$ups\"} / 100",
             "legendFormat": "{{ups}}",
+            "range": true,
             "refId": "A"
           }
         ],
-        "title": "Load [$smoothing_interval]",
+        "title": "Load",
         "type": "timeseries"
       },
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "",
         "fieldConfig": {
@@ -753,27 +620,14 @@
             },
             "custom": {
               "axisBorderShow": false,
-              "axisCenteredZero": false,
-              "axisColorMode": "text",
               "axisLabel": "",
               "axisPlacement": "auto",
-              "barAlignment": 0,
-              "barWidthFactor": 0.6,
               "drawStyle": "line",
               "fillOpacity": 10,
-              "gradientMode": "opacity",
-              "hideFrom": {
-                "legend": false,
-                "tooltip": false,
-                "viz": false
-              },
-              "insertNulls": false,
+              "gradientMode": "none",
               "lineInterpolation": "linear",
               "lineWidth": 1,
               "pointSize": 5,
-              "scaleDistribution": {
-                "type": "linear"
-              },
               "showPoints": "never",
               "spanNulls": false,
               "stacking": {
@@ -784,141 +638,192 @@
                 "mode": "off"
               }
             },
-            "decimals": 1,
-            "links": [],
-            "mappings": [],
             "thresholds": {
               "mode": "absolute",
               "steps": [
                 {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
+                  "color": "green",
+                  "value": null
                 }
               ]
             },
-            "unit": "volt"
+            "unit": "s",
+            "min": 0
           },
           "overrides": []
         },
         "gridPos": {
-          "h": 6,
-          "w": 12,
-          "x": 12,
-          "y": 10
-        },
-        "id": 10,
-        "options": {
-          "alertThreshold": true,
-          "legend": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "displayMode": "list",
-            "placement": "bottom",
-            "showLegend": true
-          },
-          "tooltip": {
-            "hideZeros": false,
-            "mode": "multi",
-            "sort": "none"
-          }
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "exemplar": true,
-            "expr": "avg_over_time(network_ups_tools_battery_voltage{ups=~\"${ups:pipe}\"}[$smoothing_interval])",
-            "interval": "",
-            "legendFormat": "{{ups}}",
-            "refId": "A"
-          }
-        ],
-        "title": "Battery Voltage [$smoothing_interval]",
-        "type": "timeseries"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "description": "",
-        "fieldConfig": {
-          "defaults": {
-            "color": {
-              "mode": "palette-classic"
-            },
-            "custom": {
-              "axisBorderShow": false,
-              "axisCenteredZero": false,
-              "axisColorMode": "text",
-              "axisLabel": "",
-              "axisPlacement": "auto",
-              "barAlignment": 0,
-              "barWidthFactor": 0.6,
-              "drawStyle": "line",
-              "fillOpacity": 10,
-              "gradientMode": "opacity",
-              "hideFrom": {
-                "legend": false,
-                "tooltip": false,
-                "viz": false
-              },
-              "insertNulls": false,
-              "lineInterpolation": "linear",
-              "lineWidth": 1,
-              "pointSize": 5,
-              "scaleDistribution": {
-                "type": "linear"
-              },
-              "showPoints": "never",
-              "spanNulls": false,
-              "stacking": {
-                "group": "A",
-                "mode": "none"
-              },
-              "thresholdsStyle": {
-                "mode": "off"
-              }
-            },
-            "decimals": 1,
-            "links": [],
-            "mappings": [],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
-                }
-              ]
-            },
-            "unit": "volt"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 6,
+          "h": 8,
           "w": 12,
           "x": 0,
-          "y": 16
+          "y": 13
+        },
+        "id": 7,
+        "options": {
+          "legend": {
+            "calcs": [],
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "hideZeros": false,
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "network_ups_tools_battery_runtime{ups=~\"$ups\"}",
+            "legendFormat": "{{ups}}",
+            "range": true,
+            "refId": "A"
+          }
+        ],
+        "title": "Runtime left",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisBorderShow": false,
+              "axisLabel": "",
+              "axisPlacement": "auto",
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "gradientMode": "none",
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "pointSize": 5,
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              },
+              "thresholdsStyle": {
+                "mode": "off"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "percent",
+            "min": 0,
+            "max": 100
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 13
+        },
+        "id": 17,
+        "options": {
+          "legend": {
+            "calcs": [],
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "hideZeros": false,
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "network_ups_tools_battery_charge{ups=~\"$ups\"}",
+            "legendFormat": "{{ups}}",
+            "range": true,
+            "refId": "A"
+          }
+        ],
+        "title": "Battery charge",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisBorderShow": false,
+              "axisLabel": "",
+              "axisPlacement": "auto",
+              "drawStyle": "line",
+              "fillOpacity": 0,
+              "gradientMode": "none",
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "pointSize": 5,
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              },
+              "thresholdsStyle": {
+                "mode": "off"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "volt"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 21
         },
         "id": 9,
         "options": {
-          "alertThreshold": true,
           "legend": {
-            "calcs": [
-              "lastNotNull"
-            ],
+            "calcs": [],
             "displayMode": "list",
             "placement": "bottom",
             "showLegend": true
@@ -926,30 +831,29 @@
           "tooltip": {
             "hideZeros": false,
             "mode": "multi",
-            "sort": "none"
+            "sort": "desc"
           }
         },
-        "pluginVersion": "12.0.2",
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "exemplar": true,
-            "expr": "avg_over_time(network_ups_tools_input_voltage{ups=~\"${ups:pipe}\"}[$smoothing_interval])",
-            "interval": "",
+            "editorMode": "code",
+            "expr": "network_ups_tools_input_voltage{ups=~\"$ups\"}",
             "legendFormat": "{{ups}}",
+            "range": true,
             "refId": "A"
           }
         ],
-        "title": "Input Voltage [$smoothing_interval]",
+        "title": "Input voltage",
         "type": "timeseries"
       },
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "",
         "fieldConfig": {
@@ -959,27 +863,14 @@
             },
             "custom": {
               "axisBorderShow": false,
-              "axisCenteredZero": false,
-              "axisColorMode": "text",
               "axisLabel": "",
               "axisPlacement": "auto",
-              "barAlignment": 0,
-              "barWidthFactor": 0.6,
               "drawStyle": "line",
-              "fillOpacity": 10,
-              "gradientMode": "opacity",
-              "hideFrom": {
-                "legend": false,
-                "tooltip": false,
-                "viz": false
-              },
-              "insertNulls": false,
+              "fillOpacity": 0,
+              "gradientMode": "none",
               "lineInterpolation": "linear",
               "lineWidth": 1,
               "pointSize": 5,
-              "scaleDistribution": {
-                "type": "linear"
-              },
               "showPoints": "never",
               "spanNulls": false,
               "stacking": {
@@ -990,18 +881,12 @@
                 "mode": "off"
               }
             },
-            "decimals": 1,
-            "links": [],
-            "mappings": [],
             "thresholds": {
               "mode": "absolute",
               "steps": [
                 {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
+                  "color": "green",
+                  "value": null
                 }
               ]
             },
@@ -1010,18 +895,15 @@
           "overrides": []
         },
         "gridPos": {
-          "h": 6,
+          "h": 8,
           "w": 12,
           "x": 12,
-          "y": 16
+          "y": 21
         },
         "id": 11,
         "options": {
-          "alertThreshold": true,
           "legend": {
-            "calcs": [
-              "lastNotNull"
-            ],
+            "calcs": [],
             "displayMode": "list",
             "placement": "bottom",
             "showLegend": true
@@ -1029,113 +911,88 @@
           "tooltip": {
             "hideZeros": false,
             "mode": "multi",
-            "sort": "none"
+            "sort": "desc"
           }
         },
-        "pluginVersion": "12.0.2",
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "exemplar": true,
-            "expr": "avg_over_time(network_ups_tools_output_voltage{ups=~\"${ups:pipe}\"}[$smoothing_interval])",
-            "interval": "",
+            "editorMode": "code",
+            "expr": "network_ups_tools_output_voltage{ups=~\"$ups\"}",
             "legendFormat": "{{ups}}",
+            "range": true,
             "refId": "A"
           }
         ],
-        "title": "Output Voltage [$smoothing_interval]",
+        "title": "Output voltage",
         "type": "timeseries"
       }
     ],
     "preload": false,
-    "refresh": "10s",
-    "schemaVersion": 41,
-    "tags": [],
+    "refresh": "1m",
+    "schemaVersion": 42,
+    "tags": [
+      "hosts",
+      "ups"
+    ],
     "templating": {
       "list": [
         {
           "current": {
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
+          },
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
+          "name": "datasource",
+          "options": [],
+          "query": "victoriametrics-metrics-datasource",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
+        {
+          "allValue": ".*",
+          "current": {
             "text": [
-              "network"
+              "All"
             ],
             "value": [
-              "network"
+              "$__all"
             ]
           },
           "datasource": {
-            "type": "victoriametrics-datasource",
-            "uid": "fe6cssq0m2v40d"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
-          "definition": "label_values(network_ups_tools_device_info,ups)",
+          "definition": "label_values(network_ups_tools_ups_load, ups)",
+          "hide": 0,
           "includeAll": true,
           "label": "UPS",
           "multi": true,
           "name": "ups",
           "options": [],
           "query": {
-            "qryType": 1,
-            "query": "label_values(network_ups_tools_device_info,ups)",
-            "refId": "VariableQueryEditor-VariableQuery"
+            "query": "label_values(network_ups_tools_ups_load, ups)",
+            "refId": "StandardVariableQuery"
           },
-          "refresh": 1,
+          "refresh": 2,
           "regex": "",
-          "sort": 2,
+          "sort": 1,
           "type": "query"
-        },
-        {
-          "current": {
-            "text": "15m",
-            "value": "15m"
-          },
-          "includeAll": false,
-          "label": "Smoothing",
-          "name": "smoothing_interval",
-          "options": [
-            {
-              "selected": false,
-              "text": "1m",
-              "value": "1m"
-            },
-            {
-              "selected": false,
-              "text": "5m",
-              "value": "5m"
-            },
-            {
-              "selected": true,
-              "text": "15m",
-              "value": "15m"
-            },
-            {
-              "selected": false,
-              "text": "1h",
-              "value": "1h"
-            },
-            {
-              "selected": false,
-              "text": "1d",
-              "value": "1d"
-            },
-            {
-              "selected": false,
-              "text": "1w",
-              "value": "1w"
-            }
-          ],
-          "query": "1m,5m,15m,1h,1d,1w",
-          "type": "custom"
         }
       ]
     },
     "time": {
-      "from": "now-5m",
+      "from": "now-24h",
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "",
-    "title": "Prometheus NUT Exporter"
+    "timezone": "browser",
+    "title": "UPS"
   }
 }

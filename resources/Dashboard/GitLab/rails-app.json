@@ -21,20 +21,35 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
     },
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
-    "links": [],
+    "graphTooltip": 1,
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "gitlab"
+        ],
+        "targetBlank": false,
+        "title": "GitLab",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "",
         "fieldConfig": {
@@ -117,8 +132,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "avg(avg_over_time(ruby_process_resident_memory_bytes{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval])) or \navg(avg_over_time(ruby_memory_bytes{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval]))",
             "format": "time_series",
@@ -129,8 +144,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "max(max_over_time(ruby_process_resident_memory_bytes{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval])) or\nmax(max_over_time(ruby_memory_bytes{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval]))",
             "format": "time_series",
@@ -141,8 +156,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "min(min_over_time(ruby_process_resident_memory_bytes{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval])) or\nmin(min_over_time(ruby_memory_bytes{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval]))",
             "format": "time_series",
@@ -157,7 +172,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "",
         "fieldConfig": {
@@ -240,7 +256,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(avg_over_time(unicorn_queued_connections{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval])) or\nsum(avg_over_time(puma_queued_connections{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval]))\n",
             "format": "time_series",
@@ -255,8 +272,8 @@
       },
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -338,8 +355,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "avg(rate(ruby_process_cpu_seconds_total{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval]))",
             "format": "time_series",
@@ -350,8 +367,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "max(rate(ruby_process_cpu_seconds_total{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval]))",
             "format": "time_series",
@@ -362,8 +379,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "min(rate(ruby_process_cpu_seconds_total{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval]))",
             "format": "time_series",
@@ -378,7 +395,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "",
         "fieldConfig": {
@@ -484,7 +502,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(avg_over_time(unicorn_active_connections{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval])) or\nsum(avg_over_time(puma_active_connections{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval]))",
             "format": "time_series",
@@ -495,7 +514,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(max_over_time(unicorn_active_connections{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval])) or\nsum(max_over_time(puma_active_connections{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval]))",
             "format": "time_series",
@@ -506,7 +526,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "count(avg_over_time(ruby_memory_bytes{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval])) or\nsum(avg_over_time(puma_max_threads{job=\"gitlab-rails\",instance=~\"$instance\"}[$__interval]))",
             "format": "time_series",
@@ -523,15 +544,35 @@
     "preload": false,
     "refresh": "1m",
     "schemaVersion": 40,
-    "tags": [],
+    "tags": [
+      "gitlab"
+    ],
     "templating": {
       "list": [
+        {
+          "current": {
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
+          },
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
+          "name": "datasource",
+          "options": [],
+          "query": "victoriametrics-metrics-datasource",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
         {
           "current": {
             "text": "All",
             "value": "$__all"
           },
-          "datasource": "fe6cssq0m2v40d",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "definition": "label_values(puma_active_connections, instance)",
           "includeAll": true,
           "name": "instance",
@@ -548,8 +589,9 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "",
-    "title": "Rails App",
-    "weekStart": ""
+    "timezone": "browser",
+    "title": "GitLab Rails",
+    "weekStart": "",
+    "description": "Rails request rate, latency and database time."
   }
 }

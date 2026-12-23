@@ -11,6 +11,7 @@
     "editable": true,
     "schemaVersion": 42,
     "tags": [
+      "network",
       "dns",
       "technitium"
     ],
@@ -22,6 +23,20 @@
     "refresh": "1m",
     "links": [
       {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "network"
+        ],
+        "targetBlank": false,
+        "title": "Network",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      },
+      {
         "title": "Technitium console",
         "type": "link",
         "url": "https://dns.cmdcentral.xyz",
@@ -32,17 +47,19 @@
     "templating": {
       "list": [
         {
-          "name": "datasource",
-          "type": "datasource",
-          "query": "victoriametrics-metrics-datasource",
-          "hide": 0,
           "current": {
             "text": "metrics",
             "value": "fe6cssq0m2v40d"
           },
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
+          "name": "datasource",
           "options": [],
+          "query": "victoriametrics-metrics-datasource",
           "refresh": 1,
-          "regex": ""
+          "regex": "",
+          "type": "datasource"
         },
         {
           "name": "instance",
@@ -1031,6 +1048,7 @@
           }
         ]
       }
-    ]
+    ],
+    "graphTooltip": 1
   }
 }

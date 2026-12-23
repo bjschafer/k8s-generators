@@ -1,10 +1,8 @@
 {
-  "apiVersion": "dashboard.grafana.app/v1",
+  "apiVersion": "dashboard.grafana.app/v0alpha1",
   "kind": "Dashboard",
   "metadata": {
-    "annotations": {
-      "grafana.app/folder": "af006f1c-049d-4ab6-9f9a-f17e9d1cf461"
-    },
+    "annotations": {},
     "labels": {},
     "name": "brhf4wv",
     "namespace": "default"
@@ -26,182 +24,61 @@
         }
       ]
     },
+    "description": "The Klipper printers: what they are doing now, temperatures and lifetime totals.",
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
-    "links": [],
+    "graphTooltip": 1,
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "printers"
+        ],
+        "targetBlank": false,
+        "title": "Printers",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
-        "collapsed": false,
-        "gridPos": {
-          "h": 1,
-          "w": 24,
-          "x": 0,
-          "y": 0
-        },
-        "id": 3,
-        "panels": [],
-        "title": "Lifetime Stats",
-        "type": "row"
-      },
-      {
         "datasource": {
           "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
+        "description": "",
         "fieldConfig": {
           "defaults": {
-            "mappings": [],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green",
-                  "value": 0
-                }
-              ]
+            "color": {
+              "mode": "thresholds"
             },
-            "unit": "s"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 8,
-          "w": 6,
-          "x": 0,
-          "y": 1
-        },
-        "id": 1,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto",
-          "orientation": "auto",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
+            "mappings": [
+              {
+                "options": {
+                  "0": {
+                    "color": "text",
+                    "index": 0,
+                    "text": "Idle"
+                  },
+                  "1": {
+                    "color": "green",
+                    "index": 1,
+                    "text": "Printing"
+                  }
+                },
+                "type": "value"
+              }
             ],
-            "fields": "",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.3.0",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-metrics-datasource",
-              "uid": "${datasource}"
-            },
-            "editorMode": "code",
-            "expr": "klipper_total_print_time{instance=~\"${printer}\"}",
-            "format": "time_series",
-            "legendFormat": "{{instance}}",
-            "range": true,
-            "refId": "A"
-          }
-        ],
-        "title": "Total Print Time",
-        "transformations": [
-          {
-            "id": "renameByRegex",
-            "options": {
-              "regex": "([^\\.]+).*",
-              "renamePattern": "$1"
-            }
-          }
-        ],
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-metrics-datasource",
-          "uid": "${datasource}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "mappings": [],
             "thresholds": {
               "mode": "absolute",
               "steps": [
                 {
-                  "color": "green",
-                  "value": 0
-                }
-              ]
-            },
-            "unit": "lengthmm"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 8,
-          "w": 6,
-          "x": 6,
-          "y": 1
-        },
-        "id": 2,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto",
-          "orientation": "auto",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.3.0",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-metrics-datasource",
-              "uid": "${datasource}"
-            },
-            "editorMode": "code",
-            "expr": "klipper_total_filament_used{instance=~\"${printer}\"}",
-            "format": "time_series",
-            "legendFormat": "{{instance}}",
-            "range": true,
-            "refId": "A"
-          }
-        ],
-        "title": "Total Filament Consumption",
-        "transformations": [
-          {
-            "id": "renameByRegex",
-            "options": {
-              "regex": "([^\\.]+).*",
-              "renamePattern": "$1"
-            }
-          }
-        ],
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-metrics-datasource",
-          "uid": "${datasource}"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "mappings": [],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green",
-                  "value": 0
+                  "color": "text",
+                  "value": null
                 }
               ]
             },
@@ -210,15 +87,15 @@
           "overrides": []
         },
         "gridPos": {
-          "h": 8,
-          "w": 6,
-          "x": 12,
-          "y": 1
+          "h": 5,
+          "w": 8,
+          "x": 0,
+          "y": 0
         },
-        "id": 4,
+        "id": 5,
         "options": {
           "colorMode": "value",
-          "graphMode": "area",
+          "graphMode": "none",
           "justifyMode": "auto",
           "orientation": "auto",
           "percentChangeColorMode": "standard",
@@ -230,10 +107,9 @@
             "values": false
           },
           "showPercentChange": false,
-          "textMode": "auto",
+          "textMode": "value_and_name",
           "wideLayout": true
         },
-        "pluginVersion": "12.3.0",
         "targets": [
           {
             "datasource": {
@@ -241,29 +117,703 @@
               "uid": "${datasource}"
             },
             "editorMode": "code",
-            "expr": "klipper_total_jobs{instance=~\"${printer}\"}",
-            "format": "time_series",
-            "legendFormat": "{{instance}}",
+            "expr": "label_replace(klipper_printing{instance=~\"$printer.*\"}, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}}",
+            "range": false,
+            "refId": "A",
+            "instant": true
+          }
+        ],
+        "title": "State",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "blue",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "percentunit",
+            "min": 0,
+            "max": 1,
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 8,
+          "x": 8,
+          "y": 0
+        },
+        "id": 6,
+        "options": {
+          "displayMode": "basic",
+          "legend": {
+            "calcs": [],
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": false
+          },
+          "maxVizHeight": 34,
+          "minVizHeight": 14,
+          "minVizWidth": 8,
+          "namePlacement": "left",
+          "orientation": "horizontal",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showUnfilled": true,
+          "sizing": "auto",
+          "text": {
+            "titleSize": 13,
+            "valueSize": 16
+          },
+          "valueMode": "color"
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_print_gcode_progress{instance=~\"$printer.*\"}, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}}",
+            "range": false,
+            "refId": "A",
+            "instant": true
+          }
+        ],
+        "title": "Progress",
+        "type": "bargauge"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "Down usually just means the printer is switched off.",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [
+              {
+                "options": {
+                  "1": {
+                    "color": "green",
+                    "index": 0,
+                    "text": "Up"
+                  },
+                  "0": {
+                    "color": "red",
+                    "index": 1,
+                    "text": "Down"
+                  }
+                },
+                "type": "value"
+              }
+            ],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            },
+            "unit": "none"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 8,
+          "x": 16,
+          "y": 0
+        },
+        "id": 7,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showPercentChange": false,
+          "textMode": "value_and_name",
+          "wideLayout": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(up{job=\"klipper\", instance=~\"$printer.*\"}, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}}",
+            "range": false,
+            "refId": "A",
+            "instant": true
+          }
+        ],
+        "title": "Exporter reachable",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisBorderShow": false,
+              "axisLabel": "",
+              "axisPlacement": "auto",
+              "drawStyle": "line",
+              "fillOpacity": 0,
+              "gradientMode": "none",
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "pointSize": 5,
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              },
+              "thresholdsStyle": {
+                "mode": "off"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "celsius"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".*target"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "fill": "dash",
+                    "dash": [
+                      8,
+                      8
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 5
+        },
+        "id": 8,
+        "options": {
+          "legend": {
+            "calcs": [],
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "hideZeros": false,
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_extruder_temperature{instance=~\"$printer.*\"}, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}}",
+            "range": true,
+            "refId": "A"
+          },
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_extruder_target{instance=~\"$printer.*\"} > 0, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}} target",
+            "range": true,
+            "refId": "B"
+          }
+        ],
+        "title": "Hotend",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisBorderShow": false,
+              "axisLabel": "",
+              "axisPlacement": "auto",
+              "drawStyle": "line",
+              "fillOpacity": 0,
+              "gradientMode": "none",
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "pointSize": 5,
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              },
+              "thresholdsStyle": {
+                "mode": "off"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "celsius"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".*target"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "fill": "dash",
+                    "dash": [
+                      8,
+                      8
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 5
+        },
+        "id": 9,
+        "options": {
+          "legend": {
+            "calcs": [],
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "hideZeros": false,
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_heater_bed_temperature{instance=~\"$printer.*\"}, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}}",
+            "range": true,
+            "refId": "A"
+          },
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_heater_bed_target{instance=~\"$printer.*\"} > 0, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}} target",
+            "range": true,
+            "refId": "B"
+          }
+        ],
+        "title": "Bed",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisBorderShow": false,
+              "axisLabel": "",
+              "axisPlacement": "auto",
+              "drawStyle": "line",
+              "fillOpacity": 0,
+              "gradientMode": "none",
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "pointSize": 5,
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              },
+              "thresholdsStyle": {
+                "mode": "off"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "celsius"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 24,
+          "x": 0,
+          "y": 13
+        },
+        "id": 10,
+        "options": {
+          "legend": {
+            "calcs": [],
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "hideZeros": false,
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_temperature_sensor_temperature{instance=~\"$printer.*\"}, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}} {{sensor}}",
             "range": true,
             "refId": "A"
           }
         ],
-        "title": "Total Jobs",
-        "transformations": [
+        "title": "Other sensors",
+        "type": "timeseries"
+      },
+      {
+        "collapsed": false,
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 21
+        },
+        "id": 3,
+        "panels": [],
+        "title": "Lifetime",
+        "type": "row"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "text",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "s",
+            "decimals": 1
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 8,
+          "x": 0,
+          "y": 22
+        },
+        "id": 1,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showPercentChange": false,
+          "textMode": "value_and_name",
+          "wideLayout": true
+        },
+        "targets": [
           {
-            "id": "renameByRegex",
-            "options": {
-              "regex": "([^\\.]+).*",
-              "renamePattern": "$1"
-            }
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_total_print_time{instance=~\"$printer.*\"}, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}}",
+            "range": false,
+            "refId": "A",
+            "instant": true
           }
         ],
+        "title": "Print time",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "text",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "lengthmm",
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 8,
+          "x": 8,
+          "y": 22
+        },
+        "id": 2,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showPercentChange": false,
+          "textMode": "value_and_name",
+          "wideLayout": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_total_filament_used{instance=~\"$printer.*\"}, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}}",
+            "range": false,
+            "refId": "A",
+            "instant": true
+          }
+        ],
+        "title": "Filament used",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "text",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "none"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 5,
+          "w": 8,
+          "x": 16,
+          "y": 22
+        },
+        "id": 4,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showPercentChange": false,
+          "textMode": "value_and_name",
+          "wideLayout": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_total_jobs{instance=~\"$printer.*\"}, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}}",
+            "range": false,
+            "refId": "A",
+            "instant": true
+          }
+        ],
+        "title": "Jobs",
         "type": "stat"
       }
     ],
     "preload": false,
+    "refresh": "1m",
     "schemaVersion": 42,
-    "tags": [],
+    "tags": [
+      "printers",
+      "klipper"
+    ],
     "templating": {
       "list": [
         {
@@ -272,6 +822,8 @@
             "value": "fe6cssq0m2v40d"
           },
           "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
           "name": "datasource",
           "options": [],
           "query": "victoriametrics-metrics-datasource",
@@ -280,39 +832,43 @@
           "type": "datasource"
         },
         {
-          "allValue": "",
+          "allValue": ".*",
           "current": {
-            "text": "All",
-            "value": "$__all"
+            "text": [
+              "All"
+            ],
+            "value": [
+              "$__all"
+            ]
           },
           "datasource": {
             "type": "victoriametrics-metrics-datasource",
             "uid": "${datasource}"
           },
-          "definition": "label_values(klipper_total_time,instance)",
-          "description": "",
+          "definition": "label_values(klipper_total_jobs, instance)",
+          "hide": 0,
           "includeAll": true,
+          "label": "Printer",
+          "multi": true,
           "name": "printer",
           "options": [],
           "query": {
-            "qryType": 1,
-            "query": "label_values(klipper_total_time,instance)",
-            "refId": "VariableQueryEditor-VariableQuery"
+            "query": "label_values(klipper_total_jobs, instance)",
+            "refId": "StandardVariableQuery"
           },
-          "refresh": 1,
-          "regex": "/(?<value>(?<text>[^\\.]+)\\..*$)/",
+          "refresh": 2,
+          "regex": "/([^.]+)/",
           "sort": 1,
           "type": "query"
         }
       ]
     },
     "time": {
-      "from": "now-6h",
+      "from": "now-24h",
       "to": "now"
     },
     "timepicker": {},
     "timezone": "browser",
-    "title": "Klipper",
-    "weekStart": ""
+    "title": "Klipper"
   }
 }

@@ -22,16 +22,19 @@
     "templating": {
       "list": [
         {
-          "name": "datasource",
-          "type": "datasource",
-          "query": "victoriametrics-metrics-datasource",
           "current": {
             "text": "metrics",
             "value": "fe6cssq0m2v40d"
           },
-          "hide": 0,
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
+          "name": "datasource",
+          "options": [],
+          "query": "victoriametrics-metrics-datasource",
           "refresh": 1,
-          "regex": ""
+          "regex": "",
+          "type": "datasource"
         },
         {
           "name": "printer",
@@ -511,7 +514,7 @@
       {
         "type": "timeseries",
         "title": "Temperatures",
-        "description": "Actual vs target, all in \u00b0C so a single axis is correct. The H2D reports one series per nozzle.",
+        "description": "Actual vs target, all in °C so a single axis is correct. The H2D reports one series per nozzle.",
         "datasource": {
           "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
@@ -852,94 +855,6 @@
         ]
       },
       {
-        "type": "timeseries",
-        "title": "Fan Speed",
-        "description": "Populates once the printer reports fan telemetry.",
-        "datasource": {
-          "type": "victoriametrics-metrics-datasource",
-          "uid": "${datasource}"
-        },
-        "gridPos": {
-          "h": 7,
-          "w": 12,
-          "x": 12,
-          "y": 15
-        },
-        "fieldConfig": {
-          "defaults": {
-            "unit": "percent",
-            "min": 0,
-            "max": 100,
-            "color": {
-              "mode": "palette-classic"
-            },
-            "custom": {
-              "axisBorderShow": false,
-              "axisCenteredZero": false,
-              "axisLabel": "",
-              "axisPlacement": "auto",
-              "barAlignment": 0,
-              "drawStyle": "line",
-              "fillOpacity": 6,
-              "gradientMode": "none",
-              "lineInterpolation": "smooth",
-              "lineWidth": 2,
-              "pointSize": 8,
-              "scaleDistribution": {
-                "type": "linear"
-              },
-              "showPoints": "never",
-              "spanNulls": true,
-              "stacking": {
-                "group": "A",
-                "mode": "none"
-              },
-              "thresholdsStyle": {
-                "mode": "off"
-              }
-            },
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "text",
-                  "value": null
-                }
-              ]
-            }
-          },
-          "overrides": []
-        },
-        "options": {
-          "legend": {
-            "calcs": [
-              "lastNotNull",
-              "max"
-            ],
-            "displayMode": "table",
-            "placement": "bottom",
-            "showLegend": true
-          },
-          "tooltip": {
-            "mode": "multi",
-            "sort": "desc"
-          }
-        },
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-metrics-datasource",
-              "uid": "${datasource}"
-            },
-            "editorMode": "code",
-            "expr": "bambuddy_fan_speed_percent{printer_name=~\"$printer\"}",
-            "legendFormat": "{{fan}}",
-            "range": true,
-            "refId": "A"
-          }
-        ]
-      },
-      {
         "type": "row",
         "title": "Lifetime & Queue",
         "collapsed": false,
@@ -1259,6 +1174,24 @@
             "refId": "A"
           }
         ]
+      }
+    ],
+    "graphTooltip": 1,
+    "description": "Current print, temperatures and lifetime totals for the Bambu Lab printer.",
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "printers"
+        ],
+        "targetBlank": false,
+        "title": "Printers",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
       }
     ]
   }

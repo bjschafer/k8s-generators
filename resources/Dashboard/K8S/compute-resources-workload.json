@@ -21,15 +21,30 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
     },
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
-    "links": [],
+    "graphTooltip": 1,
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "kubernetes"
+        ],
+        "targetBlank": false,
+        "title": "Kubernetes",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "collapsed": false,
@@ -46,7 +61,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -128,7 +144,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n    node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{cluster=\"$cluster\", namespace=\"$namespace\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n",
             "format": "time_series",
@@ -154,7 +171,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -218,7 +236,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n    node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{cluster=\"$cluster\", namespace=\"$namespace\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n",
             "format": "table",
@@ -228,7 +247,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n    kube_pod_container_resource_requests{job=\"kube-state-metrics\", cluster=\"$cluster\", namespace=\"$namespace\", resource=\"cpu\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n",
             "format": "table",
@@ -238,7 +258,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n    node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{cluster=\"$cluster\", namespace=\"$namespace\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n/sum(\n    kube_pod_container_resource_requests{job=\"kube-state-metrics\", cluster=\"$cluster\", namespace=\"$namespace\", resource=\"cpu\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n",
             "format": "table",
@@ -248,7 +269,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n    kube_pod_container_resource_limits{job=\"kube-state-metrics\", cluster=\"$cluster\", namespace=\"$namespace\", resource=\"cpu\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n",
             "format": "table",
@@ -258,7 +280,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n    node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{cluster=\"$cluster\", namespace=\"$namespace\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n/sum(\n    kube_pod_container_resource_limits{job=\"kube-state-metrics\", cluster=\"$cluster\", namespace=\"$namespace\", resource=\"cpu\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n",
             "format": "table",
@@ -294,7 +317,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -376,7 +400,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n    container_memory_working_set_bytes{cluster=\"$cluster\", namespace=\"$namespace\", container!=\"\", image!=\"\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n",
             "format": "time_series",
@@ -402,7 +427,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -593,7 +619,7 @@
                     {
                       "targetBlank": false,
                       "title": "Drill down",
-                      "url": "/d/6581e46e4e5c7ba40a07646395ef7b23/k8s-resources-pod?var-datasource=$datasource\u0026var-cluster=$cluster\u0026var-namespace=$namespace\u0026var-pod=$__cell"
+                      "url": "/d/6581e46e4e5c7ba40a07646395ef7b23/k8s-resources-pod?var-datasource=$datasource&var-cluster=$cluster&var-namespace=$namespace&var-pod=$__cell"
                     }
                   ]
                 },
@@ -628,7 +654,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n    container_memory_working_set_bytes{cluster=\"$cluster\", namespace=\"$namespace\", container!=\"\", image!=\"\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n",
             "format": "table",
@@ -638,7 +665,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n    kube_pod_container_resource_requests{job=\"kube-state-metrics\", cluster=\"$cluster\", namespace=\"$namespace\", resource=\"memory\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n",
             "format": "table",
@@ -648,7 +676,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n    container_memory_working_set_bytes{cluster=\"$cluster\", namespace=\"$namespace\", container!=\"\", image!=\"\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n/sum(\n    kube_pod_container_resource_requests{job=\"kube-state-metrics\", cluster=\"$cluster\", namespace=\"$namespace\", resource=\"memory\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n",
             "format": "table",
@@ -658,7 +687,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n    kube_pod_container_resource_limits{job=\"kube-state-metrics\", cluster=\"$cluster\", namespace=\"$namespace\", resource=\"memory\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n",
             "format": "table",
@@ -668,7 +698,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n    container_memory_working_set_bytes{cluster=\"$cluster\", namespace=\"$namespace\", container!=\"\", image!=\"\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n/sum(\n    kube_pod_container_resource_limits{job=\"kube-state-metrics\", cluster=\"$cluster\", namespace=\"$namespace\", resource=\"memory\"}\n  * on(namespace,pod)\n    group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=\"$workload\", workload_type=~\"$type\"}\n) by (pod)\n",
             "format": "table",
@@ -704,8 +735,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -760,7 +791,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Current Receive Bandwidth"
+                  "value": "Received"
                 },
                 {
                   "id": "unit",
@@ -783,7 +814,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Current Transmit Bandwidth"
+                  "value": "Sent"
                 },
                 {
                   "id": "unit",
@@ -806,7 +837,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Rate of Received Packets"
+                  "value": "Packets in"
                 },
                 {
                   "id": "unit",
@@ -829,7 +860,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Rate of Transmitted Packets"
+                  "value": "Packets out"
                 },
                 {
                   "id": "unit",
@@ -852,7 +883,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Rate of Received Packets Dropped"
+                  "value": "Drops in"
                 },
                 {
                   "id": "unit",
@@ -875,7 +906,7 @@
               "properties": [
                 {
                   "id": "displayName",
-                  "value": "Rate of Transmitted Packets Dropped"
+                  "value": "Drops out"
                 },
                 {
                   "id": "unit",
@@ -914,7 +945,7 @@
                     {
                       "targetBlank": false,
                       "title": "Drill down",
-                      "url": "/d/6581e46e4e5c7ba40a07646395ef7b23/k8s-resources-pod?var-datasource=$datasource\u0026var-cluster=$cluster\u0026var-namespace=$namespace\u0026var-pod=$__cell"
+                      "url": "/d/6581e46e4e5c7ba40a07646395ef7b23/k8s-resources-pod?var-datasource=$datasource&var-cluster=$cluster&var-namespace=$namespace&var-pod=$__cell"
                     }
                   ]
                 },
@@ -948,7 +979,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(sum(irate(container_network_receive_bytes_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -959,7 +991,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(sum(irate(container_network_transmit_bytes_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -970,7 +1003,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(sum(irate(container_network_receive_packets_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -981,7 +1015,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(sum(irate(container_network_transmit_packets_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -992,7 +1027,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(sum(irate(container_network_receive_packets_dropped_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -1003,7 +1039,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(sum(irate(container_network_transmit_packets_dropped_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -1039,8 +1076,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1121,7 +1158,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(sum(irate(container_network_receive_bytes_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -1136,8 +1174,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1218,7 +1256,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(sum(irate(container_network_transmit_bytes_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -1246,8 +1285,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1328,7 +1367,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(avg(irate(container_network_receive_bytes_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -1343,8 +1383,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1425,7 +1465,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(avg(irate(container_network_transmit_bytes_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -1453,8 +1494,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1535,7 +1576,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(sum(irate(container_network_receive_packets_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -1550,8 +1592,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1632,7 +1674,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(sum(irate(container_network_transmit_packets_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -1660,8 +1703,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1742,7 +1785,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(sum(irate(container_network_receive_packets_dropped_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -1757,8 +1801,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1839,7 +1883,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "(sum(irate(container_network_transmit_packets_dropped_total{cluster=\"$cluster\", namespace=\"$namespace\"}[$__rate_interval])\n* on (namespace,pod)\ngroup_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster=\"$cluster\", namespace=\"$namespace\", workload=~\"$workload\", workload_type=~\"$type\"}) by (pod))\n",
@@ -1854,18 +1899,20 @@
       }
     ],
     "preload": false,
-    "refresh": "10s",
+    "refresh": "30s",
     "schemaVersion": 40,
     "tags": [
+      "kubernetes",
       "kubernetes-mixin"
     ],
     "templating": {
       "list": [
         {
           "current": {
-            "text": "default",
-            "value": "default"
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
           },
+          "hide": 2,
           "includeAll": false,
           "label": "Data source",
           "name": "datasource",
@@ -1881,8 +1928,8 @@
             "value": ""
           },
           "datasource": {
-            "type": "prometheus",
-            "uid": "$datasource"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "",
           "hide": 2,
@@ -1901,8 +1948,8 @@
             "value": ""
           },
           "datasource": {
-            "type": "prometheus",
-            "uid": "$datasource"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "",
           "includeAll": false,
@@ -1920,8 +1967,8 @@
             "value": ""
           },
           "datasource": {
-            "type": "prometheus",
-            "uid": "$datasource"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "",
           "includeAll": true,
@@ -1938,8 +1985,8 @@
             "value": ""
           },
           "datasource": {
-            "type": "prometheus",
-            "uid": "$datasource"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "",
           "includeAll": false,
@@ -1958,8 +2005,9 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "UTC",
-    "title": "Compute Resources / Workload",
-    "weekStart": ""
+    "timezone": "browser",
+    "title": "Compute / Workload",
+    "weekStart": "",
+    "description": "CPU, memory and network for one workload, by pod."
   }
 }

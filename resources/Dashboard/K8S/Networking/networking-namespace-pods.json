@@ -18,16 +18,31 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
     },
     "editable": true,
     "gnetId": null,
-    "graphTooltip": 0,
+    "graphTooltip": 1,
     "hideControls": false,
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": true,
+        "keepTime": true,
+        "tags": [
+          "kubernetes"
+        ],
+        "targetBlank": false,
+        "title": "Kubernetes",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "collapse": false,
@@ -57,7 +72,10 @@
           "rgba(237, 129, 40, 0.89)",
           "#d44a3a"
         ],
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "decimals": 0,
         "format": "time_series",
         "gauge": {
@@ -151,7 +169,11 @@
             "instant": null,
             "intervalFactor": 1,
             "legendFormat": "",
-            "refId": "A"
+            "refId": "A",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            }
           }
         ],
         "thresholds": "",
@@ -178,7 +200,10 @@
           "rgba(237, 129, 40, 0.89)",
           "#d44a3a"
         ],
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "decimals": 0,
         "format": "time_series",
         "gauge": {
@@ -272,7 +297,11 @@
             "instant": null,
             "intervalFactor": 1,
             "legendFormat": "",
-            "refId": "A"
+            "refId": "A",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            }
           }
         ],
         "thresholds": "",
@@ -291,43 +320,197 @@
         "valueName": "current"
       },
       {
-        "columns": [
-          {
-            "text": "Time",
-            "value": "Time"
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "align": "auto",
+              "cellOptions": {
+                "type": "auto"
+              },
+              "filterable": false,
+              "inspect": false
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            }
           },
-          {
-            "text": "Value #A",
-            "value": "Value #A"
-          },
-          {
-            "text": "Value #B",
-            "value": "Value #B"
-          },
-          {
-            "text": "Value #C",
-            "value": "Value #C"
-          },
-          {
-            "text": "Value #D",
-            "value": "Value #D"
-          },
-          {
-            "text": "Value #E",
-            "value": "Value #E"
-          },
-          {
-            "text": "Value #F",
-            "value": "Value #F"
-          },
-          {
-            "text": "pod",
-            "value": "pod"
-          }
-        ],
-        "datasource": "$datasource",
-        "fill": 1,
-        "fontSize": "100%",
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Time"
+              },
+              "properties": [
+                {
+                  "id": "custom.hidden",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #A"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Bandwidth Received"
+                },
+                {
+                  "id": "unit",
+                  "value": "Bps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #B"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Bandwidth Transmitted"
+                },
+                {
+                  "id": "unit",
+                  "value": "Bps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #C"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Packets in"
+                },
+                {
+                  "id": "unit",
+                  "value": "pps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #D"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Packets out"
+                },
+                {
+                  "id": "unit",
+                  "value": "pps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #E"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Drops in"
+                },
+                {
+                  "id": "unit",
+                  "value": "pps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Value #F"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Drops out"
+                },
+                {
+                  "id": "unit",
+                  "value": "pps"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "pod"
+              },
+              "properties": [
+                {
+                  "id": "displayName",
+                  "value": "Pod"
+                },
+                {
+                  "id": "unit",
+                  "value": "short"
+                },
+                {
+                  "id": "decimals",
+                  "value": 2
+                },
+                {
+                  "id": "links",
+                  "value": [
+                    {
+                      "title": "Drill down",
+                      "url": "/d/7a18067ce943a40ae25454675c19ff5c/kubernetes-networking-pod?orgId=1&refresh=30s&var-namespace=$namespace&var-pod=${__value.raw}",
+                      "targetBlank": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
         "gridPos": {
           "h": 9,
           "w": 24,
@@ -335,193 +518,97 @@
           "y": 10
         },
         "id": 5,
-        "lines": true,
-        "linewidth": 1,
-        "links": [],
-        "minSpan": 24,
-        "nullPointMode": "null as zero",
-        "renderer": "flot",
-        "scroll": true,
-        "showHeader": true,
-        "sort": {
-          "col": 0,
-          "desc": false
+        "options": {
+          "cellHeight": "sm",
+          "showHeader": true
         },
-        "spaceLength": 10,
-        "span": 24,
-        "styles": [
-          {
-            "alias": "Time",
-            "colorMode": null,
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Time",
-            "thresholds": [],
-            "type": "hidden",
-            "unit": "short"
-          },
-          {
-            "alias": "Bandwidth Received",
-            "colorMode": null,
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #A",
-            "thresholds": [],
-            "type": "number",
-            "unit": "Bps"
-          },
-          {
-            "alias": "Bandwidth Transmitted",
-            "colorMode": null,
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #B",
-            "thresholds": [],
-            "type": "number",
-            "unit": "Bps"
-          },
-          {
-            "alias": "Rate of Received Packets",
-            "colorMode": null,
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #C",
-            "thresholds": [],
-            "type": "number",
-            "unit": "pps"
-          },
-          {
-            "alias": "Rate of Transmitted Packets",
-            "colorMode": null,
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #D",
-            "thresholds": [],
-            "type": "number",
-            "unit": "pps"
-          },
-          {
-            "alias": "Rate of Received Packets Dropped",
-            "colorMode": null,
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #E",
-            "thresholds": [],
-            "type": "number",
-            "unit": "pps"
-          },
-          {
-            "alias": "Rate of Transmitted Packets Dropped",
-            "colorMode": null,
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": false,
-            "linkTooltip": "Drill down",
-            "linkUrl": "",
-            "pattern": "Value #F",
-            "thresholds": [],
-            "type": "number",
-            "unit": "pps"
-          },
-          {
-            "alias": "Pod",
-            "colorMode": null,
-            "colors": [],
-            "dateFormat": "YYYY-MM-DD HH:mm:ss",
-            "decimals": 2,
-            "link": true,
-            "linkTooltip": "Drill down",
-            "linkUrl": "d/7a18067ce943a40ae25454675c19ff5c/kubernetes-networking-pod?orgId=1\u0026refresh=30s\u0026var-namespace=$namespace\u0026var-pod=$__cell",
-            "pattern": "pod",
-            "thresholds": [],
-            "type": "number",
-            "unit": "short"
-          }
-        ],
         "targets": [
           {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_receive_bytes_total{cluster=\"$cluster\",namespace=~\"$namespace\"}[$interval:$resolution])) by (pod)",
-            "format": "table",
-            "instant": true,
-            "intervalFactor": 2,
             "legendFormat": "",
+            "range": false,
             "refId": "A",
-            "step": 10
+            "instant": true,
+            "format": "table"
           },
           {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_transmit_bytes_total{cluster=\"$cluster\",namespace=~\"$namespace\"}[$interval:$resolution])) by (pod)",
-            "format": "table",
-            "instant": true,
-            "intervalFactor": 2,
             "legendFormat": "",
+            "range": false,
             "refId": "B",
-            "step": 10
+            "instant": true,
+            "format": "table"
           },
           {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_receive_packets_total{cluster=\"$cluster\",namespace=~\"$namespace\"}[$interval:$resolution])) by (pod)",
-            "format": "table",
-            "instant": true,
-            "intervalFactor": 2,
             "legendFormat": "",
+            "range": false,
             "refId": "C",
-            "step": 10
+            "instant": true,
+            "format": "table"
           },
           {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_transmit_packets_total{cluster=\"$cluster\",namespace=~\"$namespace\"}[$interval:$resolution])) by (pod)",
-            "format": "table",
-            "instant": true,
-            "intervalFactor": 2,
             "legendFormat": "",
+            "range": false,
             "refId": "D",
-            "step": 10
+            "instant": true,
+            "format": "table"
           },
           {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_receive_packets_dropped_total{cluster=\"$cluster\",namespace=~\"$namespace\"}[$interval:$resolution])) by (pod)",
-            "format": "table",
-            "instant": true,
-            "intervalFactor": 2,
             "legendFormat": "",
+            "range": false,
             "refId": "E",
-            "step": 10
+            "instant": true,
+            "format": "table"
           },
           {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_transmit_packets_dropped_total{cluster=\"$cluster\",namespace=~\"$namespace\"}[$interval:$resolution])) by (pod)",
-            "format": "table",
-            "instant": true,
-            "intervalFactor": 2,
             "legendFormat": "",
+            "range": false,
             "refId": "F",
-            "step": 10
+            "instant": true,
+            "format": "table"
           }
         ],
-        "timeFrom": null,
-        "timeShift": null,
         "title": "Current Status",
+        "transformations": [
+          {
+            "id": "merge",
+            "options": {}
+          }
+        ],
         "type": "table"
       },
       {
@@ -544,13 +631,49 @@
         "type": "row"
       },
       {
-        "aliasColors": {},
-        "bars": false,
-        "dashLength": 10,
-        "dashes": false,
-        "datasource": "$datasource",
-        "fill": 2,
-        "fillGradient": 0,
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisBorderShow": false,
+              "axisLabel": "",
+              "axisPlacement": "auto",
+              "drawStyle": "line",
+              "fillOpacity": 30,
+              "gradientMode": "none",
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "pointSize": 5,
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": {
+                "group": "A",
+                "mode": "normal"
+              },
+              "thresholdsStyle": {
+                "mode": "off"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "Bps"
+          },
+          "overrides": []
+        },
         "gridPos": {
           "h": 9,
           "w": 12,
@@ -558,90 +681,79 @@
           "y": 20
         },
         "id": 7,
-        "legend": {
-          "alignAsTable": false,
-          "avg": false,
-          "current": false,
-          "hideEmpty": true,
-          "hideZero": true,
-          "max": false,
-          "min": false,
-          "rightSide": false,
-          "show": true,
-          "sideWidth": null,
-          "total": false,
-          "values": false
+        "options": {
+          "legend": {
+            "calcs": [],
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "hideZeros": false,
+            "mode": "multi",
+            "sort": "desc"
+          }
         },
-        "lines": true,
-        "linewidth": 2,
-        "links": [],
-        "minSpan": 12,
-        "nullPointMode": "connected",
-        "paceLength": 10,
-        "percentage": false,
-        "pointradius": 5,
-        "points": false,
-        "renderer": "flot",
-        "repeat": null,
-        "seriesOverrides": [],
-        "spaceLength": 10,
-        "span": 12,
-        "stack": true,
-        "steppedLine": false,
         "targets": [
           {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_receive_bytes_total{cluster=\"$cluster\",namespace=~\"$namespace\"}[$interval:$resolution])) by (pod)",
-            "format": "time_series",
-            "intervalFactor": 1,
             "legendFormat": "{{pod}}",
-            "refId": "A",
-            "step": 10
+            "range": true,
+            "refId": "A"
           }
         ],
-        "thresholds": [],
-        "timeFrom": null,
-        "timeShift": null,
         "title": "Receive Bandwidth",
-        "tooltip": {
-          "shared": true,
-          "sort": 2,
-          "value_type": "individual"
-        },
-        "type": "graph",
-        "xaxis": {
-          "buckets": null,
-          "mode": "time",
-          "name": null,
-          "show": true,
-          "values": []
-        },
-        "yaxes": [
-          {
-            "format": "Bps",
-            "label": null,
-            "logBase": 1,
-            "max": null,
-            "min": 0,
-            "show": true
-          },
-          {
-            "format": "Bps",
-            "label": null,
-            "logBase": 1,
-            "max": null,
-            "min": 0,
-            "show": true
-          }
-        ]
+        "type": "timeseries"
       },
       {
-        "aliasColors": {},
-        "bars": false,
-        "dashLength": 10,
-        "dashes": false,
-        "datasource": "$datasource",
-        "fill": 2,
-        "fillGradient": 0,
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisBorderShow": false,
+              "axisLabel": "",
+              "axisPlacement": "auto",
+              "drawStyle": "line",
+              "fillOpacity": 30,
+              "gradientMode": "none",
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "pointSize": 5,
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": {
+                "group": "A",
+                "mode": "normal"
+              },
+              "thresholdsStyle": {
+                "mode": "off"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "Bps"
+          },
+          "overrides": []
+        },
         "gridPos": {
           "h": 9,
           "w": 12,
@@ -649,81 +761,34 @@
           "y": 20
         },
         "id": 8,
-        "legend": {
-          "alignAsTable": false,
-          "avg": false,
-          "current": false,
-          "hideEmpty": true,
-          "hideZero": true,
-          "max": false,
-          "min": false,
-          "rightSide": false,
-          "show": true,
-          "sideWidth": null,
-          "total": false,
-          "values": false
+        "options": {
+          "legend": {
+            "calcs": [],
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "hideZeros": false,
+            "mode": "multi",
+            "sort": "desc"
+          }
         },
-        "lines": true,
-        "linewidth": 2,
-        "links": [],
-        "minSpan": 12,
-        "nullPointMode": "connected",
-        "paceLength": 10,
-        "percentage": false,
-        "pointradius": 5,
-        "points": false,
-        "renderer": "flot",
-        "repeat": null,
-        "seriesOverrides": [],
-        "spaceLength": 10,
-        "span": 12,
-        "stack": true,
-        "steppedLine": false,
         "targets": [
           {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
             "expr": "sum(irate(container_network_transmit_bytes_total{cluster=\"$cluster\",namespace=~\"$namespace\"}[$interval:$resolution])) by (pod)",
-            "format": "time_series",
-            "intervalFactor": 1,
             "legendFormat": "{{pod}}",
-            "refId": "A",
-            "step": 10
+            "range": true,
+            "refId": "A"
           }
         ],
-        "thresholds": [],
-        "timeFrom": null,
-        "timeShift": null,
         "title": "Transmit Bandwidth",
-        "tooltip": {
-          "shared": true,
-          "sort": 2,
-          "value_type": "individual"
-        },
-        "type": "graph",
-        "xaxis": {
-          "buckets": null,
-          "mode": "time",
-          "name": null,
-          "show": true,
-          "values": []
-        },
-        "yaxes": [
-          {
-            "format": "Bps",
-            "label": null,
-            "logBase": 1,
-            "max": null,
-            "min": 0,
-            "show": true
-          },
-          {
-            "format": "Bps",
-            "label": null,
-            "logBase": 1,
-            "max": null,
-            "min": 0,
-            "show": true
-          }
-        ]
+        "type": "timeseries"
       },
       {
         "collapse": true,
@@ -737,13 +802,49 @@
         "id": 9,
         "panels": [
           {
-            "aliasColors": {},
-            "bars": false,
-            "dashLength": 10,
-            "dashes": false,
-            "datasource": "$datasource",
-            "fill": 2,
-            "fillGradient": 0,
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "description": "",
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "palette-classic"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisLabel": "",
+                  "axisPlacement": "auto",
+                  "drawStyle": "line",
+                  "fillOpacity": 30,
+                  "gradientMode": "none",
+                  "lineInterpolation": "linear",
+                  "lineWidth": 1,
+                  "pointSize": 5,
+                  "showPoints": "never",
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "normal"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    }
+                  ]
+                },
+                "unit": "pps"
+              },
+              "overrides": []
+            },
             "gridPos": {
               "h": 10,
               "w": 12,
@@ -751,90 +852,79 @@
               "y": 30
             },
             "id": 10,
-            "legend": {
-              "alignAsTable": false,
-              "avg": false,
-              "current": false,
-              "hideEmpty": true,
-              "hideZero": true,
-              "max": false,
-              "min": false,
-              "rightSide": false,
-              "show": true,
-              "sideWidth": null,
-              "total": false,
-              "values": false
+            "options": {
+              "legend": {
+                "calcs": [],
+                "displayMode": "list",
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
             },
-            "lines": true,
-            "linewidth": 2,
-            "links": [],
-            "minSpan": 12,
-            "nullPointMode": "connected",
-            "paceLength": 10,
-            "percentage": false,
-            "pointradius": 5,
-            "points": false,
-            "renderer": "flot",
-            "repeat": null,
-            "seriesOverrides": [],
-            "spaceLength": 10,
-            "span": 12,
-            "stack": true,
-            "steppedLine": false,
             "targets": [
               {
+                "datasource": {
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
+                },
+                "editorMode": "code",
                 "expr": "sum(irate(container_network_receive_packets_total{cluster=\"$cluster\",namespace=~\"$namespace\"}[$interval:$resolution])) by (pod)",
-                "format": "time_series",
-                "intervalFactor": 1,
                 "legendFormat": "{{pod}}",
-                "refId": "A",
-                "step": 10
+                "range": true,
+                "refId": "A"
               }
             ],
-            "thresholds": [],
-            "timeFrom": null,
-            "timeShift": null,
             "title": "Rate of Received Packets",
-            "tooltip": {
-              "shared": true,
-              "sort": 2,
-              "value_type": "individual"
-            },
-            "type": "graph",
-            "xaxis": {
-              "buckets": null,
-              "mode": "time",
-              "name": null,
-              "show": true,
-              "values": []
-            },
-            "yaxes": [
-              {
-                "format": "pps",
-                "label": null,
-                "logBase": 1,
-                "max": null,
-                "min": 0,
-                "show": true
-              },
-              {
-                "format": "pps",
-                "label": null,
-                "logBase": 1,
-                "max": null,
-                "min": 0,
-                "show": true
-              }
-            ]
+            "type": "timeseries"
           },
           {
-            "aliasColors": {},
-            "bars": false,
-            "dashLength": 10,
-            "dashes": false,
-            "datasource": "$datasource",
-            "fill": 2,
-            "fillGradient": 0,
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "description": "",
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "palette-classic"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisLabel": "",
+                  "axisPlacement": "auto",
+                  "drawStyle": "line",
+                  "fillOpacity": 30,
+                  "gradientMode": "none",
+                  "lineInterpolation": "linear",
+                  "lineWidth": 1,
+                  "pointSize": 5,
+                  "showPoints": "never",
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "normal"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    }
+                  ]
+                },
+                "unit": "pps"
+              },
+              "overrides": []
+            },
             "gridPos": {
               "h": 10,
               "w": 12,
@@ -842,81 +932,34 @@
               "y": 30
             },
             "id": 11,
-            "legend": {
-              "alignAsTable": false,
-              "avg": false,
-              "current": false,
-              "hideEmpty": true,
-              "hideZero": true,
-              "max": false,
-              "min": false,
-              "rightSide": false,
-              "show": true,
-              "sideWidth": null,
-              "total": false,
-              "values": false
+            "options": {
+              "legend": {
+                "calcs": [],
+                "displayMode": "list",
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
             },
-            "lines": true,
-            "linewidth": 2,
-            "links": [],
-            "minSpan": 12,
-            "nullPointMode": "connected",
-            "paceLength": 10,
-            "percentage": false,
-            "pointradius": 5,
-            "points": false,
-            "renderer": "flot",
-            "repeat": null,
-            "seriesOverrides": [],
-            "spaceLength": 10,
-            "span": 12,
-            "stack": true,
-            "steppedLine": false,
             "targets": [
               {
+                "datasource": {
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
+                },
+                "editorMode": "code",
                 "expr": "sum(irate(container_network_transmit_packets_total{cluster=\"$cluster\",namespace=~\"$namespace\"}[$interval:$resolution])) by (pod)",
-                "format": "time_series",
-                "intervalFactor": 1,
                 "legendFormat": "{{pod}}",
-                "refId": "A",
-                "step": 10
+                "range": true,
+                "refId": "A"
               }
             ],
-            "thresholds": [],
-            "timeFrom": null,
-            "timeShift": null,
             "title": "Rate of Transmitted Packets",
-            "tooltip": {
-              "shared": true,
-              "sort": 2,
-              "value_type": "individual"
-            },
-            "type": "graph",
-            "xaxis": {
-              "buckets": null,
-              "mode": "time",
-              "name": null,
-              "show": true,
-              "values": []
-            },
-            "yaxes": [
-              {
-                "format": "pps",
-                "label": null,
-                "logBase": 1,
-                "max": null,
-                "min": 0,
-                "show": true
-              },
-              {
-                "format": "pps",
-                "label": null,
-                "logBase": 1,
-                "max": null,
-                "min": 0,
-                "show": true
-              }
-            ]
+            "type": "timeseries"
           }
         ],
         "repeat": null,
@@ -939,13 +982,49 @@
         "id": 12,
         "panels": [
           {
-            "aliasColors": {},
-            "bars": false,
-            "dashLength": 10,
-            "dashes": false,
-            "datasource": "$datasource",
-            "fill": 2,
-            "fillGradient": 0,
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "description": "",
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "palette-classic"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisLabel": "",
+                  "axisPlacement": "auto",
+                  "drawStyle": "line",
+                  "fillOpacity": 30,
+                  "gradientMode": "none",
+                  "lineInterpolation": "linear",
+                  "lineWidth": 1,
+                  "pointSize": 5,
+                  "showPoints": "never",
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "normal"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    }
+                  ]
+                },
+                "unit": "pps"
+              },
+              "overrides": []
+            },
             "gridPos": {
               "h": 10,
               "w": 12,
@@ -953,90 +1032,79 @@
               "y": 40
             },
             "id": 13,
-            "legend": {
-              "alignAsTable": false,
-              "avg": false,
-              "current": false,
-              "hideEmpty": true,
-              "hideZero": true,
-              "max": false,
-              "min": false,
-              "rightSide": false,
-              "show": true,
-              "sideWidth": null,
-              "total": false,
-              "values": false
+            "options": {
+              "legend": {
+                "calcs": [],
+                "displayMode": "list",
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
             },
-            "lines": true,
-            "linewidth": 2,
-            "links": [],
-            "minSpan": 12,
-            "nullPointMode": "connected",
-            "paceLength": 10,
-            "percentage": false,
-            "pointradius": 5,
-            "points": false,
-            "renderer": "flot",
-            "repeat": null,
-            "seriesOverrides": [],
-            "spaceLength": 10,
-            "span": 12,
-            "stack": true,
-            "steppedLine": false,
             "targets": [
               {
+                "datasource": {
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
+                },
+                "editorMode": "code",
                 "expr": "sum(irate(container_network_receive_packets_dropped_total{cluster=\"$cluster\",namespace=~\"$namespace\"}[$interval:$resolution])) by (pod)",
-                "format": "time_series",
-                "intervalFactor": 1,
                 "legendFormat": "{{pod}}",
-                "refId": "A",
-                "step": 10
+                "range": true,
+                "refId": "A"
               }
             ],
-            "thresholds": [],
-            "timeFrom": null,
-            "timeShift": null,
             "title": "Rate of Received Packets Dropped",
-            "tooltip": {
-              "shared": true,
-              "sort": 2,
-              "value_type": "individual"
-            },
-            "type": "graph",
-            "xaxis": {
-              "buckets": null,
-              "mode": "time",
-              "name": null,
-              "show": true,
-              "values": []
-            },
-            "yaxes": [
-              {
-                "format": "pps",
-                "label": null,
-                "logBase": 1,
-                "max": null,
-                "min": 0,
-                "show": true
-              },
-              {
-                "format": "pps",
-                "label": null,
-                "logBase": 1,
-                "max": null,
-                "min": 0,
-                "show": true
-              }
-            ]
+            "type": "timeseries"
           },
           {
-            "aliasColors": {},
-            "bars": false,
-            "dashLength": 10,
-            "dashes": false,
-            "datasource": "$datasource",
-            "fill": 2,
-            "fillGradient": 0,
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "description": "",
+            "fieldConfig": {
+              "defaults": {
+                "color": {
+                  "mode": "palette-classic"
+                },
+                "custom": {
+                  "axisBorderShow": false,
+                  "axisLabel": "",
+                  "axisPlacement": "auto",
+                  "drawStyle": "line",
+                  "fillOpacity": 30,
+                  "gradientMode": "none",
+                  "lineInterpolation": "linear",
+                  "lineWidth": 1,
+                  "pointSize": 5,
+                  "showPoints": "never",
+                  "spanNulls": false,
+                  "stacking": {
+                    "group": "A",
+                    "mode": "normal"
+                  },
+                  "thresholdsStyle": {
+                    "mode": "off"
+                  }
+                },
+                "thresholds": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    }
+                  ]
+                },
+                "unit": "pps"
+              },
+              "overrides": []
+            },
             "gridPos": {
               "h": 10,
               "w": 12,
@@ -1044,81 +1112,34 @@
               "y": 40
             },
             "id": 14,
-            "legend": {
-              "alignAsTable": false,
-              "avg": false,
-              "current": false,
-              "hideEmpty": true,
-              "hideZero": true,
-              "max": false,
-              "min": false,
-              "rightSide": false,
-              "show": true,
-              "sideWidth": null,
-              "total": false,
-              "values": false
+            "options": {
+              "legend": {
+                "calcs": [],
+                "displayMode": "list",
+                "placement": "bottom",
+                "showLegend": true
+              },
+              "tooltip": {
+                "hideZeros": false,
+                "mode": "multi",
+                "sort": "desc"
+              }
             },
-            "lines": true,
-            "linewidth": 2,
-            "links": [],
-            "minSpan": 12,
-            "nullPointMode": "connected",
-            "paceLength": 10,
-            "percentage": false,
-            "pointradius": 5,
-            "points": false,
-            "renderer": "flot",
-            "repeat": null,
-            "seriesOverrides": [],
-            "spaceLength": 10,
-            "span": 12,
-            "stack": true,
-            "steppedLine": false,
             "targets": [
               {
+                "datasource": {
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
+                },
+                "editorMode": "code",
                 "expr": "sum(irate(container_network_transmit_packets_dropped_total{cluster=\"$cluster\",namespace=~\"$namespace\"}[$interval:$resolution])) by (pod)",
-                "format": "time_series",
-                "intervalFactor": 1,
                 "legendFormat": "{{pod}}",
-                "refId": "A",
-                "step": 10
+                "range": true,
+                "refId": "A"
               }
             ],
-            "thresholds": [],
-            "timeFrom": null,
-            "timeShift": null,
             "title": "Rate of Transmitted Packets Dropped",
-            "tooltip": {
-              "shared": true,
-              "sort": 2,
-              "value_type": "individual"
-            },
-            "type": "graph",
-            "xaxis": {
-              "buckets": null,
-              "mode": "time",
-              "name": null,
-              "show": true,
-              "values": []
-            },
-            "yaxes": [
-              {
-                "format": "pps",
-                "label": null,
-                "logBase": 1,
-                "max": null,
-                "min": 0,
-                "show": true
-              },
-              {
-                "format": "pps",
-                "label": null,
-                "logBase": 1,
-                "max": null,
-                "min": 0,
-                "show": true
-              }
-            ]
+            "type": "timeseries"
           }
         ],
         "repeat": null,
@@ -1130,26 +1151,27 @@
         "type": "row"
       }
     ],
-    "refresh": "10s",
+    "refresh": "30s",
     "rows": [],
     "schemaVersion": 18,
     "style": "dark",
     "tags": [
+      "kubernetes",
       "kubernetes-mixin"
     ],
     "templating": {
       "list": [
         {
           "current": {
-            "selected": true,
-            "text": "default",
-            "value": "default"
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
           },
-          "hide": 0,
+          "hide": 2,
+          "includeAll": false,
           "label": "Data source",
           "name": "datasource",
           "options": [],
-          "query": "prometheus",
+          "query": "victoriametrics-metrics-datasource",
           "refresh": 1,
           "regex": "",
           "type": "datasource"
@@ -1157,14 +1179,17 @@
         {
           "allValue": null,
           "current": {},
-          "datasource": "$datasource",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "hide": 2,
           "includeAll": false,
           "label": null,
           "multi": false,
           "name": "cluster",
           "options": [],
-          "query": "label_values(up{job=\"cadvisor\"}, cluster)",
+          "query": "label_values(up{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\"}, cluster)",
           "refresh": 2,
           "regex": "",
           "sort": 0,
@@ -1183,7 +1208,10 @@
             "text": "kube-system",
             "value": "kube-system"
           },
-          "datasource": "$datasource",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "definition": "label_values(container_network_receive_packets_total{cluster=\"$cluster\"}, namespace)",
           "hide": 0,
           "includeAll": true,
@@ -1211,7 +1239,10 @@
             "text": "5m",
             "value": "5m"
           },
-          "datasource": "$datasource",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "hide": 0,
           "includeAll": false,
           "label": null,
@@ -1254,7 +1285,10 @@
             "text": "5m",
             "value": "5m"
           },
-          "datasource": "$datasource",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "hide": 2,
           "includeAll": false,
           "label": null,
@@ -1309,7 +1343,8 @@
         "30d"
       ]
     },
-    "timezone": "UTC",
-    "title": "Networking / Namespace (Pods)"
+    "timezone": "browser",
+    "title": "Networking / Namespace (Pods)",
+    "description": "Network traffic for one namespace, by pod."
   }
 }

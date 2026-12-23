@@ -100,8 +100,6 @@ class Grafana extends Chart {
         envFromSecret: "grafana-secrets",
         plugins: [
           "grafana-googlesheets-datasource",
-          "grafana-piechart-panel",
-          "grafana-worldmap-panel",
           "grafana-clock-panel",
           "marcusolsson-dynamictext-panel",
           "victoriametrics-metrics-datasource",

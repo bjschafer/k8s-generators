@@ -22,7 +22,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "target": {
             "limit": 100,
             "matchAny": false,
@@ -37,6 +37,20 @@
     "fiscalYearStartMonth": 0,
     "graphTooltip": 1,
     "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "hosts"
+        ],
+        "targetBlank": false,
+        "title": "Hosts",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      },
       {
         "icon": "external link",
         "tags": [],
@@ -70,7 +84,7 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "Resource pressure via PSI",
@@ -141,7 +155,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -157,7 +171,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -174,7 +188,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -195,7 +209,7 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "Busy state of all CPU cores together",
@@ -265,7 +279,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -285,7 +299,7 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "System load  over all CPU cores together",
@@ -355,7 +369,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -375,7 +389,7 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "Non available RAM memory",
@@ -435,7 +449,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -451,7 +465,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -471,7 +485,7 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "Used Swap",
@@ -541,7 +555,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -559,7 +573,7 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "Used Root FS",
@@ -629,7 +643,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -648,7 +662,7 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "Total number of CPU cores",
@@ -714,7 +728,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -726,12 +740,12 @@
             "refId": "A"
           }
         ],
-        "title": "CPU Cores",
+        "title": "Cores",
         "type": "stat"
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "System uptime",
@@ -798,7 +812,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -816,7 +830,7 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "Total RootFS",
@@ -887,7 +901,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -902,12 +916,12 @@
             "step": 240
           }
         ],
-        "title": "RootFS Total",
+        "title": "RootFS",
         "type": "stat"
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "Total RAM",
@@ -974,7 +988,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -987,12 +1001,12 @@
             "step": 240
           }
         ],
-        "title": "RAM Total",
+        "title": "RAM",
         "type": "stat"
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "Total SWAP",
@@ -1059,7 +1073,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -1072,7 +1086,7 @@
             "step": 240
           }
         ],
-        "title": "SWAP Total",
+        "title": "Swap",
         "type": "stat"
       },
       {
@@ -1090,7 +1104,7 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "Basic CPU info",
@@ -1283,7 +1297,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -1300,7 +1314,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -1315,7 +1329,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -1329,7 +1343,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -1343,7 +1357,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -1357,7 +1371,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -1375,7 +1389,7 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "Basic memory usage",
@@ -1830,7 +1844,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "expr": "node_memory_MemTotal_bytes{instance=\"$node\",job=\"$job\"}",
@@ -1843,7 +1857,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "expr": "node_memory_MemTotal_bytes{instance=\"$node\",job=\"$job\"} - node_memory_MemFree_bytes{instance=\"$node\",job=\"$job\"} - (node_memory_Cached_bytes{instance=\"$node\",job=\"$job\"} + node_memory_Buffers_bytes{instance=\"$node\",job=\"$job\"} + node_memory_SReclaimable_bytes{instance=\"$node\",job=\"$job\"})",
@@ -1856,7 +1870,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "expr": "node_memory_Cached_bytes{instance=\"$node\",job=\"$job\"} + node_memory_Buffers_bytes{instance=\"$node\",job=\"$job\"} + node_memory_SReclaimable_bytes{instance=\"$node\",job=\"$job\"}",
@@ -1868,7 +1882,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "expr": "node_memory_MemFree_bytes{instance=\"$node\",job=\"$job\"}",
@@ -1880,7 +1894,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "expr": "(node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"} - node_memory_SwapFree_bytes{instance=\"$node\",job=\"$job\"})",
@@ -1896,7 +1910,7 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "Basic network info per interface",
@@ -2339,7 +2353,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "expr": "irate(node_network_receive_bytes_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])*8",
@@ -2351,7 +2365,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "editorMode": "code",
@@ -2369,7 +2383,7 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
+          "type": "victoriametrics-metrics-datasource",
           "uid": "${datasource}"
         },
         "description": "Disk space used of all filesystems mounted",
@@ -2456,7 +2470,7 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "expr": "100 - ((node_filesystem_avail_bytes{instance=\"$node\",job=\"$job\",device!~'rootfs'} * 100) / node_filesystem_size_bytes{instance=\"$node\",job=\"$job\",device!~'rootfs'})",
@@ -2482,7 +2496,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -2690,7 +2704,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -2705,7 +2719,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -2719,7 +2733,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -2733,7 +2747,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -2747,7 +2761,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -2761,7 +2775,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -2775,7 +2789,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -2789,7 +2803,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -2808,7 +2822,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -3196,7 +3210,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_MemTotal_bytes{instance=\"$node\",job=\"$job\"} - node_memory_MemFree_bytes{instance=\"$node\",job=\"$job\"} - node_memory_Buffers_bytes{instance=\"$node\",job=\"$job\"} - node_memory_Cached_bytes{instance=\"$node\",job=\"$job\"} - node_memory_Slab_bytes{instance=\"$node\",job=\"$job\"} - node_memory_PageTables_bytes{instance=\"$node\",job=\"$job\"} - node_memory_SwapCached_bytes{instance=\"$node\",job=\"$job\"}",
@@ -3209,7 +3223,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_PageTables_bytes{instance=\"$node\",job=\"$job\"}",
@@ -3222,7 +3236,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_SwapCached_bytes{instance=\"$node\",job=\"$job\"}",
@@ -3234,7 +3248,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Slab_bytes{instance=\"$node\",job=\"$job\"}",
@@ -3247,7 +3261,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Cached_bytes{instance=\"$node\",job=\"$job\"}",
@@ -3260,7 +3274,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Buffers_bytes{instance=\"$node\",job=\"$job\"}",
@@ -3273,7 +3287,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_MemFree_bytes{instance=\"$node\",job=\"$job\"}",
@@ -3286,7 +3300,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "(node_memory_SwapTotal_bytes{instance=\"$node\",job=\"$job\"} - node_memory_SwapFree_bytes{instance=\"$node\",job=\"$job\"})",
@@ -3299,7 +3313,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_HardwareCorrupted_bytes{instance=\"$node\",job=\"$job\"}",
@@ -3316,7 +3330,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -3473,7 +3487,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_receive_bytes_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])*8",
@@ -3485,7 +3499,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_transmit_bytes_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])*8",
@@ -3501,7 +3515,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -3587,7 +3601,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_filesystem_size_bytes{instance=\"$node\",job=\"$job\",device!~'rootfs'} - node_filesystem_avail_bytes{instance=\"$node\",job=\"$job\",device!~'rootfs'}",
@@ -3603,7 +3617,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -4016,7 +4030,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_reads_completed_total{instance=\"$node\",job=\"$job\",device=~\"$diskdevices\"}[$__rate_interval])",
@@ -4027,7 +4041,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_writes_completed_total{instance=\"$node\",job=\"$job\",device=~\"$diskdevices\"}[$__rate_interval])",
@@ -4042,7 +4056,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -4242,7 +4256,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_read_bytes_total{instance=\"$node\",job=\"$job\",device=~\"$diskdevices\"}[$__rate_interval])",
@@ -4255,7 +4269,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_written_bytes_total{instance=\"$node\",job=\"$job\",device=~\"$diskdevices\"}[$__rate_interval])",
@@ -4272,7 +4286,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -4386,7 +4400,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_io_time_seconds_total{instance=\"$node\",job=\"$job\",device=~\"$diskdevices\"} [$__rate_interval])",
@@ -4404,7 +4418,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -4518,7 +4532,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -4530,7 +4544,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -4560,7 +4574,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -4902,7 +4916,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Inactive_bytes{instance=\"$node\",job=\"$job\"}",
@@ -4914,7 +4928,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Active_bytes{instance=\"$node\",job=\"$job\"}",
@@ -4930,7 +4944,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -5291,7 +5305,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Committed_AS_bytes{instance=\"$node\",job=\"$job\"}",
@@ -5303,7 +5317,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_CommitLimit_bytes{instance=\"$node\",job=\"$job\"}",
@@ -5319,7 +5333,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -5661,7 +5675,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Inactive_file_bytes{instance=\"$node\",job=\"$job\"}",
@@ -5674,7 +5688,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Inactive_anon_bytes{instance=\"$node\",job=\"$job\"}",
@@ -5687,7 +5701,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Active_file_bytes{instance=\"$node\",job=\"$job\"}",
@@ -5700,7 +5714,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Active_anon_bytes{instance=\"$node\",job=\"$job\"}",
@@ -5717,7 +5731,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -6088,7 +6102,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Writeback_bytes{instance=\"$node\",job=\"$job\"}",
@@ -6100,7 +6114,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_WritebackTmp_bytes{instance=\"$node\",job=\"$job\"}",
@@ -6112,7 +6126,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Dirty_bytes{instance=\"$node\",job=\"$job\"}",
@@ -6128,7 +6142,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -6494,7 +6508,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Mapped_bytes{instance=\"$node\",job=\"$job\"}",
@@ -6506,7 +6520,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Shmem_bytes{instance=\"$node\",job=\"$job\"}",
@@ -6518,7 +6532,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_ShmemHugePages_bytes{instance=\"$node\",job=\"$job\"}",
@@ -6531,7 +6545,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_ShmemPmdMapped_bytes{instance=\"$node\",job=\"$job\"}",
@@ -6548,7 +6562,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -6919,7 +6933,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_SUnreclaim_bytes{instance=\"$node\",job=\"$job\"}",
@@ -6931,7 +6945,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_SReclaimable_bytes{instance=\"$node\",job=\"$job\"}",
@@ -6947,7 +6961,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -7303,7 +7317,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_VmallocChunk_bytes{instance=\"$node\",job=\"$job\"}",
@@ -7316,7 +7330,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_VmallocTotal_bytes{instance=\"$node\",job=\"$job\"}",
@@ -7329,7 +7343,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_VmallocUsed_bytes{instance=\"$node\",job=\"$job\"}",
@@ -7346,7 +7360,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -7688,7 +7702,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Bounce_bytes{instance=\"$node\",job=\"$job\"}",
@@ -7704,7 +7718,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -8072,7 +8086,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_AnonHugePages_bytes{instance=\"$node\",job=\"$job\"}",
@@ -8084,7 +8098,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_AnonPages_bytes{instance=\"$node\",job=\"$job\"}",
@@ -8100,7 +8114,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -8442,7 +8456,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_KernelStack_bytes{instance=\"$node\",job=\"$job\"}",
@@ -8454,7 +8468,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Percpu_bytes{instance=\"$node\",job=\"$job\"}",
@@ -8471,7 +8485,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -8826,7 +8840,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_HugePages_Free{instance=\"$node\",job=\"$job\"}",
@@ -8838,7 +8852,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_HugePages_Rsvd{instance=\"$node\",job=\"$job\"}",
@@ -8850,7 +8864,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_HugePages_Surp{instance=\"$node\",job=\"$job\"}",
@@ -8866,7 +8880,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -9221,7 +9235,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_HugePages_Total{instance=\"$node\",job=\"$job\"}",
@@ -9233,7 +9247,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Hugepagesize_bytes{instance=\"$node\",job=\"$job\"}",
@@ -9249,7 +9263,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -9604,7 +9618,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_DirectMap1G_bytes{instance=\"$node\",job=\"$job\"}",
@@ -9616,7 +9630,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_DirectMap2M_bytes{instance=\"$node\",job=\"$job\"}",
@@ -9629,7 +9643,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_DirectMap4k_bytes{instance=\"$node\",job=\"$job\"}",
@@ -9646,7 +9660,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -9988,7 +10002,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Unevictable_bytes{instance=\"$node\",job=\"$job\"}",
@@ -10000,7 +10014,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_Mlocked_bytes{instance=\"$node\",job=\"$job\"}",
@@ -10016,7 +10030,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -10387,7 +10401,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_memory_NFS_Unstable_bytes{instance=\"$node\",job=\"$job\"}",
@@ -10417,7 +10431,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -10514,7 +10528,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_vmstat_pgpgin{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -10526,7 +10540,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_vmstat_pgpgout{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -10542,7 +10556,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -10639,7 +10653,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_vmstat_pswpin{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -10651,7 +10665,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_vmstat_pswpout{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -10667,7 +10681,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -11028,7 +11042,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_vmstat_pgfault{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -11040,7 +11054,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_vmstat_pgmajfault{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -11052,7 +11066,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_vmstat_pgfault{instance=\"$node\",job=\"$job\"}[$__rate_interval])  - irate(node_vmstat_pgmajfault{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -11068,7 +11082,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -11439,7 +11453,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_vmstat_oom_kill{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -11470,7 +11484,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -11571,7 +11585,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_timex_estimated_error_seconds{instance=\"$node\",job=\"$job\"}",
@@ -11585,7 +11599,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_timex_offset_seconds{instance=\"$node\",job=\"$job\"}",
@@ -11599,7 +11613,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_timex_maxerror_seconds{instance=\"$node\",job=\"$job\"}",
@@ -11617,7 +11631,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -11702,7 +11716,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_timex_loop_time_constant{instance=\"$node\",job=\"$job\"}",
@@ -11719,7 +11733,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -11820,7 +11834,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_timex_sync_status{instance=\"$node\",job=\"$job\"}",
@@ -11833,7 +11847,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_timex_frequency_adjustment_ratio{instance=\"$node\",job=\"$job\"}",
@@ -11850,7 +11864,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -11935,7 +11949,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_timex_tick_seconds{instance=\"$node\",job=\"$job\"}",
@@ -11948,7 +11962,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_timex_tai_offset_seconds{instance=\"$node\",job=\"$job\"}",
@@ -11979,7 +11993,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -12064,7 +12078,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_procs_blocked{instance=\"$node\",job=\"$job\"}",
@@ -12076,7 +12090,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_procs_running{instance=\"$node\",job=\"$job\"}",
@@ -12092,7 +12106,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "Enable with --collector.processes argument on node-exporter",
@@ -12178,7 +12192,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_processes_state{instance=\"$node\",job=\"$job\"}",
@@ -12195,7 +12209,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -12280,7 +12294,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_forks_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -12297,7 +12311,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -12395,7 +12409,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(process_virtual_memory_bytes{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -12408,7 +12422,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "process_resident_memory_max_bytes{instance=\"$node\",job=\"$job\"}",
@@ -12421,7 +12435,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(process_virtual_memory_bytes{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -12434,7 +12448,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(process_virtual_memory_max_bytes{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -12451,7 +12465,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "Enable with --collector.processes argument on node-exporter",
@@ -12557,7 +12571,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_processes_pids{instance=\"$node\",job=\"$job\"}",
@@ -12570,7 +12584,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_processes_max_processes{instance=\"$node\",job=\"$job\"}",
@@ -12587,7 +12601,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -12684,7 +12698,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_schedstat_running_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -12697,7 +12711,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_schedstat_waiting_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -12714,7 +12728,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "Enable with --collector.processes argument on node-exporter",
@@ -12820,7 +12834,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_processes_threads{instance=\"$node\",job=\"$job\"}",
@@ -12833,7 +12847,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_processes_max_threads{instance=\"$node\",job=\"$job\"}",
@@ -12864,7 +12878,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -12949,7 +12963,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_context_switches_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -12961,7 +12975,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_intr_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -12978,7 +12992,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -13063,7 +13077,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_load1{instance=\"$node\",job=\"$job\"}",
@@ -13075,7 +13089,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_load5{instance=\"$node\",job=\"$job\"}",
@@ -13087,7 +13101,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_load15{instance=\"$node\",job=\"$job\"}",
@@ -13103,7 +13117,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -13262,7 +13276,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -13278,7 +13292,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -13294,7 +13308,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -13314,7 +13328,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "https://docs.kernel.org/accounting/psi.html",
@@ -13461,7 +13475,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -13475,7 +13489,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -13490,7 +13504,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -13505,7 +13519,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -13520,7 +13534,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -13539,7 +13553,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "Enable with --collector.interrupts argument on node-exporter",
@@ -13664,7 +13678,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_interrupts_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -13681,7 +13695,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -13765,7 +13779,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_schedstat_timeslices_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -13782,7 +13796,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -13867,7 +13881,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_entropy_available_bits{instance=\"$node\",job=\"$job\"}",
@@ -13883,7 +13897,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -13967,7 +13981,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(process_cpu_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -13984,7 +13998,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -14089,7 +14103,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "process_max_fds{instance=\"$node\",job=\"$job\"}",
@@ -14101,7 +14115,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "process_open_fds{instance=\"$node\",job=\"$job\"}",
@@ -14131,7 +14145,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -14255,7 +14269,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_hwmon_temp_celsius{instance=\"$node\",job=\"$job\"} * on(chip) group_left(chip_name) node_hwmon_chip_names{instance=\"$node\",job=\"$job\"}",
@@ -14268,7 +14282,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_hwmon_temp_crit_alarm_celsius{instance=\"$node\",job=\"$job\"} * on(chip) group_left(chip_name) node_hwmon_chip_names{instance=\"$node\",job=\"$job\"}",
@@ -14282,7 +14296,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_hwmon_temp_crit_celsius{instance=\"$node\",job=\"$job\"} * on(chip) group_left(chip_name) node_hwmon_chip_names{instance=\"$node\",job=\"$job\"}",
@@ -14295,7 +14309,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_hwmon_temp_crit_hyst_celsius{instance=\"$node\",job=\"$job\"} * on(chip) group_left(chip_name) node_hwmon_chip_names{instance=\"$node\",job=\"$job\"}",
@@ -14309,7 +14323,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_hwmon_temp_max_celsius{instance=\"$node\",job=\"$job\"} * on(chip) group_left(chip_name) node_hwmon_chip_names{instance=\"$node\",job=\"$job\"}",
@@ -14327,7 +14341,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -14431,7 +14445,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_cooling_device_cur_state{instance=\"$node\",job=\"$job\"}",
@@ -14445,7 +14459,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_cooling_device_max_state{instance=\"$node\",job=\"$job\"}",
@@ -14462,7 +14476,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -14546,7 +14560,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_power_supply_online{instance=\"$node\",job=\"$job\"}",
@@ -14578,7 +14592,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -14663,7 +14677,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_systemd_socket_accepted_connections_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -14680,7 +14694,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -14840,7 +14854,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_systemd_units{instance=\"$node\",job=\"$job\",state=\"activating\"}",
@@ -14853,7 +14867,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_systemd_units{instance=\"$node\",job=\"$job\",state=\"active\"}",
@@ -14866,7 +14880,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_systemd_units{instance=\"$node\",job=\"$job\",state=\"deactivating\"}",
@@ -14879,7 +14893,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_systemd_units{instance=\"$node\",job=\"$job\",state=\"failed\"}",
@@ -14892,7 +14906,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_systemd_units{instance=\"$node\",job=\"$job\",state=\"inactive\"}",
@@ -14923,7 +14937,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "The number (after merges) of I/O requests completed per second for the device",
@@ -15321,7 +15335,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_reads_completed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -15332,7 +15346,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_writes_completed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -15347,7 +15361,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "The number of bytes read from or written to the device per second",
@@ -15745,7 +15759,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_read_bytes_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -15757,7 +15771,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_written_bytes_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -15773,7 +15787,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "The average time for requests issued to the device to be served. This includes the time spent by the requests in queue and the time spent servicing them.",
@@ -16171,7 +16185,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_read_time_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) / irate(node_disk_reads_completed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -16184,7 +16198,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_write_time_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval]) / irate(node_disk_writes_completed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -16201,7 +16215,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "The average queue length of the requests that were issued to the device",
@@ -16588,7 +16602,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_io_time_weighted_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -16604,7 +16618,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "The number of read and write requests merged per second that were queued to the device",
@@ -17002,7 +17016,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_reads_merged_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -17013,7 +17027,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_writes_merged_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -17028,7 +17042,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "Percentage of elapsed time during which I/O requests were issued to the device (bandwidth utilization for the device). Device saturation occurs when this value is close to 100% for devices serving requests serially.  But for devices  serving requests in parallel, such as RAID arrays and modern SSDs, this number does not reflect their performance limits.",
@@ -17415,7 +17429,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_io_time_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -17427,7 +17441,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_discard_time_seconds_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -17443,7 +17457,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "The number of outstanding requests at the instant the sample was taken. Incremented as requests are given to appropriate struct request_queue and decremented as they finish.",
@@ -17830,7 +17844,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_disk_io_now{instance=\"$node\",job=\"$job\"}",
@@ -17846,7 +17860,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -18232,7 +18246,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_discards_completed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -18244,7 +18258,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_disk_discards_merged_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -18274,7 +18288,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -18360,7 +18374,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_filesystem_avail_bytes{instance=\"$node\",job=\"$job\",device!~'rootfs'}",
@@ -18374,7 +18388,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_filesystem_free_bytes{instance=\"$node\",job=\"$job\",device!~'rootfs'}",
@@ -18387,7 +18401,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_filesystem_size_bytes{instance=\"$node\",job=\"$job\",device!~'rootfs'}",
@@ -18404,7 +18418,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -18490,7 +18504,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_filesystem_files_free{instance=\"$node\",job=\"$job\",device!~'rootfs'}",
@@ -18507,7 +18521,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -18593,7 +18607,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_filefd_maximum{instance=\"$node\",job=\"$job\"}",
@@ -18605,7 +18619,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_filefd_allocated{instance=\"$node\",job=\"$job\"}",
@@ -18621,7 +18635,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -18707,7 +18721,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_filesystem_files{instance=\"$node\",job=\"$job\",device!~'rootfs'}",
@@ -18724,7 +18738,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -18827,7 +18841,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_filesystem_readonly{instance=\"$node\",job=\"$job\",device!~'rootfs'}",
@@ -18839,7 +18853,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_filesystem_device_error{instance=\"$node\",job=\"$job\",device!~'rootfs',fstype!~'tmpfs'}",
@@ -18870,7 +18884,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -19028,7 +19042,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_receive_packets_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -19041,7 +19055,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_transmit_packets_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -19058,7 +19072,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -19156,7 +19170,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_receive_errs_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -19168,7 +19182,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_transmit_errs_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -19184,7 +19198,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -19282,7 +19296,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_receive_drop_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -19294,7 +19308,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_transmit_drop_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -19310,7 +19324,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -19408,7 +19422,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_receive_compressed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -19420,7 +19434,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_transmit_compressed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -19436,7 +19450,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -19534,7 +19548,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_receive_multicast_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -19550,7 +19564,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -19648,7 +19662,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_receive_fifo_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -19660,7 +19674,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_transmit_fifo_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -19676,7 +19690,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -19774,7 +19788,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_receive_frame_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -19791,7 +19805,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -19876,7 +19890,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_transmit_carrier_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -19892,7 +19906,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -19990,7 +20004,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_network_transmit_colls_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -20006,7 +20020,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -20111,7 +20125,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_nf_conntrack_entries{instance=\"$node\",job=\"$job\"}",
@@ -20123,7 +20137,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_nf_conntrack_entries_limit{instance=\"$node\",job=\"$job\"}",
@@ -20139,7 +20153,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -20224,7 +20238,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_arp_entries{instance=\"$node\",job=\"$job\"}",
@@ -20240,7 +20254,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -20326,7 +20340,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_network_mtu_bytes{instance=\"$node\",job=\"$job\"}",
@@ -20342,7 +20356,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -20428,7 +20442,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_network_speed_bytes{instance=\"$node\",job=\"$job\"}",
@@ -20444,7 +20458,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -20530,7 +20544,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_network_transmit_queue_length{instance=\"$node\",job=\"$job\"}",
@@ -20546,7 +20560,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -20644,7 +20658,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_softnet_processed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -20657,7 +20671,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_softnet_dropped_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -20674,7 +20688,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -20759,7 +20773,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_softnet_times_squeezed_total{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -20776,7 +20790,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -20861,7 +20875,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_network_up{operstate=\"up\",instance=\"$node\",job=\"$job\"}",
@@ -20873,7 +20887,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_network_carrier{instance=\"$node\",job=\"$job\"}",
@@ -20902,7 +20916,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -20988,7 +21002,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_TCP_alloc{instance=\"$node\",job=\"$job\"}",
@@ -21001,7 +21015,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_TCP_inuse{instance=\"$node\",job=\"$job\"}",
@@ -21014,7 +21028,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_TCP_mem{instance=\"$node\",job=\"$job\"}",
@@ -21028,7 +21042,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_TCP_orphan{instance=\"$node\",job=\"$job\"}",
@@ -21041,7 +21055,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_TCP_tw{instance=\"$node\",job=\"$job\"}",
@@ -21058,7 +21072,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -21144,7 +21158,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_UDPLITE_inuse{instance=\"$node\",job=\"$job\"}",
@@ -21157,7 +21171,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_UDP_inuse{instance=\"$node\",job=\"$job\"}",
@@ -21170,7 +21184,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_UDP_mem{instance=\"$node\",job=\"$job\"}",
@@ -21187,7 +21201,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -21273,7 +21287,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_FRAG_inuse{instance=\"$node\",job=\"$job\"}",
@@ -21286,7 +21300,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_RAW_inuse{instance=\"$node\",job=\"$job\"}",
@@ -21303,7 +21317,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -21389,7 +21403,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_TCP_mem_bytes{instance=\"$node\",job=\"$job\"}",
@@ -21402,7 +21416,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_UDP_mem_bytes{instance=\"$node\",job=\"$job\"}",
@@ -21415,7 +21429,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_FRAG_memory{instance=\"$node\",job=\"$job\"}",
@@ -21430,7 +21444,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -21516,7 +21530,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_sockstat_sockets_used{instance=\"$node\",job=\"$job\"}",
@@ -21547,7 +21561,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -21645,7 +21659,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_IpExt_InOctets{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -21658,7 +21672,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_IpExt_OutOctets{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -21674,7 +21688,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -21760,7 +21774,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Ip_Forwarding{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -21777,7 +21791,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -21874,7 +21888,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Icmp_InMsgs{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -21887,7 +21901,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Icmp_OutMsgs{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -21904,7 +21918,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -22001,7 +22015,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Icmp_InErrors{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22018,7 +22032,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -22127,7 +22141,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Udp_InDatagrams{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22140,7 +22154,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Udp_OutDatagrams{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22157,7 +22171,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -22241,7 +22255,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Udp_InErrors{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22254,7 +22268,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Udp_NoPorts{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22267,7 +22281,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_UdpLite_InErrors{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22277,7 +22291,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Udp_RcvbufErrors{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22290,7 +22304,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Udp_SndbufErrors{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22307,7 +22321,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -22416,7 +22430,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Tcp_InSegs{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22430,7 +22444,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Tcp_OutSegs{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22447,7 +22461,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -22533,7 +22547,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_TcpExt_ListenOverflows{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22547,7 +22561,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_TcpExt_ListenDrops{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22561,7 +22575,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_TcpExt_TCPSynRetrans{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22574,7 +22588,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Tcp_RetransSegs{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22584,7 +22598,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Tcp_InErrs{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22594,7 +22608,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Tcp_OutRsts{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22608,7 +22622,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -22713,7 +22727,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_netstat_Tcp_CurrEstab{instance=\"$node\",job=\"$job\"}",
@@ -22727,7 +22741,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_netstat_Tcp_MaxConn{instance=\"$node\",job=\"$job\"}",
@@ -22745,7 +22759,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -22843,7 +22857,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_TcpExt_SyncookiesFailed{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22857,7 +22871,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_TcpExt_SyncookiesRecv{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22871,7 +22885,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_TcpExt_SyncookiesSent{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22889,7 +22903,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "fieldConfig": {
@@ -22974,7 +22988,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Tcp_ActiveOpens{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -22987,7 +23001,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "irate(node_netstat_Tcp_PassiveOpens{instance=\"$node\",job=\"$job\"}[$__rate_interval])",
@@ -23004,7 +23018,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "Enable with --collector.tcpstat argument on node-exporter",
@@ -23086,7 +23100,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -23101,7 +23115,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -23117,7 +23131,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -23133,7 +23147,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "editorMode": "code",
@@ -23167,7 +23181,7 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -23252,7 +23266,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_scrape_collector_duration_seconds{instance=\"$node\",job=\"$job\"}",
@@ -23270,7 +23284,7 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
+              "type": "victoriametrics-metrics-datasource",
               "uid": "${datasource}"
             },
             "description": "",
@@ -23378,7 +23392,7 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_scrape_collector_success{instance=\"$node\",job=\"$job\"}",
@@ -23392,7 +23406,7 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
+                  "type": "victoriametrics-metrics-datasource",
                   "uid": "${datasource}"
                 },
                 "expr": "node_textfile_scrape_error{instance=\"$node\",job=\"$job\"}",
@@ -23417,6 +23431,7 @@
     "refresh": "1m",
     "schemaVersion": 40,
     "tags": [
+      "hosts",
       "linux"
     ],
     "templating": {
@@ -23426,8 +23441,9 @@
             "text": "metrics",
             "value": "fe6cssq0m2v40d"
           },
+          "hide": 2,
           "includeAll": false,
-          "label": "Datasource",
+          "label": "Data source",
           "name": "datasource",
           "options": [],
           "query": "victoriametrics-metrics-datasource",
@@ -23441,7 +23457,7 @@
             "value": "infra"
           },
           "datasource": {
-            "type": "prometheus",
+            "type": "victoriametrics-metrics-datasource",
             "uid": "${datasource}"
           },
           "definition": "",
@@ -23464,7 +23480,7 @@
             "value": "infra1.cmdcentral.xyz:9100"
           },
           "datasource": {
-            "type": "prometheus",
+            "type": "victoriametrics-metrics-datasource",
             "uid": "${datasource}"
           },
           "definition": "label_values(node_uname_info{job=\"$job\"}, instance)",
@@ -23508,6 +23524,7 @@
     "timepicker": {},
     "timezone": "browser",
     "title": "Node Exporter Full",
-    "weekStart": ""
+    "weekStart": "",
+    "description": "Everything node_exporter knows about one host. Rows below the first are collapsed; open what you need."
   }
 }

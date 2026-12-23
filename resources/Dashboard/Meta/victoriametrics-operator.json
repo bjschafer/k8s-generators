@@ -21,7 +21,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "target": {
             "limit": 100,
             "matchAny": false,
@@ -32,11 +32,26 @@
         }
       ]
     },
-    "description": "Overview for operator VictoriaMetrics v0.25.0 or higher",
+    "description": "Reconcile activity and errors for the VictoriaMetrics operator.",
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
-    "links": [],
+    "graphTooltip": 1,
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "monitoring"
+        ],
+        "targetBlank": false,
+        "title": "Monitoring",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "collapsed": false,
@@ -52,34 +67,9 @@
         "type": "row"
       },
       {
-        "fieldConfig": {
-          "defaults": {},
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 3,
-          "w": 4,
-          "x": 0,
-          "y": 1
-        },
-        "id": 24,
-        "options": {
-          "code": {
-            "language": "plaintext",
-            "showLineNumbers": false,
-            "showMiniMap": false
-          },
-          "content": "\u003cdiv style=\"text-align: center;\"\u003e$version\u003c/div\u003e",
-          "mode": "markdown"
-        },
-        "pluginVersion": "11.4.0",
-        "title": "Version",
-        "type": "text"
-      },
-      {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Number of objects at kubernetes cluster per each controller",
         "fieldConfig": {
@@ -134,8 +124,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "max(operator_controller_objects_count{job=~\"$job\",instance=~\"$instance\"}) by (controller)",
@@ -149,8 +139,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -179,7 +169,7 @@
           "h": 4,
           "w": 4,
           "x": 0,
-          "y": 4
+          "y": 1
         },
         "id": 22,
         "options": {
@@ -203,8 +193,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "exemplar": false,
@@ -222,79 +212,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
-        },
-        "description": " Shows per namespace watchers for Prometheus Operator objects (ServiceMonitors, PodMonitors, etc) ",
-        "fieldConfig": {
-          "defaults": {
-            "color": {
-              "mode": "thresholds"
-            },
-            "mappings": [],
-            "min": 0,
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green",
-                  "value": null
-                },
-                {
-                  "color": "red",
-                  "value": 80
-                }
-              ]
-            }
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 5,
-          "w": 4,
-          "x": 0,
-          "y": 8
-        },
-        "id": 39,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto",
-          "orientation": "auto",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "11.4.0",
-        "targets": [
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
-            },
-            "editorMode": "code",
-            "expr": "sum(operator_prometheus_converter_active_watchers)",
-            "instant": false,
-            "legendFormat": "__auto",
-            "range": true,
-            "refId": "A"
-          }
-        ],
-        "title": "Prometheus Objects watchers",
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": " Number of operator instances with obtained leader status. \n Value above 1 indicates that instances with the same job may behave incorrectly.\n It's recommend to check Operator logs. ",
         "fieldConfig": {
@@ -348,8 +267,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "sum(leader_election_master_status{job=~\"$job\"})",
@@ -364,8 +283,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": " Shows number of active reconcile workers",
         "fieldConfig": {
@@ -419,8 +338,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "sum(controller_runtime_active_workers{job=~\"$job\"})",
@@ -435,109 +354,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
-        },
-        "description": " Shows amount of Prometheus Operator objects processed by Operator.",
-        "fieldConfig": {
-          "defaults": {
-            "color": {
-              "mode": "palette-classic"
-            },
-            "custom": {
-              "axisBorderShow": false,
-              "axisCenteredZero": false,
-              "axisColorMode": "text",
-              "axisLabel": "",
-              "axisPlacement": "auto",
-              "barAlignment": 0,
-              "barWidthFactor": 0.6,
-              "drawStyle": "line",
-              "fillOpacity": 0,
-              "gradientMode": "none",
-              "hideFrom": {
-                "legend": false,
-                "tooltip": false,
-                "viz": false
-              },
-              "insertNulls": false,
-              "lineInterpolation": "linear",
-              "lineWidth": 1,
-              "pointSize": 5,
-              "scaleDistribution": {
-                "type": "linear"
-              },
-              "showPoints": "auto",
-              "spanNulls": false,
-              "stacking": {
-                "group": "A",
-                "mode": "none"
-              },
-              "thresholdsStyle": {
-                "mode": "off"
-              }
-            },
-            "mappings": [],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green",
-                  "value": null
-                },
-                {
-                  "color": "red",
-                  "value": 80
-                }
-              ]
-            }
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 5,
-          "w": 12,
-          "x": 12,
-          "y": 8
-        },
-        "id": 38,
-        "options": {
-          "legend": {
-            "calcs": [
-              "max",
-              "mean"
-            ],
-            "displayMode": "table",
-            "placement": "bottom",
-            "showLegend": true
-          },
-          "tooltip": {
-            "mode": "single",
-            "sort": "none"
-          }
-        },
-        "pluginVersion": "11.4.0",
-        "targets": [
-          {
-            "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
-            },
-            "editorMode": "code",
-            "expr": "sum(rate(operator_prometheus_converter_watch_events_total{job=~\"$job\"}[$__interval])) by (event_type,object_type_name)",
-            "instant": false,
-            "legendFormat": "{{object_type_name}} {{event_type}}",
-            "range": true,
-            "refId": "A"
-          }
-        ],
-        "title": "Prometheus Converter Watch events",
-        "type": "timeseries"
-      },
-      {
-        "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -621,8 +439,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "sum(rate(controller_runtime_reconcile_total{job=~\"$job\",instance=~\"$instance\",result=~\"requeue_after|requeue|success\"}[$__rate_interval])) by(controller)",
@@ -636,8 +454,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Shows the rate of logging the messages by their level. Unexpected spike in rate is a good reason to check logs.",
         "fieldConfig": {
@@ -700,7 +518,7 @@
           "h": 13,
           "w": 12,
           "x": 12,
-          "y": 13
+          "y": 8
         },
         "id": 16,
         "options": {
@@ -722,8 +540,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "sum(rate(operator_log_messages_total{job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) by (level)",
@@ -750,8 +568,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Non zero metrics indicates about error with CR object definition (typos or incorrect values) or errors with kubernetes API connection.",
         "fieldConfig": {
@@ -806,7 +624,8 @@
                 }
               ]
             },
-            "unit": "short"
+            "unit": "short",
+            "noValue": "None in this time range"
           },
           "overrides": []
         },
@@ -836,12 +655,12 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "exemplar": false,
-            "expr": "sum(rate(controller_runtime_reconcile_errors_total{job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) by(controller) \u003e 0",
+            "expr": "sum(rate(controller_runtime_reconcile_errors_total{job=~\"$job\",instance=~\"$instance\"}[$__rate_interval])) by(controller) > 0",
             "instant": false,
             "legendFormat": "{{controller}}",
             "range": true,
@@ -849,11 +668,11 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
-            "expr": "sum(rate(controller_runtime_reconcile_total{job=~\"$job\",instance=~\"$instance\",result=\"error\"}[$__rate_interval])) by(controller) \u003e 0",
+            "expr": "sum(rate(controller_runtime_reconcile_total{job=~\"$job\",instance=~\"$instance\",result=\"error\"}[$__rate_interval])) by(controller) > 0",
             "hide": false,
             "legendFormat": "result errors: {{controller}}",
             "range": true,
@@ -865,8 +684,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Operator limits number of reconcile configuration events to 5 events per 2 seconds by default.",
         "fieldConfig": {
@@ -951,8 +770,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "sum(rate(operator_reconcile_throttled_events_total[$__rate_interval])) by(controller)",
@@ -966,8 +785,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Number of objects waiting in the queue for reconciliation. Non-zero values indicate that operator cannot process CR objects changes with the given resources.",
         "fieldConfig": {
@@ -1050,8 +869,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "max(workqueue_depth{job=~\"$job\",instance=~\"$instance\"}) by (name)",
@@ -1065,8 +884,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": " For controllers with StatefulSet it's ok to see latency greater then 3 seconds. It could be vmalertmanager,vmcluster or vmagent in statefulMode.\n\n For other controllers, latency greater then 2 second may indicate issues with kubernetes cluster or operator's performance.\n ",
         "fieldConfig": {
@@ -1151,8 +970,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "histogram_quantile(0.99,sum(rate(controller_runtime_reconcile_time_seconds_bucket{job=~\"$job\"}[$__rate_interval])) by(le,controller) )",
@@ -1166,8 +985,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Number of HTTP requests to the Kubernetes API server break down by code and method",
         "fieldConfig": {
@@ -1248,8 +1067,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "sum(rate(rest_client_requests_total{job=~\"$job\"}[$__interval])) by (method,code)",
@@ -1264,8 +1083,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Shows how many ongoing reconcile events are taking place, where:\n* `max` - equal to the value of flag`-controller.maxConcurrentReconciles`;\n* `current` - current number of reconcile workers processing CRD objects.\n\nWhen `current` hits `max` constantly, it means operator cannot process events in time. It should be either increased value for flag `-controller.maxConcurrentReconciles` or allocated  additional CPU resources to the operator.",
         "fieldConfig": {
@@ -1363,8 +1182,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "max(max_over_time(controller_runtime_active_workers{job=~\"$job\"}[$__interval]))",
@@ -1375,8 +1194,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "min(controller_runtime_max_concurrent_reconciles{job=~\"$job\"})",
@@ -1392,8 +1211,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Shows the time goroutines have spent in runnable state before actually running. The lower is better.\n\nHigh values or values exceeding the threshold is usually a sign of insufficient CPU resources or CPU throttling. \n\nVerify that service has enough CPU resources. Otherwise, the service could work unreliably with delays in processing.",
         "fieldConfig": {
@@ -1472,8 +1291,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "max(histogram_quantile(0.99, sum(rate(go_sched_latencies_seconds_bucket{job=~\"$job\"}[$__rate_interval])) by (job, instance, le))) by(job)",
@@ -1488,8 +1307,8 @@
       },
       {
         "datasource": {
-          "type": "prometheus",
-          "uid": "$ds"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": " Requests latency to the Kubernetes API server.",
         "fieldConfig": {
@@ -1571,8 +1390,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "editorMode": "code",
             "expr": "histogram_quantile(0.99,sum(rate(rest_client_request_duration_seconds_bucket{job=~\"$job\"})) by(le,method,api) )",
@@ -1597,8 +1416,8 @@
         "panels": [
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -1681,8 +1500,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "expr": "sum(go_memstats_sys_bytes{job=~\"$job\", instance=~\"$instance\"})",
@@ -1692,8 +1511,8 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "expr": "sum(go_memstats_heap_inuse_bytes{job=~\"$job\", instance=~\"$instance\"})",
@@ -1704,8 +1523,8 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "expr": "sum(go_memstats_stack_inuse_bytes{job=~\"$job\", instance=~\"$instance\"})",
@@ -1716,8 +1535,8 @@
               },
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "expr": "sum(process_resident_memory_bytes{job=~\"$job\", instance=~\"$instance\"})",
@@ -1732,8 +1551,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -1812,8 +1631,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "expr": "sum(rate(process_cpu_seconds_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
@@ -1827,8 +1646,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -1907,8 +1726,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "expr": "sum(go_goroutines{job=~\"$job\", instance=~\"$instance\"})",
@@ -1922,8 +1741,8 @@
           },
           {
             "datasource": {
-              "type": "prometheus",
-              "uid": "$ds"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "fieldConfig": {
               "defaults": {
@@ -2005,8 +1824,8 @@
             "targets": [
               {
                 "datasource": {
-                  "type": "prometheus",
-                  "uid": "$ds"
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
                 },
                 "editorMode": "code",
                 "expr": "sum(rate(go_gc_duration_seconds_sum{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))\n/\nsum(rate(go_gc_duration_seconds_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
@@ -2024,9 +1843,10 @@
       }
     ],
     "preload": false,
-    "refresh": "",
+    "refresh": "1m",
     "schemaVersion": 40,
     "tags": [
+      "monitoring",
       "operator",
       "VictoriaMetrics",
       "vm-k8s-stack"
@@ -2038,10 +1858,12 @@
             "text": "metrics",
             "value": "fe6cssq0m2v40d"
           },
+          "hide": 2,
           "includeAll": false,
-          "name": "ds",
+          "label": "Data source",
+          "name": "datasource",
           "options": [],
-          "query": "victoriametrics-datasource",
+          "query": "victoriametrics-metrics-datasource",
           "refresh": 1,
           "regex": "",
           "type": "datasource"
@@ -2052,8 +1874,8 @@
             "value": "metrics-victoria-metrics-operator"
           },
           "datasource": {
-            "type": "prometheus",
-            "uid": "$ds"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "label_values(operator_log_messages_total,job)",
           "includeAll": false,
@@ -2073,8 +1895,8 @@
             "value": "$__all"
           },
           "datasource": {
-            "type": "prometheus",
-            "uid": "$ds"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "label_values(operator_log_messages_total{job=~\"$job\"},instance)",
           "includeAll": true,
@@ -2087,29 +1909,6 @@
           "refresh": 2,
           "regex": "",
           "type": "query"
-        },
-        {
-          "current": {
-            "text": "",
-            "value": ""
-          },
-          "datasource": {
-            "type": "prometheus",
-            "uid": "$ds"
-          },
-          "definition": "label_values(vm_app_version{job=\"$job\", instance=\"$instance\"},  version)",
-          "hide": 2,
-          "includeAll": false,
-          "name": "version",
-          "options": [],
-          "query": {
-            "query": "label_values(vm_app_version{job=\"$job\", instance=\"$instance\"},  version)",
-            "refId": "StandardVariableQuery"
-          },
-          "refresh": 1,
-          "regex": "",
-          "sort": 2,
-          "type": "query"
         }
       ]
     },
@@ -2118,8 +1917,8 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "america/chicago",
-    "title": "VictoriaMetrics - operator",
+    "timezone": "browser",
+    "title": "VictoriaMetrics Operator",
     "weekStart": ""
   }
 }

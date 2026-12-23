@@ -22,13 +22,13 @@
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
           "limit": 100,
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "showIn": 0,
           "type": "dashboard"
         }
       ]
     },
-    "description": "UniFi Poller v2.0.1 Displays detailed information for security gateways in a UniFi network using Prometheus.",
+    "description": "Gateway load, WAN throughput, drops and speed tests.",
     "editable": true,
     "fiscalYearStartMonth": 0,
     "graphTooltip": 2,
@@ -39,38 +39,20 @@
         "includeVars": false,
         "keepTime": true,
         "tags": [
-          "unifi-poller"
+          "network"
         ],
-        "title": "UniFi Poller",
-        "type": "dashboards"
-      },
-      {
-        "icon": "question",
-        "tags": [],
-        "title": "Help",
-        "type": "link",
-        "url": "https://golift.io/unifi-poller/issues"
-      },
-      {
-        "icon": "doc",
-        "tags": [],
-        "title": "Wiki",
-        "type": "link",
-        "url": "https://golift.io/unifi-poller/wiki"
-      },
-      {
-        "icon": "bolt",
-        "tags": [],
-        "title": "Discord",
-        "type": "link",
-        "url": "https://discord.gg/KnyKYt2"
+        "targetBlank": false,
+        "title": "Network",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
       }
     ],
     "panels": [
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -420,8 +402,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (ip,mac,model,name,serial,site_name,type,version,source) (unpoller_device_info{site_name=~\"$Site\", name=~\"$Gateway\"})",
             "format": "table",
@@ -432,8 +414,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (ip,mac,model,name,serial,site_name,type,version,source) (unpoller_device_uptime_seconds{site_name=~\"$Site\", name=~\"$Gateway\"})",
             "format": "table",
@@ -444,8 +426,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (ip,mac,model,name,serial,site_name,type,version,source) (unpoller_device_bytes_total{site_name=~\"$Site\", name=~\"$Gateway\"})",
             "format": "table",
@@ -467,822 +449,9 @@
         "type": "table"
       },
       {
-        "collapsed": false,
-        "gridPos": {
-          "h": 1,
-          "w": 24,
-          "x": 0,
-          "y": 5
-        },
-        "id": 50,
-        "panels": [],
-        "repeat": "Site",
-        "title": "Site: $Site",
-        "type": "row"
-      },
-      {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "description": "",
-        "fieldConfig": {
-          "defaults": {
-            "mappings": [
-              {
-                "options": {
-                  "match": "null",
-                  "result": {
-                    "text": "N/A"
-                  }
-                },
-                "type": "special"
-              }
-            ],
-            "min": 0,
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "dark-purple"
-                }
-              ]
-            },
-            "unit": "s"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 3,
-          "w": 4,
-          "x": 0,
-          "y": 6
-        },
-        "id": 64,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto",
-          "orientation": "horizontal",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "mean"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "unpoller_device_uptime_seconds{site_name=~\"$Site\", name=~\"$Gateway\"}",
-            "instant": false,
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} Uptime",
-            "refId": "B"
-          }
-        ],
-        "title": "",
-        "transparent": true,
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "description": "",
-        "fieldConfig": {
-          "defaults": {
-            "mappings": [
-              {
-                "options": {
-                  "match": "null",
-                  "result": {
-                    "text": "N/A"
-                  }
-                },
-                "type": "special"
-              }
-            ],
-            "max": 100,
-            "min": 0,
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "dark-purple"
-                }
-              ]
-            },
-            "unit": "Mbits"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 9,
-          "w": 6,
-          "x": 4,
-          "y": 6
-        },
-        "id": 44,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto",
-          "orientation": "horizontal",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "unpoller_device_speedtest_upload{site_name=~\"$Site\", name=~\"$Gateway\"}",
-            "instant": false,
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} Upload",
-            "refId": "A"
-          },
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "unpoller_device_speedtest_download{site_name=~\"$Site\", name=~\"$Gateway\"}",
-            "instant": false,
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} Download",
-            "refId": "B"
-          }
-        ],
-        "title": "Speed Test",
-        "transparent": true,
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "description": "",
-        "fieldConfig": {
-          "defaults": {
-            "displayName": "${__series.name}",
-            "links": [],
-            "mappings": [
-              {
-                "options": {
-                  "match": "null",
-                  "result": {
-                    "text": "N/A"
-                  }
-                },
-                "type": "special"
-              }
-            ],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "dark-purple"
-                }
-              ]
-            },
-            "unit": "s"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 9,
-          "w": 9,
-          "x": 10,
-          "y": 6
-        },
-        "id": 63,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto",
-          "orientation": "horizontal",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "sum by (name) (unpoller_device_speedtest_runtime_seconds{site_name=~\"$Site\", name=~\"$Gateway\"})",
-            "instant": false,
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} Test Time",
-            "refId": "A"
-          },
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "sum by (name) (unpoller_device_uplink_latency_seconds{site_name=~\"$Site\", name=~\"$Gateway\"})",
-            "instant": false,
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} Uplink Latency",
-            "refId": "C"
-          }
-        ],
-        "title": "",
-        "transparent": true,
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "mappings": [
-              {
-                "options": {
-                  "match": "null",
-                  "result": {
-                    "text": "N/A"
-                  }
-                },
-                "type": "special"
-              }
-            ],
-            "max": 1,
-            "min": 0,
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "dark-purple"
-                },
-                {
-                  "color": "rgba(237, 129, 40, 0.89)",
-                  "value": 50
-                },
-                {
-                  "color": "#d44a3a",
-                  "value": 80
-                }
-              ]
-            },
-            "unit": "percentunit"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 9,
-          "w": 5,
-          "x": 19,
-          "y": 6
-        },
-        "id": 37,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto",
-          "orientation": "horizontal",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "unpoller_device_cpu_utilization_ratio{site_name=~\"$Site\", name=~\"$Gateway\"}",
-            "instant": false,
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} CPU %",
-            "refId": "A"
-          },
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "unpoller_device_memory_utilization_ratio{site_name=~\"$Site\", name=~\"$Gateway\"}",
-            "instant": false,
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} RAM %",
-            "refId": "B"
-          }
-        ],
-        "title": "",
-        "transparent": true,
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "description": "WAN Port Speed",
-        "fieldConfig": {
-          "defaults": {
-            "decimals": 0,
-            "mappings": [
-              {
-                "options": {
-                  "match": "null",
-                  "result": {
-                    "text": "N/A"
-                  }
-                },
-                "type": "special"
-              }
-            ],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
-                }
-              ]
-            },
-            "unit": "none"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 2,
-          "w": 2,
-          "x": 0,
-          "y": 9
-        },
-        "id": 46,
-        "maxDataPoints": 100,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "none",
-          "justifyMode": "auto",
-          "orientation": "horizontal",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "/^unpoller_device_uplink_speed_mbps{instance=\"UniFi-Poller:9130\", job=\"unpoller\", name=\"gateway\", port=\"all\", site_name=\"Home (default)\", source=\"https://unifi-controller:8443\"}$/",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "unpoller_device_uplink_speed_mbps{site_name=~\"$Site\", name=~\"$Gateway\"}",
-            "instant": true,
-            "refId": "A"
-          }
-        ],
-        "title": "Uplink",
-        "transparent": true,
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "decimals": 0,
-            "mappings": [
-              {
-                "options": {
-                  "match": "null",
-                  "result": {
-                    "text": "N/A"
-                  }
-                },
-                "type": "special"
-              }
-            ],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
-                }
-              ]
-            },
-            "unit": "none"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 2,
-          "w": 2,
-          "x": 2,
-          "y": 9
-        },
-        "id": 52,
-        "maxDataPoints": 100,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto",
-          "orientation": "horizontal",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "/^unpoller_device_stations{instance=\"UniFi-Poller:9130\", job=\"unpoller\", name=\"gateway\", site_name=\"Home (default)\", source=\"https://unifi-controller:8443\", station_type=\"desktop\", type=\"ugw\"}$/",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "unpoller_device_stations{site_name=~\"$Site\", name=~\"$Gateway\",station_type=\"desktop\"}",
-            "instant": true,
-            "interval": "$Smooth",
-            "refId": "A"
-          }
-        ],
-        "title": "Desktop",
-        "transparent": true,
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "decimals": 0,
-            "mappings": [
-              {
-                "options": {
-                  "match": "null",
-                  "result": {
-                    "text": "N/A"
-                  }
-                },
-                "type": "special"
-              }
-            ],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
-                }
-              ]
-            },
-            "unit": "none"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 2,
-          "w": 2,
-          "x": 0,
-          "y": 11
-        },
-        "id": 38,
-        "maxDataPoints": 100,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto",
-          "orientation": "horizontal",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "/^unpoller_device_stations{instance=\"UniFi-Poller:9130\", job=\"unpoller\", name=\"gateway\", site_name=\"Home (default)\", source=\"https://unifi-controller:8443\", station_type=\"user\", type=\"ugw\"}$/",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "unpoller_device_stations{site_name=~\"$Site\", name=~\"$Gateway\",station_type=\"user\"}",
-            "instant": true,
-            "refId": "A"
-          }
-        ],
-        "title": "Users",
-        "transparent": true,
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "decimals": 0,
-            "mappings": [
-              {
-                "options": {
-                  "match": "null",
-                  "result": {
-                    "text": "N/A"
-                  }
-                },
-                "type": "special"
-              }
-            ],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
-                }
-              ]
-            },
-            "unit": "none"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 2,
-          "w": 2,
-          "x": 2,
-          "y": 11
-        },
-        "id": 53,
-        "maxDataPoints": 100,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto",
-          "orientation": "horizontal",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "/^unpoller_device_stations{instance=\"UniFi-Poller:9130\", job=\"unpoller\", name=\"gateway\", site_name=\"Home (default)\", source=\"https://unifi-controller:8443\", station_type=\"mobile\", type=\"ugw\"}$/",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "unpoller_device_stations{site_name=~\"$Site\", name=~\"$Gateway\",station_type=\"mobile\"}",
-            "instant": true,
-            "interval": "$Smooth",
-            "refId": "A"
-          }
-        ],
-        "title": "Mobile",
-        "transparent": true,
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "decimals": 0,
-            "mappings": [
-              {
-                "options": {
-                  "match": "null",
-                  "result": {
-                    "text": "N/A"
-                  }
-                },
-                "type": "special"
-              }
-            ],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
-                }
-              ]
-            },
-            "unit": "none"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 2,
-          "w": 2,
-          "x": 0,
-          "y": 13
-        },
-        "id": 39,
-        "maxDataPoints": 100,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto",
-          "orientation": "horizontal",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "/^unpoller_device_stations{instance=\"UniFi-Poller:9130\", job=\"unpoller\", name=\"gateway\", site_name=\"Home (default)\", source=\"https://unifi-controller:8443\", station_type=\"guest\", type=\"ugw\"}$/",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "unpoller_device_stations{site_name=~\"$Site\", name=~\"$Gateway\",station_type=\"guest\"}",
-            "instant": true,
-            "refId": "A"
-          }
-        ],
-        "title": "Guests",
-        "transparent": true,
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "fieldConfig": {
-          "defaults": {
-            "decimals": 0,
-            "mappings": [
-              {
-                "options": {
-                  "match": "null",
-                  "result": {
-                    "text": "N/A"
-                  }
-                },
-                "type": "special"
-              }
-            ],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
-                }
-              ]
-            },
-            "unit": "none"
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 2,
-          "w": 2,
-          "x": 2,
-          "y": 13
-        },
-        "id": 54,
-        "maxDataPoints": 100,
-        "options": {
-          "colorMode": "value",
-          "graphMode": "area",
-          "justifyMode": "auto",
-          "orientation": "horizontal",
-          "percentChangeColorMode": "standard",
-          "reduceOptions": {
-            "calcs": [
-              "lastNotNull"
-            ],
-            "fields": "/^unpoller_device_stations{instance=\"UniFi-Poller:9130\", job=\"unpoller\", name=\"gateway\", site_name=\"Home (default)\", source=\"https://unifi-controller:8443\", station_type=\"handheld\", type=\"ugw\"}$/",
-            "values": false
-          },
-          "showPercentChange": false,
-          "textMode": "auto",
-          "wideLayout": true
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "unpoller_device_stations{site_name=~\"$Site\", name=~\"$Gateway\",station_type=\"handheld\"}",
-            "instant": true,
-            "interval": "$Smooth",
-            "refId": "A"
-          }
-        ],
-        "title": "Handheld",
-        "transparent": true,
-        "type": "stat"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -1391,10 +560,10 @@
           ]
         },
         "gridPos": {
-          "h": 10,
-          "w": 24,
+          "h": 8,
+          "w": 12,
           "x": 0,
-          "y": 15
+          "y": 26
         },
         "id": 56,
         "options": {
@@ -1416,8 +585,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "unpoller_device_load_average_1{site_name=~\"$Site\", name=~\"$Gateway\"}",
             "interval": "$Smooth",
@@ -1426,8 +595,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "unpoller_device_load_average_5{site_name=~\"$Site\", name=~\"$Gateway\"}",
             "hide": true,
@@ -1437,8 +606,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "unpoller_device_load_average_15{site_name=~\"$Site\", name=~\"$Gateway\"}",
             "interval": "$Smooth",
@@ -1446,14 +615,13 @@
             "refId": "C"
           }
         ],
-        "title": "USG Load Average",
-        "transparent": true,
+        "title": "Load average",
         "type": "timeseries"
       },
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "Spikes on this graph that are missing from the LAN graph indicate gateway-originated traffic, like a scheduled speed test. Rx is on the negative axis.",
         "fieldConfig": {
@@ -1575,10 +743,10 @@
           ]
         },
         "gridPos": {
-          "h": 11,
-          "w": 12,
+          "h": 9,
+          "w": 24,
           "x": 0,
-          "y": 25
+          "y": 9
         },
         "id": 3,
         "options": {
@@ -1601,8 +769,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(unpoller_device_wan_receive_bytes_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
             "interval": "$Smooth",
@@ -1611,219 +779,22 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(unpoller_device_wan_transmit_bytes_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
             "interval": "$Smooth",
             "legendFormat": "{{name}} {{port}} Bytes Tx",
             "refId": "B"
-          },
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "unpoller_device_wan_transmit_rate_bytes{site_name=~\"$Site\", name=~\"$Gateway\"}",
-            "hide": true,
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} {{port}} Bytes Tx",
-            "refId": "C"
-          },
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "unpoller_device_wan_receive_rate_bytes{site_name=~\"$Site\", name=~\"$Gateway\"}",
-            "hide": true,
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} {{port}} Bytes Rx",
-            "refId": "D"
           }
         ],
-        "title": "WAN Throughput",
-        "transparent": true,
+        "title": "WAN throughput",
         "type": "timeseries"
       },
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "description": "Spikes on this graph that do not appear on the WAN graph indicate inter-VLAN-routing. Rx is on the negative axis.",
-        "fieldConfig": {
-          "defaults": {
-            "color": {
-              "mode": "palette-classic"
-            },
-            "custom": {
-              "axisBorderShow": false,
-              "axisCenteredZero": false,
-              "axisColorMode": "text",
-              "axisLabel": "bytes / second",
-              "axisPlacement": "auto",
-              "barAlignment": 0,
-              "barWidthFactor": 0.6,
-              "drawStyle": "line",
-              "fillOpacity": 10,
-              "gradientMode": "none",
-              "hideFrom": {
-                "legend": false,
-                "tooltip": false,
-                "viz": false
-              },
-              "insertNulls": false,
-              "lineInterpolation": "linear",
-              "lineWidth": 3,
-              "pointSize": 5,
-              "scaleDistribution": {
-                "type": "linear"
-              },
-              "showPoints": "never",
-              "spanNulls": false,
-              "stacking": {
-                "group": "A",
-                "mode": "none"
-              },
-              "thresholdsStyle": {
-                "mode": "off"
-              }
-            },
-            "mappings": [],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
-                }
-              ]
-            },
-            "unit": "Bps"
-          },
-          "overrides": [
-            {
-              "matcher": {
-                "id": "byName",
-                "options": "gateway lan Bytes Rx"
-              },
-              "properties": [
-                {
-                  "id": "color",
-                  "value": {
-                    "fixedColor": "dark-green",
-                    "mode": "fixed"
-                  }
-                }
-              ]
-            },
-            {
-              "matcher": {
-                "id": "byName",
-                "options": "gateway lan Bytes Tx"
-              },
-              "properties": [
-                {
-                  "id": "color",
-                  "value": {
-                    "fixedColor": "dark-purple",
-                    "mode": "fixed"
-                  }
-                }
-              ]
-            },
-            {
-              "matcher": {
-                "id": "byRegexp",
-                "options": "/Rx$/"
-              },
-              "properties": [
-                {
-                  "id": "custom.transform",
-                  "value": "negative-Y"
-                }
-              ]
-            },
-            {
-              "matcher": {
-                "id": "byValue",
-                "options": {
-                  "op": "gte",
-                  "reducer": "allIsNull",
-                  "value": 0
-                }
-              },
-              "properties": [
-                {
-                  "id": "custom.hideFrom",
-                  "value": {
-                    "legend": true,
-                    "tooltip": true,
-                    "viz": false
-                  }
-                }
-              ]
-            }
-          ]
-        },
-        "gridPos": {
-          "h": 11,
-          "w": 12,
-          "x": 12,
-          "y": 25
-        },
-        "id": 35,
-        "options": {
-          "legend": {
-            "calcs": [
-              "lastNotNull",
-              "max"
-            ],
-            "displayMode": "table",
-            "placement": "bottom",
-            "showLegend": true
-          },
-          "tooltip": {
-            "hideZeros": false,
-            "mode": "multi",
-            "sort": "desc"
-          }
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "rate(unpoller_device_lan_receive_bytes_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} {{port}} Bytes Rx",
-            "refId": "A"
-          },
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "rate(unpoller_device_lan_transmit_bytes_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} {{port}} Bytes Tx",
-            "refId": "B"
-          }
-        ],
-        "title": "LAN Throughput",
-        "transparent": true,
-        "type": "timeseries"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "PPS on the WAN interface. Rx is on the negative axis.",
         "fieldConfig": {
@@ -1876,15 +847,16 @@
                   "value": 80
                 }
               ]
-            }
+            },
+            "unit": "pps"
           },
           "overrides": []
         },
         "gridPos": {
-          "h": 9,
+          "h": 8,
           "w": 12,
           "x": 0,
-          "y": 36
+          "y": 18
         },
         "id": 36,
         "options": {
@@ -1905,8 +877,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(unpoller_device_wan_receive_packets_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
             "interval": "$Smooth",
@@ -1915,8 +887,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(unpoller_device_wan_transmit_packets_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
             "interval": "$Smooth",
@@ -1924,122 +896,13 @@
             "refId": "B"
           }
         ],
-        "title": "WAN Packets",
-        "transparent": true,
+        "title": "WAN packets",
         "type": "timeseries"
       },
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
-        },
-        "description": "PPS on the LAN interface. Rx is on the negative axis.",
-        "fieldConfig": {
-          "defaults": {
-            "color": {
-              "mode": "palette-classic"
-            },
-            "custom": {
-              "axisBorderShow": false,
-              "axisCenteredZero": false,
-              "axisColorMode": "text",
-              "axisLabel": "",
-              "axisPlacement": "auto",
-              "barAlignment": 0,
-              "barWidthFactor": 0.6,
-              "drawStyle": "line",
-              "fillOpacity": 0,
-              "gradientMode": "none",
-              "hideFrom": {
-                "legend": false,
-                "tooltip": false,
-                "viz": false
-              },
-              "insertNulls": false,
-              "lineInterpolation": "linear",
-              "lineWidth": 1,
-              "pointSize": 5,
-              "scaleDistribution": {
-                "type": "linear"
-              },
-              "showPoints": "auto",
-              "spanNulls": false,
-              "stacking": {
-                "group": "A",
-                "mode": "none"
-              },
-              "thresholdsStyle": {
-                "mode": "off"
-              }
-            },
-            "mappings": [],
-            "thresholds": {
-              "mode": "absolute",
-              "steps": [
-                {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
-                }
-              ]
-            }
-          },
-          "overrides": []
-        },
-        "gridPos": {
-          "h": 9,
-          "w": 12,
-          "x": 12,
-          "y": 36
-        },
-        "id": 25,
-        "options": {
-          "dataLinks": [],
-          "legend": {
-            "calcs": [],
-            "displayMode": "list",
-            "placement": "bottom",
-            "showLegend": true
-          },
-          "tooltip": {
-            "hideZeros": false,
-            "mode": "single",
-            "sort": "none"
-          }
-        },
-        "pluginVersion": "12.0.2",
-        "targets": [
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "rate(unpoller_device_lan_receive_packets_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} {{port}} Packets Rx",
-            "refId": "A"
-          },
-          {
-            "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
-            },
-            "expr": "rate(unpoller_device_lan_transmit_packets_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} {{port}} Packets Tx",
-            "refId": "B"
-          }
-        ],
-        "title": "LAN Packets",
-        "transparent": true,
-        "type": "timeseries"
-      },
-      {
-        "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "",
         "fieldConfig": {
@@ -2092,15 +955,16 @@
                   "value": 80
                 }
               ]
-            }
+            },
+            "unit": "pps"
           },
           "overrides": []
         },
         "gridPos": {
           "h": 8,
-          "w": 24,
-          "x": 0,
-          "y": 45
+          "w": 12,
+          "x": 12,
+          "y": 26
         },
         "id": 47,
         "options": {
@@ -2121,8 +985,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(unpoller_device_wan_transmit_broadcast_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
             "interval": "$Smooth",
@@ -2131,8 +995,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(unpoller_device_wan_receive_broadcast_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
             "interval": "$Smooth",
@@ -2141,8 +1005,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(unpoller_device_wan_receive_multicast_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
             "interval": "$Smooth",
@@ -2151,8 +1015,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(unpoller_device_wan_transmit_multicast_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
             "interval": "$Smooth",
@@ -2160,13 +1024,13 @@
             "refId": "B"
           }
         ],
-        "title": "WAN Multicast \u0026 Broadcast",
+        "title": "WAN multicast and broadcast",
         "type": "timeseries"
       },
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "May show problems with your WAN interface. Rx on negative axis.",
         "fieldConfig": {
@@ -2219,15 +1083,16 @@
                   "value": 80
                 }
               ]
-            }
+            },
+            "unit": "pps"
           },
           "overrides": []
         },
         "gridPos": {
-          "h": 9,
+          "h": 8,
           "w": 12,
-          "x": 0,
-          "y": 53
+          "x": 12,
+          "y": 18
         },
         "id": 48,
         "options": {
@@ -2248,8 +1113,8 @@
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(unpoller_device_wan_transmit_dropped_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
             "interval": "$Smooth",
@@ -2258,8 +1123,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(unpoller_device_wan_receive_dropped_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
             "interval": "$Smooth",
@@ -2268,8 +1133,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(unpoller_device_wan_transmit_errors_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
             "interval": "$Smooth",
@@ -2278,8 +1143,8 @@
           },
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "rate(unpoller_device_wan_receive_errors_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
             "interval": "$Smooth",
@@ -2287,126 +1152,449 @@
             "refId": "D"
           }
         ],
-        "title": "WAN Drops \u0026 Errors",
+        "title": "WAN drops and errors",
         "type": "timeseries"
       },
       {
         "datasource": {
-          "type": "victoriametrics-datasource",
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "description": "",
         "fieldConfig": {
           "defaults": {
             "color": {
-              "mode": "palette-classic"
-            },
-            "custom": {
-              "axisBorderShow": false,
-              "axisCenteredZero": false,
-              "axisColorMode": "text",
-              "axisLabel": "",
-              "axisPlacement": "auto",
-              "barAlignment": 0,
-              "barWidthFactor": 0.6,
-              "drawStyle": "line",
-              "fillOpacity": 0,
-              "gradientMode": "none",
-              "hideFrom": {
-                "legend": false,
-                "tooltip": false,
-                "viz": false
-              },
-              "insertNulls": false,
-              "lineInterpolation": "linear",
-              "lineWidth": 1,
-              "pointSize": 5,
-              "scaleDistribution": {
-                "type": "linear"
-              },
-              "showPoints": "auto",
-              "spanNulls": false,
-              "stacking": {
-                "group": "A",
-                "mode": "none"
-              },
-              "thresholdsStyle": {
-                "mode": "off"
-              }
+              "mode": "thresholds"
             },
             "mappings": [],
             "thresholds": {
               "mode": "absolute",
               "steps": [
                 {
-                  "color": "green"
-                },
-                {
-                  "color": "red",
-                  "value": 80
+                  "color": "text",
+                  "value": null
                 }
               ]
-            }
+            },
+            "unit": "s",
+            "decimals": 1
           },
           "overrides": []
         },
         "gridPos": {
-          "h": 9,
-          "w": 12,
-          "x": 12,
-          "y": 53
+          "h": 4,
+          "w": 4,
+          "x": 0,
+          "y": 5
         },
-        "id": 51,
+        "id": 64,
         "options": {
-          "dataLinks": [],
-          "legend": {
-            "calcs": [],
-            "displayMode": "list",
-            "placement": "bottom",
-            "showLegend": true
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
           },
-          "tooltip": {
-            "hideZeros": false,
-            "mode": "single",
-            "sort": "none"
-          }
+          "showPercentChange": false,
+          "textMode": "auto",
+          "wideLayout": true
         },
-        "pluginVersion": "12.0.2",
         "targets": [
           {
             "datasource": {
-              "type": "victoriametrics-datasource",
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "expr": "rate(unpoller_device_lan_receive_dropped_total{site_name=~\"$Site\", name=~\"$Gateway\"}[$__interval])",
-            "hide": false,
-            "interval": "$Smooth",
-            "legendFormat": "{{name}} {{port}} Dropped Rx",
+            "editorMode": "code",
+            "expr": "max(unpoller_device_uptime_seconds{site_name=~\"$Site\", name=~\"$Gateway\"})",
+            "legendFormat": "",
+            "range": false,
+            "refId": "A",
+            "instant": true
+          }
+        ],
+        "title": "Uptime",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.75
+                },
+                {
+                  "color": "red",
+                  "value": 0.9
+                }
+              ]
+            },
+            "unit": "percentunit",
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 4,
+          "x": 4,
+          "y": 5
+        },
+        "id": 37,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "area",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showPercentChange": false,
+          "textMode": "auto",
+          "wideLayout": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "max(unpoller_device_cpu_utilization_ratio{site_name=~\"$Site\", name=~\"$Gateway\"})",
+            "legendFormat": "",
+            "range": true,
             "refId": "A"
           }
         ],
-        "title": "LAN Drops",
-        "transparent": true,
-        "type": "timeseries"
+        "title": "CPU",
+        "type": "stat"
       },
       {
-        "collapsed": true,
-        "gridPos": {
-          "h": 1,
-          "w": 24,
-          "x": 0,
-          "y": 62
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
-        "id": 62,
-        "panels": [],
-        "title": "Purposely Empty Row",
-        "type": "row"
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.9
+                },
+                {
+                  "color": "red",
+                  "value": 0.95
+                }
+              ]
+            },
+            "unit": "percentunit",
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 4,
+          "x": 8,
+          "y": 5
+        },
+        "id": 38,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "area",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showPercentChange": false,
+          "textMode": "auto",
+          "wideLayout": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "max(unpoller_device_memory_utilization_ratio{site_name=~\"$Site\", name=~\"$Gateway\"})",
+            "legendFormat": "",
+            "range": true,
+            "refId": "A"
+          }
+        ],
+        "title": "Memory",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": 0.08
+                },
+                {
+                  "color": "red",
+                  "value": 0.15
+                }
+              ]
+            },
+            "unit": "s"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 4,
+          "x": 12,
+          "y": 5
+        },
+        "id": 63,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "area",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showPercentChange": false,
+          "textMode": "auto",
+          "wideLayout": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "max(unpoller_device_uplink_latency_seconds{site_name=~\"$Site\", name=~\"$Gateway\"})",
+            "legendFormat": "",
+            "range": true,
+            "refId": "A"
+          }
+        ],
+        "title": "WAN latency",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "text",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "Mbits",
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 5,
+          "x": 16,
+          "y": 5
+        },
+        "id": 44,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showPercentChange": false,
+          "textMode": "value_and_name",
+          "wideLayout": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "max(unpoller_device_speedtest_download{site_name=~\"$Site\", name=~\"$Gateway\"})",
+            "legendFormat": "Down",
+            "range": false,
+            "refId": "A",
+            "instant": true
+          },
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "max(unpoller_device_speedtest_upload{site_name=~\"$Site\", name=~\"$Gateway\"})",
+            "legendFormat": "Up",
+            "range": false,
+            "refId": "B",
+            "instant": true
+          }
+        ],
+        "title": "Last speed test",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "text",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "Mbits",
+            "decimals": 0
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 3,
+          "x": 21,
+          "y": 5
+        },
+        "id": 46,
+        "options": {
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "percentChangeColorMode": "standard",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showPercentChange": false,
+          "textMode": "auto",
+          "wideLayout": true
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "max(unpoller_device_uplink_speed_mbps{site_name=~\"$Site\", name=~\"$Gateway\"})",
+            "legendFormat": "",
+            "range": false,
+            "refId": "A",
+            "instant": true
+          }
+        ],
+        "title": "WAN link",
+        "type": "stat"
       }
     ],
     "preload": false,
     "refresh": "1m",
     "schemaVersion": 41,
     "tags": [
+      "network",
       "unifi",
       "unifi-poller",
       "usg"
@@ -2414,14 +1602,29 @@
     "templating": {
       "list": [
         {
+          "current": {
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
+          },
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
+          "name": "datasource",
+          "options": [],
+          "query": "victoriametrics-metrics-datasource",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
+        {
           "allValue": ".*",
           "current": {
             "text": "All",
             "value": "$__all"
           },
           "datasource": {
-            "type": "victoriametrics-datasource",
-            "uid": "fe6cssq0m2v40d"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "label_values(unpoller_device_info{type=~\"udm|usg|ugw\"},source)",
           "hide": 2,
@@ -2445,8 +1648,8 @@
             ]
           },
           "datasource": {
-            "type": "victoriametrics-datasource",
-            "uid": "fe6cssq0m2v40d"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "label_values(unpoller_device_info{source=~\"$Controller\", type=~\"udm|usg|ugw\"},site_name)",
           "includeAll": true,
@@ -2457,7 +1660,8 @@
           "refresh": 1,
           "regex": "",
           "sort": 1,
-          "type": "query"
+          "type": "query",
+          "hide": 2
         },
         {
           "current": {
@@ -2465,8 +1669,8 @@
             "value": "$__all"
           },
           "datasource": {
-            "type": "victoriametrics-datasource",
-            "uid": "fe6cssq0m2v40d"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
           },
           "definition": "label_values(unpoller_device_info{site_name=~\"$Site\", type=~\"udm|usg|ugw\"},name)",
           "hide": 2,
@@ -2520,7 +1724,8 @@
             }
           ],
           "query": "30s,1m,2m,5m,10m,15m",
-          "type": "custom"
+          "type": "custom",
+          "hide": 2
         }
       ]
     },
@@ -2541,6 +1746,6 @@
       ]
     },
     "timezone": "browser",
-    "title": "UniFi-Poller: USG Insights - Prometheus"
+    "title": "UniFi Gateway"
   }
 }

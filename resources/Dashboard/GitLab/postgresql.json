@@ -21,19 +21,35 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "type": "dashboard"
         }
       ]
     },
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
-    "links": [],
+    "graphTooltip": 1,
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "gitlab"
+        ],
+        "targetBlank": false,
+        "title": "GitLab",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -100,9 +116,10 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
-            "expr": "avg_over_time(pg_up{job=\"postgres\",instance=~\"$instance\"}[$__interval]) or avg_over_time(up{job=\"postgres\",instance=~\"$instance\"}[$__interval]) ",
+            "expr": "avg_over_time(pg_up{job=\"gitlab-postgres\",instance=~\"$instance\"}[$__interval]) or avg_over_time(up{job=\"gitlab-postgres\",instance=~\"$instance\"}[$__interval]) ",
             "format": "time_series",
             "interval": "1m",
             "intervalFactor": 1,
@@ -115,7 +132,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -180,7 +198,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "avg(time() - pg_postmaster_start_time_seconds{instance=~\"$instance\"})",
             "format": "time_series",
@@ -196,7 +215,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -277,7 +297,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum by (mode) (\n  avg_over_time(pg_locks_count{instance=~\"$instance\",datname=\"gitlabhq_production\"}[$__interval])\n)",
             "format": "time_series",
@@ -292,7 +313,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -393,7 +415,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(pg_slow_queries{instance=~\"$instance\"}[$__interval])\n)",
             "format": "time_series",
@@ -404,7 +427,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(pg_slow_queries{instance=~\"$instance\"}[$__interval] offset 1w)\n)",
             "format": "time_series",
@@ -419,7 +443,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -487,7 +512,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(avg_over_time(pg_stat_activity_count{instance=~\"$instance\",state=\"active\"}[$__interval])) /\nsum(pg_settings_max_connections{instance=~\"$instance\"})",
             "format": "time_series",
@@ -502,7 +528,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -569,7 +596,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(avg_over_time(pg_stat_activity_count{instance=~\"$instance\"}[$__interval])) /\nsum(pg_settings_max_connections{instance=~\"$instance\"})",
             "format": "time_series",
@@ -584,7 +612,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -666,7 +695,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(pg_stat_database_xact_commit{instance=~\"$instance\",datname=\"gitlabhq_production\"}[$__interval])\n)",
             "format": "time_series",
@@ -677,7 +707,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(pg_stat_database_xact_rollback{instance=~\"$instance\",datname=\"gitlabhq_production\"}[$__interval])\n)",
             "format": "time_series",
@@ -692,7 +723,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -774,7 +806,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(pg_stat_database_blks_hit{instance=~\"$instance\",datname=\"gitlabhq_production\"}[$__interval])\n)",
             "format": "time_series",
@@ -785,7 +818,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(pg_stat_database_blks_read{instance=~\"$instance\",datname=\"gitlabhq_production\"}[$__interval])\n)",
             "format": "time_series",
@@ -800,7 +834,8 @@
       },
       {
         "datasource": {
-          "uid": "fe6cssq0m2v40d"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -881,7 +916,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(pg_stat_database_tup_fetched{instance=~\"$instance\",datname=\"gitlabhq_production\"}[$__interval])\n)",
             "format": "time_series",
@@ -892,7 +928,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(pg_stat_database_tup_deleted{instance=~\"$instance\",datname=\"gitlabhq_production\"}[$__interval])\n)",
             "format": "time_series",
@@ -903,7 +940,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(pg_stat_database_tup_inserted{instance=~\"$instance\",datname=\"gitlabhq_production\"}[$__interval])\n)",
             "format": "time_series",
@@ -914,7 +952,8 @@
           },
           {
             "datasource": {
-              "uid": "fe6cssq0m2v40d"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(\n  rate(pg_stat_database_tup_updated{instance=~\"$instance\",datname=\"gitlabhq_production\"}[$__interval])\n)",
             "format": "time_series",
@@ -931,15 +970,35 @@
     "preload": false,
     "refresh": "1m",
     "schemaVersion": 40,
-    "tags": [],
+    "tags": [
+      "gitlab"
+    ],
     "templating": {
       "list": [
+        {
+          "current": {
+            "text": "metrics",
+            "value": "fe6cssq0m2v40d"
+          },
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
+          "name": "datasource",
+          "options": [],
+          "query": "victoriametrics-metrics-datasource",
+          "refresh": 1,
+          "regex": "",
+          "type": "datasource"
+        },
         {
           "current": {
             "text": "All",
             "value": "$__all"
           },
-          "datasource": "fe6cssq0m2v40d",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "definition": "label_values(up{job=\"gitlab-postgres\"},instance)",
           "includeAll": true,
           "name": "instance",
@@ -960,8 +1019,9 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "",
-    "title": "PostgreSQL",
-    "weekStart": ""
+    "timezone": "browser",
+    "title": "GitLab PostgreSQL",
+    "weekStart": "",
+    "description": "The Postgres bundled with GitLab. Cluster databases are on the CloudNativePG dashboard."
   }
 }

@@ -89,7 +89,9 @@ a broken ConfigMap rather than a failure you'd notice.
 Currently inert, present in `resources/` as source but deployed by nobody:
 
 - `Printers/filament.json` (v2beta1)
-- `General/home-new.json` (v2alpha1)
+
+`General/home-new.json` (v2alpha1) used to be listed here too. The file was deleted
+in 2026-12; its UI-managed copy (`br4gjs2`) stays until someone deletes it in Grafana.
 
 These live in Grafana as UI-managed dashboards. **GitOps does not own them**, so
 editing or moving the file changes nothing -- including moving it between folder
@@ -101,6 +103,55 @@ dashboards.v1.dashboard.grafana.app/<uid>` is accepted, but Grafana returns
 `v2beta1` with `elements` regardless -- a dashboard stored as v2 is not
 down-converted on read. Recovering one means rebuilding it against the v1 schema
 by hand, or waiting for the sidecar to learn v2.
+
+## House conventions (2026-12 pass)
+
+Every v1 dashboard follows these. Keep new ones consistent, and re-apply them when
+importing an upstream dashboard:
+
+- **Datasource**: one hidden variable named `datasource`, query
+  `victoriametrics-metrics-datasource`, and every metrics panel, target and variable
+  uses `{"type": "victoriametrics-metrics-datasource", "uid": "${datasource}"}`. Upstream
+  dashboards ship a variable of type `prometheus`; there is no datasource of that type
+  here, so it resolves to nothing and the whole dashboard errors.
+- **Variables with one possible value are hidden** (`hide: 2`), e.g. `cluster`.
+- **Time**: `timezone: browser`, shared crosshair (`graphTooltip: 1`), refresh no faster
+  than 30s. Exception: the Alliant board is pinned to `America/Chicago`, because its
+  daily buckets are billing days.
+- **Navigation**: the first tag is the folder's tag (`ceph`, `kubernetes`, `network`,
+  `hosts`, ...), and the first link is a dropdown over that tag. Home has one dropdown
+  per tag, so a dashboard without its folder tag can't be reached from Home.
+- **Every dashboard has a `description`** saying what question it answers.
+- **No Angular panels** (`graph`, `singlestat`, `table-old`, `grafana-piechart-panel`).
+  Grafana 13 refuses to load the plugins.
+- **Graphs that are empty when all is well** (`... > 0`) set `noValue`, so they don't read
+  as broken.
+
+Label traps when adapting upstream queries:
+
+| Upstream expects | Here it is |
+|---|---|
+| `job="cadvisor"` | `job="kubelet", metrics_path="/metrics/cadvisor"` |
+| `job="kube-apiserver"` | `job="apiserver"` |
+| `job="coredns"` | `job="core-dns"` |
+| `kube_pod_labels`, `kube_node_labels` | not exported by kube-state-metrics |
+| `cnpg_pg_stat_bgwriter_checkpoint*` | `cnpg_pg_stat_checkpointer_*` (Postgres 17+) |
+| `1 - rate(node_cpu_seconds_total{mode="idle"})` | goes negative on the k8s VMs, which over-report idle; sum the busy modes instead |
+| `pve_cpu_usage_ratio / pve_cpu_usage_limit` | `pve_cpu_usage_ratio` alone; it's already a 0-1 share |
+
+## Checking dashboards before pushing
+
+A query audit alone misses bad datasource wiring, plugin refusals and layout problems, so
+render them. Run a throwaway Grafana of the deployed version with podman
+(`--network host`, bound to `127.0.0.1`, anonymous admin), and provision:
+
+- datasources with the production uids: `fe6cssq0m2v40d` -> `https://metrics.cmdcentral.xyz`,
+  `fe9j59s06pc74c` -> `https://logs.cmdcentral.xyz` (neither needs auth on the LAN)
+- the unwrapped `spec` of each file, in the same folder layout
+
+Then open `/d/<uid>?kiosk` with a viewport taller than the dashboard, because panels load
+lazily. Not covered there: the Alliant board (Postgres datasource) and starred lists
+(need a user).
 
 ## Dashboard Size
 

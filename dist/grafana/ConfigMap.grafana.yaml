@@ -48,4 +48,4 @@ data:
     root_url = https://grafana.cmdcentral.xyz
     [unified_storage]
     index_path = /var/lib/grafana-search/bleve
-  plugins: grafana-googlesheets-datasource,grafana-piechart-panel,grafana-worldmap-panel,grafana-clock-panel,marcusolsson-dynamictext-panel,victoriametrics-metrics-datasource,victoriametrics-logs-datasource
+  plugins: grafana-googlesheets-datasource,grafana-clock-panel,marcusolsson-dynamictext-panel,victoriametrics-metrics-datasource,victoriametrics-logs-datasource

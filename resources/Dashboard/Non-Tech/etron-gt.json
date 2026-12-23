@@ -27,7 +27,22 @@
     "editable": true,
     "fiscalYearStartMonth": 0,
     "graphTooltip": 1,
-    "links": [],
+    "links": [
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "household"
+        ],
+        "targetBlank": false,
+        "title": "Household",
+        "tooltip": "",
+        "type": "dashboards",
+        "url": ""
+      }
+    ],
     "panels": [
       {
         "collapsed": false,
@@ -1598,7 +1613,7 @@
             "refId": "A"
           }
         ],
-        "title": "Efficiency (wall-to-wheel)",
+        "title": "Wall to wheel",
         "type": "stat"
       },
       {
@@ -2563,6 +2578,7 @@
     "preload": false,
     "schemaVersion": 42,
     "tags": [
+      "household",
       "car",
       "ev",
       "home-assistant"
@@ -2574,6 +2590,9 @@
             "text": "metrics",
             "value": "fe6cssq0m2v40d"
           },
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
           "name": "datasource",
           "options": [],
           "query": "victoriametrics-metrics-datasource",
@@ -2614,6 +2633,8 @@
     "timepicker": {},
     "timezone": "browser",
     "title": "e-tron GT",
-    "weekStart": ""
+    "weekStart": "",
+    "refresh": "1m",
+    "description": "Battery, range, charging and trips for the car."
   }
 }

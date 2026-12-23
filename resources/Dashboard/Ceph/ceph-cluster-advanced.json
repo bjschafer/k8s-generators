@@ -18,26 +18,28 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "showIn": 0,
           "tags": [],
           "type": "dashboard"
         }
       ]
     },
-    "description": "Ceph cluster overview",
+    "description": "Every cluster-level Ceph signal: health checks, OSD and MGR state, PGs, latency heatmaps.",
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
+    "graphTooltip": 1,
     "links": [
       {
         "asDropdown": true,
         "icon": "external link",
         "includeVars": true,
         "keepTime": true,
-        "tags": [],
+        "tags": [
+          "ceph"
+        ],
         "targetBlank": false,
-        "title": "Browse Dashboards",
+        "title": "Ceph",
         "tooltip": "",
         "type": "dashboards",
         "url": ""
@@ -58,7 +60,10 @@
         "type": "row"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "description": "",
         "fieldConfig": {
           "defaults": {
@@ -139,7 +144,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "ceph_health_status{cluster=~\"$cluster\", }",
             "format": "time_series",
             "instant": true,
@@ -150,12 +158,15 @@
             "step": 300
           }
         ],
-        "title": "Ceph health status",
+        "title": "Health",
         "transparent": true,
         "type": "stat"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "description": "",
         "fieldConfig": {
           "defaults": {
@@ -221,7 +232,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "(ceph_cluster_total_bytes{cluster=~\"$cluster\", }-ceph_cluster_total_used_bytes{cluster=~\"$cluster\", })/ceph_cluster_total_bytes{cluster=~\"$cluster\", }",
             "format": "time_series",
             "instant": true,
@@ -232,11 +246,14 @@
             "step": 300
           }
         ],
-        "title": "Available Capacity",
+        "title": "Free",
         "type": "gauge"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "description": "",
         "fieldConfig": {
           "defaults": {
@@ -302,7 +319,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "ceph_cluster_total_bytes{cluster=~\"$cluster\", }",
             "format": "time_series",
             "instant": true,
@@ -317,7 +337,10 @@
         "type": "stat"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "description": "",
         "fieldConfig": {
           "defaults": {
@@ -374,7 +397,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(irate(ceph_osd_op_w_in_bytes{cluster=~\"$cluster\", }[5m]))",
             "format": "time_series",
             "instant": true,
@@ -384,11 +410,14 @@
             "refId": "A"
           }
         ],
-        "title": "Write Throughput",
+        "title": "Writes",
         "type": "stat"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "description": "",
         "fieldConfig": {
           "defaults": {
@@ -453,7 +482,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(irate(ceph_osd_op_r_out_bytes{cluster=~\"$cluster\", }[5m]))",
             "format": "time_series",
             "instant": true,
@@ -463,11 +495,14 @@
             "refId": "A"
           }
         ],
-        "title": "Read Throughput",
+        "title": "Reads",
         "type": "stat"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "description": "",
         "fieldConfig": {
           "defaults": {
@@ -520,7 +555,10 @@
           {
             "aggregation": "Last",
             "alias": "All",
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "decimals": 2,
             "displayAliasType": "Always",
             "displayType": "Regular",
@@ -537,7 +575,10 @@
           {
             "aggregation": "Last",
             "alias": "In",
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "decimals": 2,
             "displayAliasType": "Always",
             "displayType": "Regular",
@@ -554,7 +595,10 @@
           {
             "aggregation": "Last",
             "alias": "Out",
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "decimals": 2,
             "displayAliasType": "Warning / Critical",
             "displayType": "Regular",
@@ -572,7 +616,10 @@
           {
             "aggregation": "Last",
             "alias": "Up",
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "decimals": 2,
             "displayAliasType": "Always",
             "displayType": "Regular",
@@ -589,7 +636,10 @@
           {
             "aggregation": "Last",
             "alias": "Down",
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "decimals": 2,
             "displayAliasType": "Warning / Critical",
             "displayType": "Regular",
@@ -609,7 +659,10 @@
         "type": "stat"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "description": "",
         "fieldConfig": {
           "defaults": {
@@ -662,7 +715,10 @@
           {
             "aggregation": "Last",
             "alias": "Active",
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "decimals": 2,
             "displayAliasType": "Always",
             "displayType": "Regular",
@@ -679,7 +735,10 @@
           {
             "aggregation": "Last",
             "alias": "Standby",
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "decimals": 2,
             "displayAliasType": "Always",
             "displayType": "Regular",
@@ -698,7 +757,10 @@
         "type": "stat"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "description": "",
         "fieldConfig": {
           "defaults": {
@@ -782,7 +844,10 @@
           {
             "aggregation": "Last",
             "alias": "Active",
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "decimals": 2,
             "displayAliasType": "Always",
             "displayType": "Regular",
@@ -799,7 +864,10 @@
           {
             "aggregation": "Last",
             "alias": "Standby",
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "decimals": 2,
             "displayAliasType": "Always",
             "displayType": "Regular",
@@ -818,7 +886,10 @@
         "type": "stat"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "description": "",
         "fieldConfig": {
           "defaults": {
@@ -884,7 +955,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "ceph_cluster_total_used_bytes{cluster=~\"$cluster\", }",
             "format": "time_series",
             "instant": true,
@@ -897,7 +971,10 @@
         "type": "stat"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "description": "",
         "fieldConfig": {
           "defaults": {
@@ -955,7 +1032,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(irate(ceph_osd_op_w{cluster=~\"$cluster\", }[1m]))",
             "format": "time_series",
             "instant": true,
@@ -968,7 +1048,10 @@
         "type": "stat"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "description": "",
         "fieldConfig": {
           "defaults": {
@@ -1034,7 +1117,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(irate(ceph_osd_op_r{cluster=~\"$cluster\", }[1m]))",
             "format": "time_series",
             "instant": true,
@@ -1047,7 +1133,10 @@
         "type": "stat"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "description": "",
         "fieldConfig": {
           "defaults": {
@@ -1100,7 +1189,10 @@
           {
             "aggregation": "Last",
             "alias": "In Quorum",
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "decimals": 2,
             "displayAliasType": "Always",
             "displayType": "Regular",
@@ -1117,7 +1209,10 @@
             "aggregation": "Last",
             "alias": "Total",
             "crit": 1,
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "decimals": 2,
             "displayAliasType": "Always",
             "displayType": "Regular",
@@ -1135,7 +1230,10 @@
             "aggregation": "Last",
             "alias": "MONs out of Quorum",
             "crit": 1.6,
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "decimals": 2,
             "displayAliasType": "Warning / Critical",
             "displayType": "Annotation",
@@ -1202,7 +1300,10 @@
         "type": "alertlist"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -1329,7 +1430,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "ceph_cluster_total_bytes{cluster=~\"$cluster\", }",
             "format": "time_series",
             "instant": false,
@@ -1341,7 +1445,10 @@
             "step": 300
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "ceph_cluster_total_used_bytes{cluster=~\"$cluster\", }",
             "format": "time_series",
             "instant": false,
@@ -1357,7 +1464,10 @@
         "type": "timeseries"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -1443,7 +1553,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(irate(ceph_osd_op_w_in_bytes{cluster=~\"$cluster\", }[5m]))",
             "format": "time_series",
             "interval": "$interval",
@@ -1454,7 +1567,10 @@
             "step": 300
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(irate(ceph_osd_op_r_out_bytes{cluster=~\"$cluster\", }[5m]))",
             "format": "time_series",
             "interval": "$interval",
@@ -1469,7 +1585,10 @@
         "type": "timeseries"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -1555,7 +1674,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(irate(ceph_osd_op_w{cluster=~\"$cluster\", }[1m]))",
             "format": "time_series",
             "interval": "$interval",
@@ -1566,7 +1688,10 @@
             "step": 300
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(irate(ceph_osd_op_r{cluster=~\"$cluster\", }[1m]))",
             "format": "time_series",
             "interval": "$interval",
@@ -1581,7 +1706,10 @@
         "type": "timeseries"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -1662,7 +1790,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "(ceph_pool_bytes_used{cluster=~\"$cluster\", }) *on (pool_id) group_left(name)(ceph_pool_metadata{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -1676,7 +1807,10 @@
         "type": "timeseries"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -1769,7 +1903,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "(ceph_pool_stored_raw{cluster=~\"$cluster\", }) *on (pool_id) group_left(name)(ceph_pool_metadata{cluster=~\"$cluster\", })",
             "format": "time_series",
             "hide": false,
@@ -1785,7 +1922,10 @@
         "type": "timeseries"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -1866,7 +2006,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "(ceph_pool_quota_objects{cluster=~\"$cluster\", }) *on (pool_id) group_left(name)(ceph_pool_metadata{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "",
@@ -1880,7 +2023,10 @@
         "type": "timeseries"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -1961,7 +2107,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "(ceph_pool_quota_bytes{cluster=~\"$cluster\", }) *on (pool_id) group_left(name)(ceph_pool_metadata{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "",
@@ -1975,7 +2124,10 @@
         "type": "timeseries"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -2056,7 +2208,10 @@
         "pluginVersion": "11.5.2",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "(ceph_pool_objects{cluster=~\"$cluster\", }) * on (pool_id) group_left(name)(ceph_pool_metadata{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "",
@@ -2082,7 +2237,10 @@
         "type": "row"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -2173,7 +2331,10 @@
         "pluginVersion": "9.1.3",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pool_objects{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2188,7 +2349,10 @@
         "type": "timeseries"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -2281,7 +2445,10 @@
         "pluginVersion": "9.1.3",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_active{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2291,7 +2458,10 @@
             "refId": "A"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_clean{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2301,7 +2471,10 @@
             "refId": "B"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_peering{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2311,7 +2484,10 @@
             "refId": "C"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_degraded{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2322,7 +2498,10 @@
             "step": 300
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_stale{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2333,7 +2512,10 @@
             "step": 300
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_unclean_pgs{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2344,7 +2526,10 @@
             "step": 300
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_undersized{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2355,7 +2540,10 @@
             "step": 300
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_incomplete{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2365,7 +2553,10 @@
             "refId": "H"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_forced_backfill{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2375,7 +2566,10 @@
             "refId": "I"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_forced_recovery{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2385,7 +2579,10 @@
             "refId": "J"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_creating{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2395,7 +2592,10 @@
             "refId": "K"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_wait_backfill{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2405,7 +2605,10 @@
             "refId": "L"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_deep{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2415,7 +2618,10 @@
             "refId": "M"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_scrubbing{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2425,7 +2631,10 @@
             "refId": "N"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_recovering{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2435,7 +2644,10 @@
             "refId": "O"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_repair{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2445,7 +2657,10 @@
             "refId": "P"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_down{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2455,7 +2670,10 @@
             "refId": "Q"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_peered{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2465,7 +2683,10 @@
             "refId": "R"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_backfill{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2475,7 +2696,10 @@
             "refId": "S"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_remapped{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2485,7 +2709,10 @@
             "refId": "T"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_backfill_toofull{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2499,7 +2726,10 @@
         "type": "timeseries"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -2593,7 +2823,10 @@
         "pluginVersion": "9.1.3",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_degraded{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2604,7 +2837,10 @@
             "step": 300
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_stale{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2615,7 +2851,10 @@
             "step": 300
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(ceph_pg_undersized{cluster=~\"$cluster\", })",
             "format": "time_series",
             "interval": "$interval",
@@ -2630,7 +2869,10 @@
         "type": "timeseries"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -2705,7 +2947,10 @@
         "pluginVersion": "9.1.3",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "expr": "sum(irate(ceph_osd_recovery_ops{cluster=~\"$cluster\", }[$interval]))",
             "format": "time_series",
             "interval": "$interval",
@@ -2729,7 +2974,10 @@
         "id": 30,
         "panels": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "fieldConfig": {
               "defaults": {
                 "custom": {
@@ -2779,7 +3027,7 @@
                 "color": "rgba(255,0,255,0.7)"
               },
               "filterValues": {
-                "le": 1e-9
+                "le": 1e-09
               },
               "legend": {
                 "show": true
@@ -2802,7 +3050,10 @@
             "pluginVersion": "9.4.7",
             "targets": [
               {
-                "datasource": "$datasource",
+                "datasource": {
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
+                },
                 "expr": "ceph_osd_apply_latency_ms{cluster=~\"$cluster\", }",
                 "format": "time_series",
                 "instant": false,
@@ -2816,7 +3067,10 @@
             "type": "heatmap"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "fieldConfig": {
               "defaults": {
                 "custom": {
@@ -2865,7 +3119,7 @@
                 "color": "rgba(255,0,255,0.7)"
               },
               "filterValues": {
-                "le": 1e-9
+                "le": 1e-09
               },
               "legend": {
                 "show": true
@@ -2888,7 +3142,10 @@
             "pluginVersion": "9.4.7",
             "targets": [
               {
-                "datasource": "$datasource",
+                "datasource": {
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
+                },
                 "expr": "ceph_osd_commit_latency_ms{cluster=~\"$cluster\", }",
                 "format": "time_series",
                 "instant": false,
@@ -2902,7 +3159,10 @@
             "type": "heatmap"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "fieldConfig": {
               "defaults": {
                 "custom": {
@@ -2951,7 +3211,7 @@
                 "color": "rgba(255,0,255,0.7)"
               },
               "filterValues": {
-                "le": 1e-9
+                "le": 1e-09
               },
               "legend": {
                 "show": true
@@ -2975,8 +3235,11 @@
             "pluginVersion": "9.4.7",
             "targets": [
               {
-                "datasource": "$datasource",
-                "expr": "rate(ceph_osd_op_r_latency_sum{cluster=~\"$cluster\", }[5m]) / rate(ceph_osd_op_r_latency_count{cluster=~\"$cluster\", }[5m]) \u003e= 0",
+                "datasource": {
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
+                },
+                "expr": "rate(ceph_osd_op_r_latency_sum{cluster=~\"$cluster\", }[5m]) / rate(ceph_osd_op_r_latency_count{cluster=~\"$cluster\", }[5m]) >= 0",
                 "format": "time_series",
                 "instant": false,
                 "interval": "$interval",
@@ -2989,7 +3252,10 @@
             "type": "heatmap"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "fieldConfig": {
               "defaults": {
                 "custom": {
@@ -3038,7 +3304,7 @@
                 "color": "rgba(255,0,255,0.7)"
               },
               "filterValues": {
-                "le": 1e-9
+                "le": 1e-09
               },
               "legend": {
                 "show": true
@@ -3062,8 +3328,11 @@
             "pluginVersion": "9.4.7",
             "targets": [
               {
-                "datasource": "$datasource",
-                "expr": "rate(ceph_osd_op_w_latency_sum{cluster=~\"$cluster\", }[5m]) / rate(ceph_osd_op_w_latency_count{cluster=~\"$cluster\", }[5m]) \u003e= 0",
+                "datasource": {
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
+                },
+                "expr": "rate(ceph_osd_op_w_latency_sum{cluster=~\"$cluster\", }[5m]) / rate(ceph_osd_op_w_latency_count{cluster=~\"$cluster\", }[5m]) >= 0",
                 "format": "time_series",
                 "instant": false,
                 "interval": "$interval",
@@ -3076,7 +3345,10 @@
             "type": "heatmap"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "fieldConfig": {
               "defaults": {
                 "color": {
@@ -3151,16 +3423,22 @@
             "pluginVersion": "9.1.3",
             "targets": [
               {
-                "datasource": "$datasource",
-                "expr": "avg(rate(ceph_osd_op_r_latency_sum{cluster=~\"$cluster\", }[5m]) / rate(ceph_osd_op_r_latency_count{cluster=~\"$cluster\", }[5m]) \u003e= 0)",
+                "datasource": {
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
+                },
+                "expr": "avg(rate(ceph_osd_op_r_latency_sum{cluster=~\"$cluster\", }[5m]) / rate(ceph_osd_op_r_latency_count{cluster=~\"$cluster\", }[5m]) >= 0)",
                 "format": "time_series",
                 "intervalFactor": 1,
                 "legendFormat": "Read",
                 "refId": "A"
               },
               {
-                "datasource": "$datasource",
-                "expr": "avg(rate(ceph_osd_op_w_latency_sum{cluster=~\"$cluster\", }[5m]) / rate(ceph_osd_op_w_latency_count{cluster=~\"$cluster\", }[5m]) \u003e= 0)",
+                "datasource": {
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
+                },
+                "expr": "avg(rate(ceph_osd_op_w_latency_sum{cluster=~\"$cluster\", }[5m]) / rate(ceph_osd_op_w_latency_count{cluster=~\"$cluster\", }[5m]) >= 0)",
                 "format": "time_series",
                 "intervalFactor": 1,
                 "legendFormat": "Write",
@@ -3171,7 +3449,10 @@
             "type": "timeseries"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "fieldConfig": {
               "defaults": {
                 "color": {
@@ -3249,7 +3530,10 @@
             "pluginVersion": "9.1.3",
             "targets": [
               {
-                "datasource": "$datasource",
+                "datasource": {
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
+                },
                 "expr": "avg(ceph_osd_apply_latency_ms{cluster=~\"$cluster\", })",
                 "format": "time_series",
                 "interval": "$interval",
@@ -3260,7 +3544,10 @@
                 "step": 4
               },
               {
-                "datasource": "$datasource",
+                "datasource": {
+                  "type": "victoriametrics-metrics-datasource",
+                  "uid": "${datasource}"
+                },
                 "expr": "avg(ceph_osd_commit_latency_ms{cluster=~\"$cluster\", })",
                 "format": "time_series",
                 "interval": "$interval",
@@ -3292,7 +3579,10 @@
         "type": "row"
       },
       {
-        "datasource": "$datasource",
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
         "fieldConfig": {
           "defaults": {
             "custom": {
@@ -3350,7 +3640,10 @@
         "pluginVersion": "9.4.7",
         "targets": [
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "exemplar": false,
             "expr": "count by (ceph_version)(ceph_osd_metadata{cluster=~\"$cluster\", })",
             "format": "table",
@@ -3363,7 +3656,10 @@
             "refId": "A"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "exemplar": false,
             "expr": "count by (ceph_version)(ceph_mon_metadata{cluster=~\"$cluster\", })",
             "format": "table",
@@ -3376,7 +3672,10 @@
             "refId": "B"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "exemplar": false,
             "expr": "count by (ceph_version)(ceph_mds_metadata{cluster=~\"$cluster\", })",
             "format": "table",
@@ -3388,7 +3687,10 @@
             "refId": "C"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "exemplar": false,
             "expr": "count by (ceph_version)(ceph_rgw_metadata{cluster=~\"$cluster\", })",
             "format": "table",
@@ -3401,7 +3703,10 @@
             "refId": "D"
           },
           {
-            "datasource": "$datasource",
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
             "exemplar": false,
             "expr": "count by (ceph_version)(ceph_mgr_metadata{cluster=~\"$cluster\", })",
             "format": "table",
@@ -3444,6 +3749,7 @@
     "refresh": "1m",
     "schemaVersion": 40,
     "tags": [
+      "ceph",
       "ceph-mixin"
     ],
     "templating": {
@@ -3453,7 +3759,9 @@
             "text": "metrics",
             "value": "fe6cssq0m2v40d"
           },
-          "label": "Data Source",
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
           "name": "datasource",
           "options": [],
           "query": "victoriametrics-metrics-datasource",
@@ -3466,7 +3774,10 @@
             "text": "",
             "value": ""
           },
-          "datasource": "$datasource",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "includeAll": false,
           "label": "cluster",
           "name": "cluster",
@@ -3475,7 +3786,8 @@
           "refresh": 1,
           "regex": "(.*)",
           "sort": 1,
-          "type": "query"
+          "type": "query",
+          "hide": 2
         },
         {
           "auto": true,
@@ -3565,8 +3877,8 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "",
-    "title": "Ceph Cluster - Advanced",
+    "timezone": "browser",
+    "title": "Ceph Cluster (Advanced)",
     "weekStart": ""
   }
 }

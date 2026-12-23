@@ -21,7 +21,7 @@
           "enable": true,
           "hide": true,
           "iconColor": "rgba(0, 211, 255, 1)",
-          "name": "Annotations \u0026 Alerts",
+          "name": "Annotations & Alerts",
           "showIn": 0,
           "tags": [],
           "type": "dashboard"
@@ -30,16 +30,18 @@
     },
     "editable": true,
     "fiscalYearStartMonth": 0,
-    "graphTooltip": 0,
+    "graphTooltip": 1,
     "links": [
       {
         "asDropdown": true,
         "icon": "external link",
         "includeVars": true,
         "keepTime": true,
-        "tags": [],
+        "tags": [
+          "ceph"
+        ],
         "targetBlank": false,
-        "title": "Browse Dashboards",
+        "title": "Ceph",
         "tooltip": "",
         "type": "dashboards",
         "url": ""
@@ -61,7 +63,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -135,7 +138,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(rate(ceph_objecter_op_r{ceph_daemon=~\"($mds_servers).*\", cluster=~\"$cluster\", }[$__rate_interval]))",
             "format": "time_series",
@@ -145,7 +149,8 @@
           },
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "sum(rate(ceph_objecter_op_w{ceph_daemon=~\"($mds_servers).*\", cluster=~\"$cluster\", }[$__rate_interval]))",
             "format": "time_series",
@@ -159,7 +164,8 @@
       },
       {
         "datasource": {
-          "uid": "$datasource"
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
         },
         "fieldConfig": {
           "defaults": {
@@ -233,7 +239,8 @@
         "targets": [
           {
             "datasource": {
-              "uid": "$datasource"
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
             },
             "expr": "ceph_mds_server_handle_client_request{ceph_daemon=~\"($mds_servers).*\", cluster=~\"$cluster\", }",
             "format": "time_series",
@@ -250,6 +257,7 @@
     "refresh": "30s",
     "schemaVersion": 40,
     "tags": [
+      "ceph",
       "ceph-mixin"
     ],
     "templating": {
@@ -259,7 +267,9 @@
             "text": "metrics",
             "value": "fe6cssq0m2v40d"
           },
-          "label": "Data Source",
+          "hide": 2,
+          "includeAll": false,
+          "label": "Data source",
           "name": "datasource",
           "options": [],
           "query": "victoriametrics-metrics-datasource",
@@ -272,7 +282,10 @@
             "text": "",
             "value": ""
           },
-          "datasource": "$datasource",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "includeAll": false,
           "label": "cluster",
           "name": "cluster",
@@ -281,14 +294,18 @@
           "refresh": 1,
           "regex": "(.*)",
           "sort": 1,
-          "type": "query"
+          "type": "query",
+          "hide": 2
         },
         {
           "current": {
             "text": "All",
             "value": "$__all"
           },
-          "datasource": "$datasource",
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
           "includeAll": true,
           "label": "MDS Server",
           "name": "mds_servers",
@@ -306,8 +323,9 @@
       "to": "now"
     },
     "timepicker": {},
-    "timezone": "",
-    "title": "MDS Performance",
-    "weekStart": ""
+    "timezone": "browser",
+    "title": "Ceph MDS (CephFS)",
+    "weekStart": "",
+    "description": "CephFS metadata server request load."
   }
 }
