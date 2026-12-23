@@ -167,12 +167,12 @@ const bambuddy = new AppPlus(app, `${name}-app`, {
         "bambuddy users": "Operators",
       }),
     ),
-    // Off because autologin can't be remembered: it redirects before the login
-    // page's "Remember me" box is ever read, so the token only goes to
-    // sessionStorage and closing the tab (or the iOS home screen app) signs you
-    // out, whatever the session lifetime setting says. Turn it back on once
-    // upstream's autologin effect in LoginPage.tsx sets auth_remember_me.
-    BAMBUDDY_OIDC_AUTOLOGIN: EnvValue.fromValue("false"),
+    // Autologin redirects before the login page's "Remember me" box can be
+    // ticked, so without the second flag the token only lives in sessionStorage
+    // and closing the tab (or the iOS home screen app) signs you out. Needs
+    // Bambuddy 1.4.1 or newer.
+    BAMBUDDY_OIDC_AUTOLOGIN: EnvValue.fromValue("true"),
+    BAMBUDDY_OIDC_AUTOLOGIN_REMEMBER: EnvValue.fromValue("true"),
   },
   // The entrypoint chowns /app/data and /app/logs and gosus to 1000 when
   // started as root, and execs the app directly otherwise. The virtual printer

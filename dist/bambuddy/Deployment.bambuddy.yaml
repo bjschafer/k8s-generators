@@ -66,7 +66,9 @@ spec:
             - name: BAMBUDDY_OIDC_GROUP_MAPPING
               value: '{"bambuddy admins":"Administrators","bambuddy users":"Operators"}'
             - name: BAMBUDDY_OIDC_AUTOLOGIN
-              value: "false"
+              value: "true"
+            - name: BAMBUDDY_OIDC_AUTOLOGIN_REMEMBER
+              value: "true"
           image: ghcr.io/maziggy/bambuddy:latest
           imagePullPolicy: IfNotPresent
           livenessProbe:
