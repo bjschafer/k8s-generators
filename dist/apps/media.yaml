@@ -43,6 +43,14 @@ spec:
           commonUpdateSettings:
             updateStrategy: digest
           imageName: ghcr.io/rclone/rclone:latest
+        - alias: qbittorrent
+          commonUpdateSettings:
+            updateStrategy: digest
+          imageName: ghcr.io/linuxserver/qbittorrent:latest
+        - alias: gluetun
+          commonUpdateSettings:
+            updateStrategy: digest
+          imageName: ghcr.io/qdm12/gluetun:v3
         - alias: checkrr
           commonUpdateSettings:
             updateStrategy: digest

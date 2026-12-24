@@ -19,6 +19,7 @@ import { basename } from "../../lib/util";
 import { CHECKRR_IMAGE, Checkrr } from "./checkrr";
 import { KOMETA_IMAGE, Kometa } from "./kometa";
 import { NAVIDROME_IMAGE, Navidrome } from "./navidrome";
+import { GLUETUN_IMAGE, QBITTORRENT_IMAGE, QBittorrent } from "./qbittorrent";
 import { SEEDBOX_PULL_IMAGE, SeedboxPull } from "./seedbox-pull";
 
 export const namespace = basename(__dirname);
@@ -260,6 +261,7 @@ class MediaCert extends Chart {
         dnsNames: [
           "music.cmdcentral.xyz",
           "navidrome.cmdcentral.xyz",
+          "qbittorrent.cmdcentral.xyz",
           ...mediaApps.toSorted().map((props): string => {
             return `${props.name}.cmdcentral.xyz`;
           }),
@@ -277,6 +279,10 @@ new Checkrr(app, "checkrr", {
   movies: nfsVols.Get("nfs-media-videos-movies"),
   schedule: "0 4 * * *",
   reacquire: true,
+});
+new QBittorrent(app, "qbittorrent", {
+  downloads: nfsVols.Get("nfs-media-downloads"),
+  ingressSecret: ingressSecret,
 });
 new SeedboxPull(app, "seedbox-pull", {
   downloads: nfsVols.Get("nfs-media-downloads"),
@@ -342,7 +348,7 @@ NewArgoApp("media", {
   recurse: true,
   autoUpdate: {
     // Derived from every image this app actually deploys, rather than from
-    // `mediaApps` plus a hand-maintained tail. navidrome, kometa,
+    // `mediaApps` plus a hand-maintained tail. navidrome, kometa, qbittorrent,
     // seedbox-pull and checkrr are each constructed outside that array, and only navidrome
     // was ever restated here -- so kometa sat unwatched for as long as it has
     // existed.
@@ -350,6 +356,8 @@ NewArgoApp("media", {
       NAVIDROME_IMAGE,
       KOMETA_IMAGE,
       SEEDBOX_PULL_IMAGE,
+      QBITTORRENT_IMAGE,
+      GLUETUN_IMAGE,
       CHECKRR_IMAGE,
       ...mediaApps.map((mediaApp) => mediaApp.image),
     ].map(function (image): ArgoUpdaterImageProps {

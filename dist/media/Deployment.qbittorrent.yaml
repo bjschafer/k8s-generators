@@ -1,0 +1,201 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/instance: media
+    app.kubernetes.io/name: qbittorrent
+  name: qbittorrent
+  namespace: media
+spec:
+  minReadySeconds: 0
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      cdk8s.io/metadata.addr: qbittorrent-deployment-c81c333f
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        checksum/config: 2b9c4bce05c76fc36fb37365fa6e616c12643a8b7c4afef3ba26a55fef5ad2a1
+      labels:
+        app.kubernetes.io/instance: media
+        app.kubernetes.io/name: qbittorrent
+        cdk8s.io/metadata.addr: qbittorrent-deployment-c81c333f
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: TZ
+              value: America/Chicago
+            - name: PUID
+              value: "8675309"
+            - name: PGID
+              value: "8675309"
+            - name: WEBUI_PORT
+              value: "8080"
+            - name: TORRENTING_PORT
+              valueFrom:
+                secretKeyRef:
+                  key: FIREWALL_VPN_INPUT_PORTS
+                  name: qbittorrent-vpn
+          image: ghcr.io/linuxserver/qbittorrent:latest
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 60
+            tcpSocket:
+              port: 8080
+          name: qbittorrent
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            failureThreshold: 3
+            tcpSocket:
+              port: 8080
+          resources:
+            limits:
+              memory: 2048Mi
+            requests:
+              cpu: 250m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /config
+              name: pvc-qbittorrent
+            - mountPath: /downloads
+              name: pvc-nfs-media-downloads
+      dnsConfig:
+        nameservers:
+          - 127.0.0.1
+      dnsPolicy: None
+      enableServiceLinks: false
+      hostNetwork: false
+      initContainers:
+        - command:
+            - python3
+            - /scripts/config.py
+          env:
+            - name: WEBUI_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: WEBUI_PASSWORD
+                  name: qbittorrent-webui
+          image: ghcr.io/linuxserver/qbittorrent:latest
+          imagePullPolicy: IfNotPresent
+          name: config
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /config
+              name: pvc-qbittorrent
+            - mountPath: /scripts
+              name: configmap-qbittorrent
+        - env:
+            - name: WIREGUARD_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: WIREGUARD_PRIVATE_KEY
+                  name: qbittorrent-vpn
+            - name: WIREGUARD_PRESHARED_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: WIREGUARD_PRESHARED_KEY
+                  name: qbittorrent-vpn
+            - name: WIREGUARD_ADDRESSES
+              valueFrom:
+                secretKeyRef:
+                  key: WIREGUARD_ADDRESSES
+                  name: qbittorrent-vpn
+            - name: FIREWALL_VPN_INPUT_PORTS
+              valueFrom:
+                secretKeyRef:
+                  key: FIREWALL_VPN_INPUT_PORTS
+                  name: qbittorrent-vpn
+            - name: VPN_SERVICE_PROVIDER
+              value: airvpn
+            - name: VPN_TYPE
+              value: wireguard
+            - name: WIREGUARD_ENDPOINT_PORT
+              value: "1637"
+            - name: SERVER_COUNTRIES
+              value: United States
+            - name: FIREWALL_INPUT_PORTS
+              value: "8080"
+            - name: TZ
+              value: America/Chicago
+          image: ghcr.io/qdm12/gluetun:v3
+          imagePullPolicy: IfNotPresent
+          name: gluetun
+          readinessProbe:
+            exec:
+              command:
+                - /gluetun-entrypoint
+                - healthcheck
+            failureThreshold: 3
+            periodSeconds: 5
+            timeoutSeconds: 5
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          restartPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              add:
+                - NET_ADMIN
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+            seccompProfile:
+              type: RuntimeDefault
+          startupProbe:
+            exec:
+              command:
+                - /gluetun-entrypoint
+                - healthcheck
+            failureThreshold: 60
+            periodSeconds: 5
+            timeoutSeconds: 5
+      restartPolicy: Always
+      securityContext:
+        fsGroupChangePolicy: Always
+        runAsNonRoot: false
+      setHostnameAsFQDN: false
+      shareProcessNamespace: false
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: pvc-qbittorrent
+          persistentVolumeClaim:
+            claimName: qbittorrent
+            readOnly: false
+        - name: pvc-nfs-media-downloads
+          persistentVolumeClaim:
+            claimName: nfs-media-downloads
+            readOnly: false
+        - configMap:
+            name: qbittorrent
+          name: configmap-qbittorrent

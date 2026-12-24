@@ -9,6 +9,7 @@ spec:
   dnsNames:
     - music.cmdcentral.xyz
     - navidrome.cmdcentral.xyz
+    - qbittorrent.cmdcentral.xyz
     - sonarr.cmdcentral.xyz
     - radarr.cmdcentral.xyz
     - lidarr.cmdcentral.xyz

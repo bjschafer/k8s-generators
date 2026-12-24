@@ -1,6 +1,7 @@
 resources:
   - Certificate.media-tls.yaml
   - ConfigMap.kometa-config.yaml
+  - ConfigMap.qbittorrent.yaml
   - ConfigMap.seedbox-pull.yaml
   - CronJob.kometa.yaml
   - CronJob.seedbox-pull.yaml
@@ -9,6 +10,7 @@ resources:
   - Deployment.lidarr.yaml
   - Deployment.navidrome.yaml
   - Deployment.prowlarr.yaml
+  - Deployment.qbittorrent.yaml
   - Deployment.radarr.yaml
   - Deployment.sabnzbd.yaml
   - Deployment.sonarr.yaml
@@ -16,6 +18,8 @@ resources:
   - ExternalSecret.kometa-secrets.yaml
   - ExternalSecret.lidarr-api.yaml
   - ExternalSecret.navidrome-lastfm.yaml
+  - ExternalSecret.qbittorrent-vpn.yaml
+  - ExternalSecret.qbittorrent-webui.yaml
   - ExternalSecret.radarr-api.yaml
   - ExternalSecret.sabnzbd-api.yaml
   - ExternalSecret.seedbox-pull-secrets.yaml
@@ -24,10 +28,13 @@ resources:
   - Ingress.cleanuparr.yaml
   - Ingress.lidarr.yaml
   - Ingress.prowlarr.yaml
+  - Ingress.qbittorrent.yaml
   - Ingress.radarr.yaml
   - Ingress.sabnzbd.yaml
   - Ingress.sonarr.yaml
   - IngressRoute.navidrome.yaml
+  - NetworkPolicy.qbittorrent.yaml
+  - Password.qbittorrent-webui-webui-password.yaml
   - PersistentVolume.nfs-media-downloads.yaml
   - PersistentVolume.nfs-media-music.yaml
   - PersistentVolume.nfs-media-videos-movies.yaml
@@ -42,6 +49,7 @@ resources:
   - PersistentVolumeClaim.nfs-media-videos-movies.yaml
   - PersistentVolumeClaim.nfs-media-videos-tvshows.yaml
   - PersistentVolumeClaim.prowlarr.yaml
+  - PersistentVolumeClaim.qbittorrent.yaml
   - PersistentVolumeClaim.radarr.yaml
   - PersistentVolumeClaim.sabnzbd.yaml
   - PersistentVolumeClaim.sonarr.yaml
@@ -50,6 +58,7 @@ resources:
   - Service.lidarr.yaml
   - Service.navidrome.yaml
   - Service.prowlarr.yaml
+  - Service.qbittorrent.yaml
   - Service.radarr.yaml
   - Service.sabnzbd.yaml
   - Service.sonarr.yaml
