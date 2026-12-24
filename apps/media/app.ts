@@ -20,7 +20,6 @@ import { CHECKRR_IMAGE, Checkrr } from "./checkrr";
 import { KOMETA_IMAGE, Kometa } from "./kometa";
 import { NAVIDROME_IMAGE, Navidrome } from "./navidrome";
 import { GLUETUN_IMAGE, QBITTORRENT_IMAGE, QBittorrent } from "./qbittorrent";
-import { SEEDBOX_PULL_IMAGE, SeedboxPull } from "./seedbox-pull";
 
 export const namespace = basename(__dirname);
 const app = new App(DEFAULT_APP_PROPS(namespace));
@@ -284,11 +283,6 @@ new QBittorrent(app, "qbittorrent", {
   downloads: nfsVols.Get("nfs-media-downloads"),
   ingressSecret: ingressSecret,
 });
-new SeedboxPull(app, "seedbox-pull", {
-  downloads: nfsVols.Get("nfs-media-downloads"),
-  destDir: "sync",
-  prune: true,
-});
 
 new Alert(app, "alerts", {
   name: "media",
@@ -296,7 +290,7 @@ new Alert(app, "alerts", {
     {
       alert: "ArrDownloadClientUnavailable",
       // Replaces the *arrs' own "On Health Issue" notifications, which fire on every
-      // seedbox/WAN blip. Over 30 days every episode cleared within 6 minutes.
+      // VPN/WAN blip. Over 30 days every episode cleared within 6 minutes.
       // Aggregated away from `message`: it embeds the exception text, which changes
       // mid-outage and would restart the `for` clock.
       expr: `max by (job) ({__name__=~"(sonarr|radarr|lidarr)_system_health_issues", source="DownloadClientCheck"}) == 1`,
@@ -348,14 +342,13 @@ NewArgoApp("media", {
   recurse: true,
   autoUpdate: {
     // Derived from every image this app actually deploys, rather than from
-    // `mediaApps` plus a hand-maintained tail. navidrome, kometa, qbittorrent,
-    // seedbox-pull and checkrr are each constructed outside that array, and only navidrome
+    // `mediaApps` plus a hand-maintained tail. navidrome, kometa, qbittorrent
+    // and checkrr are each constructed outside that array, and only navidrome
     // was ever restated here -- so kometa sat unwatched for as long as it has
     // existed.
     images: [
       NAVIDROME_IMAGE,
       KOMETA_IMAGE,
-      SEEDBOX_PULL_IMAGE,
       QBITTORRENT_IMAGE,
       GLUETUN_IMAGE,
       CHECKRR_IMAGE,

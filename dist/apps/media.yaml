@@ -39,10 +39,6 @@ spec:
           commonUpdateSettings:
             updateStrategy: digest
           imageName: kometateam/kometa:latest
-        - alias: rclone
-          commonUpdateSettings:
-            updateStrategy: digest
-          imageName: ghcr.io/rclone/rclone:latest
         - alias: qbittorrent
           commonUpdateSettings:
             updateStrategy: digest

@@ -2,9 +2,7 @@ resources:
   - Certificate.media-tls.yaml
   - ConfigMap.kometa-config.yaml
   - ConfigMap.qbittorrent.yaml
-  - ConfigMap.seedbox-pull.yaml
   - CronJob.kometa.yaml
-  - CronJob.seedbox-pull.yaml
   - Deployment.checkrr.yaml
   - Deployment.cleanuparr.yaml
   - Deployment.lidarr.yaml
@@ -22,7 +20,6 @@ resources:
   - ExternalSecret.qbittorrent-webui.yaml
   - ExternalSecret.radarr-api.yaml
   - ExternalSecret.sabnzbd-api.yaml
-  - ExternalSecret.seedbox-pull-secrets.yaml
   - ExternalSecret.sonarr-api.yaml
   - Ingress.checkrr.yaml
   - Ingress.cleanuparr.yaml
