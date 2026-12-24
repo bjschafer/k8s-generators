@@ -231,6 +231,16 @@ export class QBittorrent extends Chart {
             ports: [NetworkPolicyPort.tcp(port)],
           },
           {
+            // Book requests are sent here as a download client.
+            peer: Pods.select(this, "bookorbit-pods", {
+              namespaces: Namespaces.select(this, "bookorbit-ns", {
+                labels: { "kubernetes.io/metadata.name": "bookorbit" },
+              }),
+              labels: { "app.kubernetes.io/name": "bookorbit" },
+            }),
+            ports: [NetworkPolicyPort.tcp(port)],
+          },
+          {
             peer: Pods.select(this, "traefik-pods", {
               namespaces: Namespaces.select(this, "traefik-ns", {
                 labels: { "kubernetes.io/metadata.name": "kube-system" },
