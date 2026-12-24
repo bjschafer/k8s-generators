@@ -107,5 +107,5 @@ spec:
   schedule: "*/5 * * * *"
   startingDeadlineSeconds: 300
   successfulJobsHistoryLimit: 1
-  suspend: false
+  suspend: true
   timeZone: America/Chicago

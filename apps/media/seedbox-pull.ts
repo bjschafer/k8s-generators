@@ -86,6 +86,9 @@ export class SeedboxPull extends Chart {
       },
       schedule: Cron.schedule({ minute: "*/5" }),
       timeZone: TZ,
+      // Superseded by qbittorrent.ts. Kept only until the *arrs have imported a
+      // download from there, then this whole construct goes.
+      suspend: true,
       concurrencyPolicy: ConcurrencyPolicy.FORBID,
       // The first pull runs for hours at 100Mbit. Without a deadline the
       // controller counts every slot missed meanwhile, and past 100 it stops
