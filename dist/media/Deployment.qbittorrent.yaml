@@ -111,7 +111,14 @@ spec:
               name: pvc-qbittorrent
             - mountPath: /scripts
               name: configmap-qbittorrent
-        - env:
+        - command:
+            - /bin/sh
+            - -c
+            - |-
+              while ip rule del table 51820 2>/dev/null; do :; done
+              while ip -6 rule del table 51820 2>/dev/null; do :; done
+              exec /gluetun-entrypoint
+          env:
             - name: WIREGUARD_PRIVATE_KEY
               valueFrom:
                 secretKeyRef:

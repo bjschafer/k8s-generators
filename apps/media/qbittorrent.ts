@@ -148,6 +148,19 @@ export class QBittorrent extends Chart {
           // Native sidecar: qBittorrent isn't started until the startup probe
           // passes, i.e. until the firewall and tunnel are both up.
           restartPolicy: ContainerRestartPolicy.ALWAYS,
+          // The pod's netns outlives this container, and gluetun fails for good on
+          // routing rules left by a crashed predecessor. Clearing them can't leak:
+          // the firewall's DROP policy is still in place.
+          // https://github.com/qdm12/gluetun-wiki/blob/main/setup/advanced/kubernetes.md
+          command: [
+            "/bin/sh",
+            "-c",
+            [
+              "while ip rule del table 51820 2>/dev/null; do :; done",
+              "while ip -6 rule del table 51820 2>/dev/null; do :; done",
+              "exec /gluetun-entrypoint",
+            ].join("\n"),
+          ],
           envVariables: {
             ...vpn.toEnvValues(),
             VPN_SERVICE_PROVIDER: EnvValue.fromValue("airvpn"),
