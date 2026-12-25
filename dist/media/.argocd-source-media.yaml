@@ -13,5 +13,5 @@ kustomize:
   - ghcr.io/rclone/rclone:latest@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
   - docker.io/aetaric/checkrr:latest@sha256:c817e081e9397c240e5b13b09363fe26c9f94248489d3b4f0279e67495b1f12e
   - ghcr.io/cleanuparr/cleanuparr:latest@sha256:0280612b25c544389bd48e9c2ee638f5c64b4ee64d9670c43dc4f83b398c7cb8
-  - ghcr.io/linuxserver/qbittorrent:latest@sha256:af8cc154ff9011302b023e3e9b62366e6c5abaadacb9cbb18b8c346a2802835e
+  - ghcr.io/linuxserver/qbittorrent:latest@sha256:9bcd82a33cb07a1e22b132f3cc68bb3ac999442da8bed17728d5cf1f4b3eb5af
   - ghcr.io/qdm12/gluetun:v3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027
