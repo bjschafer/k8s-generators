@@ -81,6 +81,37 @@ export function addAlerts(scope: Construct, id: string): void {
     ],
   });
 
+  // Bambuddy charges a print to Spoolman once, when it ends, and never retries:
+  // report_usage() deletes its tracking row before it contacts Spoolman. A charge
+  // that fails, or whose slot has no spool, only leaves a log line. Read against
+  // backend/app/services/spoolman_tracking.py, 2026-12-25.
+  //
+  // Every event is logged in two formats, so the `LEVEL:logger:` prefix picks one.
+  // It also keeps vmalert's echo of this query from matching (see
+  // ContainerCpuArchUnsupported). `detail` is the rest of the line because each
+  // message names something different: spool id, grams, or only the archive id.
+  //
+  // Phrases have to start on a word boundary, and "Failed to"/"failed to" differ
+  // in case, hence "usage for spool". Splits under 1 g are skipped as noise.
+  // Not covered: outside a tray split, a slot with no spool is only logged at DEBUG.
+  new Alert(scope, `${id}-bambuddy`, {
+    name: "bambuddy",
+    logs: true,
+    rules: [
+      {
+        alert: "BambuddySpoolmanUsageLost",
+        expr: `_time:6h kubernetes.pod_namespace:bambuddy _msg:~"^(INFO|WARNING|ERROR):backend[.]app[.]" ("usage for spool" OR "use_spool" OR "for usage reporting" OR "for partial usage reporting" OR "Spoolman usage reporting failed" OR "Partial usage report failed" OR "Failed to store tracking data" OR "lost from split accounting" OR "has no Spoolman slot assignment") !_msg:~" 0[.][0-9]+g lost from" | extract "backend.app.<_>:<detail>" from _msg | stats by (detail) count(*) logs_count | filter logs_count:>0`,
+        for: "0m",
+        priority: PRIORITY.NORMAL,
+        annotations: {
+          summary: "Filament use missing from Spoolman: {{ $labels.detail }}",
+          description:
+            "Bambuddy won't retry this. If the message has no weight, get the grams from the print in https://bambuddy.cmdcentral.xyz/archives, then correct the spool in Spoolman by hand.",
+        },
+      },
+    ],
+  });
+
   // ledgermain (bjschafer/ledgermain #176): api.ledgermain.whizkid.dev is a
   // Workers custom domain, so it has no origin and the account's Cloudflare
   // notification policy (an *origin* error-rate alert) can never see it 5xx.
