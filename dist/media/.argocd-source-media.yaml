@@ -11,7 +11,7 @@ kustomize:
   - kometateam/kometa:latest@sha256:4e45d12ca8cb21b5a47a25917542dbb305fc0c76a366bc692ae9490da35d168d
   - ghcr.io/pedro-revez-silva/shelfarr:latest@sha256:a7afa12a4c0dd8befb96c83a11a6b7f9f90b95f55f066f6067e7a9d054279864
   - ghcr.io/rclone/rclone:latest@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
-  - docker.io/aetaric/checkrr:latest@sha256:c817e081e9397c240e5b13b09363fe26c9f94248489d3b4f0279e67495b1f12e
+  - docker.io/aetaric/checkrr:latest@sha256:912e42cd435163f94669419429ea8b49fb2a2482c02bf27df89b4860314cb4eb
   - ghcr.io/cleanuparr/cleanuparr:latest@sha256:0280612b25c544389bd48e9c2ee638f5c64b4ee64d9670c43dc4f83b398c7cb8
   - ghcr.io/linuxserver/qbittorrent:latest@sha256:9bcd82a33cb07a1e22b132f3cc68bb3ac999442da8bed17728d5cf1f4b3eb5af
   - ghcr.io/qdm12/gluetun:v3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027
