@@ -1,7 +1,8 @@
 # CNPGInstanceRestarted
 
-A Postgres container in the `postgres` namespace died and came back _in place_. CNPG's own rollouts and node drains
-recreate the pod instead (fresh restart counter, no alert), so if this fired, something killed it.
+A Postgres container in the `postgres` namespace died and came back _in place_, with a non-zero exit code. A planned
+switchover also restarts the old primary's container, but that one exits 0 and doesn't alert. So if this fired,
+something killed it.
 
 If it was a primary, every client lost its connections at once. Apps on that cluster probably logged a pile of
 connection errors, some restarted, and anything that was mid-write may have been left half-done.
@@ -47,6 +48,16 @@ Then check what's running on the new primary, in case whatever caused it is stil
 ```sh
 P=$(kubectl -n postgres get cluster <cluster> -o jsonpath='{.status.currentPrimary}')
 kubectl -n postgres exec $P -c postgres -- psql -X -c "select datname, usename, state, now()-query_start as running, left(query, 60) as query from pg_stat_activity where state <> 'idle' and pid <> pg_backend_pid() order by running desc nulls last limit 10"
+```
+
+Did a node just get drained or rebooted? CNPG moves the primary off a draining node, and that's normally about 15
+seconds of downtime. If it took longer, check that the operator and the `barman-cloud` plugin were both up, because the
+`-rw` service doesn't move without them:
+
+```sh
+mise run logs '_time:2h kubernetes.pod_name:kured* (Draining OR Uncordoning) | keep _time, _msg | sort by (_time)'
+mise run logs '_time:2h kubernetes.pod_name:cnpg-controller-manager* ("triggering a switchover" OR "Setting primary label" OR "Error loading plugins") | keep _time, _msg | sort by (_time) | limit 50'
+kubectl -n cnpg-system get pods -o wide
 ```
 
 ## Known causes

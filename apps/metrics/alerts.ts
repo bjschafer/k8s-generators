@@ -300,12 +300,15 @@ export function addAlerts(scope: Construct, id: string): void {
       },
       {
         alert: "CNPGInstanceRestarted",
-        // A Postgres container dying in place is always unplanned: CNPG's own rollouts and
-        // node drains recreate the pod, which starts a fresh counter at 0. The immich primary
-        // was failed over and killed two nights running (2026-12-16/17) with nothing paging,
-        // because the rest of the database group waits 5m and the failover took ~20s.
+        // A Postgres container dying in place is unplanned unless it exited 0. The immich
+        // primary was failed over and killed two nights running (2026-12-16/17) with nothing
+        // paging, because the rest of the database group waits 5m and the failover took ~20s.
         // `max without (instance)` for the same KSM-churn reason as KubernetesPodCrashLooping.
-        expr: `increase(max without (instance) (kube_pod_container_status_restarts_total{namespace="postgres", container="postgres"})[10m:1m]) > 0`,
+        //
+        // Exit 0 is CNPG demoting a primary on purpose: the old one shuts down cleanly and
+        // its container restarts as a replica, which a kured drain triggers (2026-12-25).
+        // Over 30 days this took the rule from 13 firings to 5, keeping both nights above.
+        expr: `increase(max without (instance) (kube_pod_container_status_restarts_total{namespace="postgres", container="postgres"})[10m:1m]) > 0 and on (namespace, pod, container) max by (namespace, pod, container) (kube_pod_container_status_last_terminated_exitcode{namespace="postgres", container="postgres"}) != 0`,
         for: "0m",
         priority: PRIORITY.NORMAL,
         annotations: {
@@ -861,7 +864,14 @@ export function addAlerts(scope: Construct, id: string): void {
         // a KSM rollout on 2026-08-02 fired 49 phantom alerts that way. Aggregating the label off
         // first keeps the series stable across KSM churn, unlike an `offset` guard which would go
         // blind for a full window after each rollout.
-        expr: "increase(max without (instance) (kube_pod_container_status_restarts_total)[15m:1m]) > 3",
+        //
+        // The readiness half drops pods that already recovered. An app that exits while its
+        // database is away restarts 4+ times in a minute or two, and those restarts then stay
+        // in the 15m window long after it is healthy: all six firings on 2026-12-25 came
+        // minutes after the pod was back. A real loop is unready for most of its backoff, so
+        // 3m bridges the moments it is up. Backtested over 30 days: 11 firings down to 2, both
+        // real loops.
+        expr: "increase(max without (instance) (kube_pod_container_status_restarts_total)[15m:1m]) > 3 and on (namespace, pod, container) min_over_time((min by (namespace, pod, container) (kube_pod_container_status_ready))[3m:1m]) == 0",
         for: "5m",
         priority: PRIORITY.NORMAL,
         annotations: {

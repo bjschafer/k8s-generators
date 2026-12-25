@@ -50,7 +50,7 @@ spec:
                 LABELS = {{ $labels }}
             runbook_url: https://github.com/bjschafer/k8s-generators/blob/main/docs/runbooks/CNPGInstanceRestarted.md
             summary: CNPG instance {{ $labels.pod }} restarted
-          expr: increase(max without (instance) (kube_pod_container_status_restarts_total{namespace="postgres", container="postgres"})[10m:1m]) > 0
+          expr: increase(max without (instance) (kube_pod_container_status_restarts_total{namespace="postgres", container="postgres"})[10m:1m]) > 0 and on (namespace, pod, container) max by (namespace, pod, container) (kube_pod_container_status_last_terminated_exitcode{namespace="postgres", container="postgres"}) != 0
           for: 0m
           labels:
             priority: "0"
