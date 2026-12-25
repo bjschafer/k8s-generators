@@ -97,6 +97,7 @@ spec:
             defaultMode: 420
             optional: true
             secretName: cnpg-webhook-cert
+      priorityClassName: homelab-critical
       affinity:
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:

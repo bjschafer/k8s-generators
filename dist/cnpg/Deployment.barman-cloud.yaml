@@ -70,6 +70,7 @@ spec:
         - name: client
           secret:
             secretName: barman-cloud-client-tls
+      priorityClassName: homelab-critical
       affinity:
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:

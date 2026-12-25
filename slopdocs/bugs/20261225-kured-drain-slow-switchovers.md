@@ -23,9 +23,11 @@ Times CST. Related: `20261217-immich-cnpg-failover.md` (different cause, same al
 
 ## Fixes
 - `apps/cnpg`: 2 replicas each of operator and barman-cloud, required anti-affinity. barman-cloud only supports >1
-  since v0.16.0 (plugin-barman-cloud#1105); before that the non-leader never went Ready.
+  since v0.16.0 (plugin-barman-cloud#1105); before that the non-leader never went Ready. Both are `homelab-critical`:
+  required anti-affinity leaves prod few eligible nodes, and rolling it out preempted an operator pod on work-04.
 - `apps/postgres`: prod `podAntiAffinityType: required`. All three instances had ended up on work-02. immich left on
   the default.
+- Measured after: the prod rollout's switchover had ~10s without a primary (22:16:37 -> 22:16:47 UTC), one app restart.
 - `CNPGInstanceRestarted` ignores exit 0; `KubernetesPodCrashLooping` needs unreadiness in the last 3m. Backtests are in
   the rule comments.
 - ansible repo, `k3s_agent`: kubelet drop-in with `maxParallelImagePulls: 5`.

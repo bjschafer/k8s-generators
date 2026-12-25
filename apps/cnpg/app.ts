@@ -3,7 +3,7 @@ import { Construct } from "constructs";
 import { join } from "path";
 import { basename } from "../../lib/util";
 import { ENABLE_SERVERSIDE_APPLY, NewArgoApp } from "../../lib/argo";
-import { DEFAULT_APP_PROPS } from "../../lib/consts";
+import { DEFAULT_APP_PROPS, HOMELAB_CRITICAL_PRIORITY_CLASS } from "../../lib/consts";
 import { NewKustomize } from "../../lib/kustomize";
 import { AddCRDs } from "../../lib/util";
 import {
@@ -84,6 +84,10 @@ class Cnpg extends Chart {
     //
     // Required, not preferred: sharing a node defeats the point, and there are
     // four workers.
+    //
+    // Same priority as the databases. Without it a Postgres instance looking
+    // for a node preempts the operator that is managing its rollout, as prod-2
+    // did the day this was added.
     for (const [deployment, labels] of Object.entries({
       "cnpg-controller-manager": { "app.kubernetes.io/name": "cloudnative-pg" },
       "barman-cloud": { app: "barman-cloud" },
@@ -96,6 +100,7 @@ class Cnpg extends Chart {
       }
       obj.addJsonPatch(
         JsonPatch.add("/spec/replicas", 2),
+        JsonPatch.add("/spec/template/spec/priorityClassName", HOMELAB_CRITICAL_PRIORITY_CLASS),
         JsonPatch.add("/spec/template/spec/affinity", {
           podAntiAffinity: {
             requiredDuringSchedulingIgnoredDuringExecution: [
