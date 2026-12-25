@@ -6,7 +6,7 @@ metadata:
   name: cnpg-controller-manager
   namespace: cnpg-system
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app.kubernetes.io/name: cloudnative-pg
@@ -97,3 +97,10 @@ spec:
             defaultMode: 420
             optional: true
             secretName: cnpg-webhook-cert
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: cloudnative-pg
+              topologyKey: kubernetes.io/hostname

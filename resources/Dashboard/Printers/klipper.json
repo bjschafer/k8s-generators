@@ -21,6 +21,69 @@
           "iconColor": "rgba(0, 211, 255, 1)",
           "name": "Annotations & Alerts",
           "type": "dashboard"
+        },
+        {
+          "datasource": {
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "${datasource}"
+          },
+          "enable": true,
+          "expr": "label_replace(count_over_time((klipper_print_print_duration{instance=~\"$printer.*\"} > 0 and klipper_print_print_duration{instance=~\"$printer.*\"} offset 20s == 0)[$__interval:20s]), \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+          "filter": {
+            "exclude": false,
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          "hide": false,
+          "iconColor": "purple",
+          "name": "First extrusion",
+          "step": "20s",
+          "textFormat": "First scrape after filament moved, purge included. Lands up to one query step late (20 s when zoomed in).",
+          "titleFormat": "{{host}}: first extrusion"
+        },
+        {
+          "datasource": {
+            "type": "victoriametrics-logs-datasource",
+            "uid": "fe9j59s06pc74c"
+          },
+          "enable": true,
+          "filter": {
+            "exclude": false,
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          "hide": false,
+          "iconColor": "yellow",
+          "mappings": {
+            "text": {
+              "source": "field",
+              "value": "Line"
+            },
+            "time": {
+              "source": "field",
+              "value": "Time"
+            },
+            "title": {
+              "source": "text",
+              "value": "Final heat and wipe done, purge next"
+            }
+          },
+          "name": "Z offset message",
+          "target": {
+            "expr": "{_SYSTEMD_UNIT=\"KlipperScreen.service\"} hostname:~\"^(${printer:pipe})$\" \"echo: Print Z offset for\" | extract \"echo: <offset>\" from _msg | format \"<hostname>: <offset>\"",
+            "queryType": "instant",
+            "refId": "Anno"
+          }
         }
       ]
     },
@@ -805,6 +868,566 @@
         ],
         "title": "Jobs",
         "type": "stat"
+      },
+      {
+        "collapsed": false,
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 27
+        },
+        "id": 11,
+        "panels": [],
+        "title": "Thermal diagnostics",
+        "type": "row"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "The printing flag covers a whole job, including homing, probing and meshing. Heating started by hand, outside a job, shows as idle. \"Klipper not ready\" is a shutdown, error or restart.",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "fixed",
+              "fixedColor": "text"
+            },
+            "custom": {
+              "fillOpacity": 70,
+              "hideFrom": {
+                "legend": false,
+                "tooltip": false,
+                "viz": false
+              },
+              "insertNulls": false,
+              "lineWidth": 0,
+              "spanNulls": false
+            },
+            "mappings": [
+              {
+                "type": "value",
+                "options": {
+                  "0": {
+                    "color": "text",
+                    "index": 0,
+                    "text": "Idle"
+                  },
+                  "1": {
+                    "color": "blue",
+                    "index": 1,
+                    "text": "Printing"
+                  },
+                  "2": {
+                    "color": "orange",
+                    "index": 2,
+                    "text": "Klipper not ready"
+                  }
+                }
+              }
+            ],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "text",
+                  "value": null
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 24,
+          "x": 0,
+          "y": 28
+        },
+        "id": 12,
+        "interval": "20s",
+        "options": {
+          "alignValue": "left",
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": false
+          },
+          "mergeValues": true,
+          "rowHeight": 0.8,
+          "showValue": "auto",
+          "tooltip": {
+            "hideZeros": false,
+            "mode": "single",
+            "sort": "none"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace((klipper_printing{instance=~\"$printer.*\"} + 0 and on(job, instance) klipper_webhooks_state_info{state=\"ready\"}) or on(job, instance) (klipper_printing{instance=~\"$printer.*\"} * 0 + 2), \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}}",
+            "range": true,
+            "refId": "A"
+          }
+        ],
+        "title": "Job state",
+        "type": "state-timeline"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "Bed is the controller's own thermistor. Buildplate is a separate thermistor screwed into the underside of the aluminum plate: one spot, not the PEI surface. Readings of exactly 0 are dropped, because the exporter reports 0 for everything while Klipper restarts.",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisBorderShow": false,
+              "axisLabel": "",
+              "axisPlacement": "auto",
+              "axisWidth": 62,
+              "drawStyle": "line",
+              "fillOpacity": 0,
+              "gradientMode": "none",
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "pointSize": 5,
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              },
+              "thresholdsStyle": {
+                "mode": "off"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "transparent",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "celsius"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* target"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "fill": "dash",
+                    "dash": [
+                      8,
+                      8
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 24,
+          "x": 0,
+          "y": 32
+        },
+        "id": 13,
+        "interval": "20s",
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "hideZeros": false,
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_heater_bed_temperature{instance=~\"$printer.*\"} > 0, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}} bed",
+            "range": true,
+            "refId": "A"
+          },
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_heater_bed_target{instance=~\"$printer.*\"} > 0 and on(job, instance) klipper_webhooks_state_info{state=\"ready\"}, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}} bed target",
+            "range": true,
+            "refId": "B"
+          },
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_temperature_sensor_temperature{instance=~\"$printer.*\", sensor=\"buildplate\"} > 0, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}} buildplate",
+            "range": true,
+            "refId": "C"
+          },
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_temperature_sensor_temperature{instance=~\"$printer.*\", sensor=\"beacon_coil\"} > 0, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}} Beacon coil",
+            "range": true,
+            "refId": "D"
+          }
+        ],
+        "title": "Bed, buildplate and Beacon coil",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "Above zero, the plate is colder than the heater or its target. Below zero, the plate reads hotter. Only printers with a buildplate sensor show up here.",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisBorderShow": false,
+              "axisLabel": "",
+              "axisPlacement": "auto",
+              "axisWidth": 62,
+              "drawStyle": "line",
+              "fillOpacity": 0,
+              "gradientMode": "none",
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "pointSize": 5,
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              },
+              "thresholdsStyle": {
+                "mode": "dashed"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "transparent",
+                  "value": null
+                },
+                {
+                  "color": "#8e8e8e",
+                  "value": 0
+                }
+              ]
+            },
+            "unit": "celsius"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 24,
+          "x": 0,
+          "y": 40
+        },
+        "id": 14,
+        "interval": "20s",
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "hideZeros": false,
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace((klipper_heater_bed_temperature{instance=~\"$printer.*\"} > 0) - on(job, instance) (klipper_temperature_sensor_temperature{instance=~\"$printer.*\", sensor=\"buildplate\"} > 0), \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}} heater minus buildplate",
+            "range": true,
+            "refId": "A"
+          },
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace((klipper_heater_bed_target{instance=~\"$printer.*\"} > 0 and on(job, instance) klipper_webhooks_state_info{state=\"ready\"}) - on(job, instance) (klipper_temperature_sensor_temperature{instance=~\"$printer.*\", sensor=\"buildplate\"} > 0), \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}} target minus buildplate",
+            "range": true,
+            "refId": "B"
+          }
+        ],
+        "title": "Bed minus buildplate",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "How fast the plate is warming or cooling, fitted over a fixed 120 seconds at every zoom level. It needs all 6 samples of the 20 s scrape, so there's a gap for 2 minutes after a restart or a missed scrape. The guides at +/-0.5 are provisional, and a flat slope alone doesn't mean the plate is near its target.",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisBorderShow": false,
+              "axisLabel": "",
+              "axisPlacement": "auto",
+              "axisWidth": 62,
+              "drawStyle": "line",
+              "fillOpacity": 0,
+              "gradientMode": "none",
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "pointSize": 5,
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              },
+              "thresholdsStyle": {
+                "mode": "dashed"
+              },
+              "scaleDistribution": {
+                "type": "symlog",
+                "log": 2,
+                "linearThreshold": 1
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "transparent",
+                  "value": null
+                },
+                {
+                  "color": "orange",
+                  "value": -0.5
+                },
+                {
+                  "color": "#8e8e8e",
+                  "value": 0
+                },
+                {
+                  "color": "orange",
+                  "value": 0.5
+                }
+              ]
+            },
+            "unit": "suffix:°C/min"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 24,
+          "x": 0,
+          "y": 47
+        },
+        "id": 15,
+        "interval": "20s",
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "hideZeros": false,
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(60 * deriv(klipper_temperature_sensor_temperature{instance=~\"$printer.*\", sensor=\"buildplate\"}[2m]) and min_over_time(klipper_temperature_sensor_temperature{instance=~\"$printer.*\", sensor=\"buildplate\"}[2m]) > 0 and count_over_time(klipper_temperature_sensor_temperature{instance=~\"$printer.*\", sensor=\"buildplate\"}[2m]) >= 6, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}} buildplate",
+            "range": true,
+            "refId": "A"
+          }
+        ],
+        "title": "Buildplate slope (120 s regression)",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "victoriametrics-metrics-datasource",
+          "uid": "${datasource}"
+        },
+        "description": "The step up to the print temperature comes after probing and meshing, so hotend expansion from here on is separate from bed lag.",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisBorderShow": false,
+              "axisLabel": "",
+              "axisPlacement": "auto",
+              "axisWidth": 62,
+              "drawStyle": "line",
+              "fillOpacity": 0,
+              "gradientMode": "none",
+              "lineInterpolation": "linear",
+              "lineWidth": 1,
+              "pointSize": 5,
+              "showPoints": "never",
+              "spanNulls": false,
+              "stacking": {
+                "group": "A",
+                "mode": "none"
+              },
+              "thresholdsStyle": {
+                "mode": "off"
+              }
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "transparent",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "celsius"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byRegexp",
+                "options": ".* target"
+              },
+              "properties": [
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "fill": "dash",
+                    "dash": [
+                      8,
+                      8
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 24,
+          "x": 0,
+          "y": 55
+        },
+        "id": 16,
+        "interval": "20s",
+        "options": {
+          "legend": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "hideZeros": false,
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_extruder_temperature{instance=~\"$printer.*\"} > 0, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}} nozzle",
+            "range": true,
+            "refId": "A"
+          },
+          {
+            "datasource": {
+              "type": "victoriametrics-metrics-datasource",
+              "uid": "${datasource}"
+            },
+            "editorMode": "code",
+            "expr": "label_replace(klipper_extruder_target{instance=~\"$printer.*\"} > 0 and on(job, instance) klipper_webhooks_state_info{state=\"ready\"}, \"host\", \"$1\", \"instance\", \"([^.:]+).*\")",
+            "legendFormat": "{{host}} nozzle target",
+            "range": true,
+            "refId": "B"
+          }
+        ],
+        "title": "Nozzle",
+        "type": "timeseries"
       }
     ],
     "preload": false,

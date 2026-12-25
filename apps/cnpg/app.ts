@@ -1,4 +1,4 @@
-import { App, Chart } from "cdk8s";
+import { App, Chart, JsonPatch } from "cdk8s";
 import { Construct } from "constructs";
 import { join } from "path";
 import { basename } from "../../lib/util";
@@ -68,8 +68,43 @@ class Cnpg extends Chart {
     //   cnpg-barman-cloud     - the backup plugin behind the ObjectStores
     //   cnpg-image-catalogs   - ClusterImageCatalogs (refresh-on-request only,
     //                           see the note in tools/sources.ts)
-    // All three land in crds/ and are deployed verbatim; see tools/sources.ts.
-    AddCRDs(this, join(__dirname, "crds"));
+    // All three land in crds/ and are deployed verbatim apart from the patch
+    // below; see tools/sources.ts.
+    const included = AddCRDs(this, join(__dirname, "crds"));
+
+    // Two of each, on separate nodes. Upstream ships one, and a switchover
+    // needs both: the operator repoints the -rw Service at the new primary, and
+    // it refuses to reconcile a Cluster at all while the plugin is unreachable.
+    // On 2026-12-25 kured drained a node holding a primary plus one of these,
+    // twice, and what is normally a ~15s switchover took 80-95s each time.
+    //
+    // The standby operator waits on the leader lease; every barman-cloud
+    // replica serves (since v0.16.0). barman-cloud stays on upstream's Recreate
+    // strategy, so version bumps still blip it.
+    //
+    // Required, not preferred: sharing a node defeats the point, and there are
+    // four workers.
+    for (const [deployment, labels] of Object.entries({
+      "cnpg-controller-manager": { "app.kubernetes.io/name": "cloudnative-pg" },
+      "barman-cloud": { app: "barman-cloud" },
+    })) {
+      const obj = included
+        .flatMap((include) => include.apiObjects)
+        .find((o) => o.kind === "Deployment" && o.name === deployment);
+      if (!obj) {
+        throw new Error(`Deployment ${deployment} not found in the vendored CNPG manifests`);
+      }
+      obj.addJsonPatch(
+        JsonPatch.add("/spec/replicas", 2),
+        JsonPatch.add("/spec/template/spec/affinity", {
+          podAntiAffinity: {
+            requiredDuringSchedulingIgnoredDuringExecution: [
+              { labelSelector: { matchLabels: labels }, topologyKey: "kubernetes.io/hostname" },
+            ],
+          },
+        }),
+      );
+    }
 
     // Hand-written -- upstream ships no scrape config. The operator serves
     // metrics on the controller pods directly rather than behind a Service.

@@ -133,8 +133,13 @@ class ProdPostgres extends Chart {
         monitoring: {
           enablePodMonitor: false,
         },
-        // prefer to schedule on non-pis
         affinity: {
+          // The default is "preferred", and the 2026-12-25 round of kured
+          // reboots ended with all three instances on one worker. Nothing moves
+          // them back: the descheduler skips pods with PVCs. Four workers, so a
+          // drain still leaves room; with two down, one replica sits Pending.
+          podAntiAffinityType: "required",
+          // prefer to schedule on non-pis
           nodeAffinity: {
             preferredDuringSchedulingIgnoredDuringExecution: [
               {

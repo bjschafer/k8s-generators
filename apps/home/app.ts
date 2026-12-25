@@ -224,11 +224,10 @@ new HomeConfig(app, `${name}-config`, {
           description: "Usenet downloads",
         },
         {
-          name: "Seedbox",
-          uri: "https://psb52743.seedbox.io",
-          icon: "rutorrent",
+          name: "qBittorrent",
+          uri: "https://qbittorrent.cmdcentral.xyz",
+          icon: "qbittorrent",
           description: "Torrent downloads",
-          iconBubble: false,
         },
         {
           name: "BookOrbit",

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: qbittorrent
+  namespace: media
+spec:
+  externalIPs: []
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+  selector:
+    cdk8s.io/metadata.addr: qbittorrent-deployment-c81c333f
+  type: ClusterIP
