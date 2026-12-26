@@ -113,101 +113,109 @@ export interface Values {
     };
     [k: string]: unknown;
   };
-  controller: Component & {
-    strategy?: {
-      type: string;
-      [k: string]: unknown;
-    };
-    revisionHistoryLimit?: number;
-    command?: string;
-    webhookMode?: string;
-    extraContainers?: {
-      [k: string]: unknown;
-    }[];
-    [k: string]: unknown;
-  };
-  speaker: Component & {
-    tolerateMaster: boolean;
-    memberlist?: {
-      enabled?: boolean;
-      mlBindPort?: number;
-      mlBindAddrOverride?: string;
-      mlSecretKeyPath?: string;
-      [k: string]: unknown;
-    };
-    excludeInterfaces?: {
-      enabled?: boolean;
-      [k: string]: unknown;
-    };
-    ignoreExcludeLB?: boolean;
-    bgpDebounceTimeout?: number | null;
-    updateStrategy?: {
-      type: string;
-      [k: string]: unknown;
-    };
-    revisionHistoryLimit?: number;
-    runtimeClassName?: string;
-    securityContext?: {
-      [k: string]: unknown;
-    };
-    secretName?: string;
+  controller: Component &
     /**
-     * Install FRR container in speaker deployment
+     * MetalLB Controller
      */
-    frr?: {
-      enabled: boolean;
-      image?: Image;
-      metricsPort?: number;
-      secureMetricsPort?: number;
-      "resources:"?: {
+    {
+      strategy?: {
+        type: string;
         [k: string]: unknown;
       };
-      tiniPath?: string;
-      dockerStartPath?: string;
+      revisionHistoryLimit?: number;
+      command?: string;
+      webhookMode?: string;
+      extraContainers?: {
+        [k: string]: unknown;
+      }[];
+      [k: string]: unknown;
+    };
+  speaker: Component &
+    /**
+     * MetalLB Speaker
+     */
+    {
+      tolerateMaster: boolean;
+      memberlist?: {
+        enabled?: boolean;
+        mlBindPort?: number;
+        mlBindAddrOverride?: string;
+        mlSecretKeyPath?: string;
+        [k: string]: unknown;
+      };
+      excludeInterfaces?: {
+        enabled?: boolean;
+        [k: string]: unknown;
+      };
+      ignoreExcludeLB?: boolean;
+      bgpDebounceTimeout?: number | null;
+      updateStrategy?: {
+        type: string;
+        [k: string]: unknown;
+      };
+      revisionHistoryLimit?: number;
+      runtimeClassName?: string;
       securityContext?: {
         [k: string]: unknown;
       };
-      [k: string]: unknown;
-    };
-    command?: string;
-    reloader?: {
-      resources?: {
+      secretName?: string;
+      /**
+       * Install FRR container in speaker deployment
+       */
+      frr?: {
+        enabled: boolean;
+        image?: Image;
+        metricsPort?: number;
+        secureMetricsPort?: number;
+        "resources:"?: {
+          [k: string]: unknown;
+        };
+        tiniPath?: string;
+        dockerStartPath?: string;
+        securityContext?: {
+          [k: string]: unknown;
+        };
         [k: string]: unknown;
       };
-      [k: string]: unknown;
-    };
-    frrMetrics?: {
-      resources?: {
-        [k: string]: unknown;
-      };
-      [k: string]: unknown;
-    };
-    initContainers?: {
-      cpFrrFiles?: {
+      command?: string;
+      reloader?: {
         resources?: {
           [k: string]: unknown;
         };
         [k: string]: unknown;
       };
-      cpReloader?: {
+      frrMetrics?: {
         resources?: {
           [k: string]: unknown;
         };
         [k: string]: unknown;
       };
-      cpMetrics?: {
-        resources?: {
+      initContainers?: {
+        cpFrrFiles?: {
+          resources?: {
+            [k: string]: unknown;
+          };
+          [k: string]: unknown;
+        };
+        cpReloader?: {
+          resources?: {
+            [k: string]: unknown;
+          };
+          [k: string]: unknown;
+        };
+        cpMetrics?: {
+          resources?: {
+            [k: string]: unknown;
+          };
           [k: string]: unknown;
         };
         [k: string]: unknown;
       };
+      extraContainers?: {
+        [k: string]: unknown;
+      }[];
       [k: string]: unknown;
     };
-    extraContainers?: {
-      [k: string]: unknown;
-    }[];
-    [k: string]: unknown;
-  };
   /**
    * CRD configuration
    */
@@ -267,7 +275,7 @@ export interface Component {
 export interface Image {
   repository?: string;
   tag?: string | null;
-  pullPolicy?: null | ("Always" | "IfNotPresent" | "Never");
+  pullPolicy?: null | "Always" | "IfNotPresent" | "Never";
   [k: string]: unknown;
 }
 export interface Probe {
