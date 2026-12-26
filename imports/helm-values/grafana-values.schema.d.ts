@@ -6,775 +6,777 @@
  */
 
 export interface HttpsGithubComGrafanaCommunityHelmCharts {
-  admin?: {
-    existingSecret?: string;
-    passwordKey?: string;
-    userKey?: string;
-    [k: string]: unknown;
-  };
-  adminUser?: string;
-  affinity?: {
-    [k: string]: unknown;
-  };
-  alerting?: {
-    [k: string]: unknown;
-  };
-  assertNoLeakedSecrets?: boolean;
-  automountServiceAccountToken?: boolean;
-  autoscaling?: {
-    behavior?: {
-      [k: string]: unknown;
-    };
-    enabled?: boolean;
-    maxReplicas?: number;
-    minReplicas?: number;
-    targetCPU?: string | number | null;
-    targetMemory?: string | number | null;
-    [k: string]: unknown;
-  };
-  containerSecurityContext?: {
-    [k: string]: unknown;
-  };
-  createConfigmap?: boolean;
-  dashboardProviders?: {
-    [k: string]: unknown;
-  };
-  dashboards?: {
-    [k: string]: unknown;
-  };
-  dashboardsConfigMaps?: {
-    [k: string]: unknown;
-  };
-  datasources?: {
-    [k: string]: unknown;
-  };
-  defaultCurlOptions?: string;
-  defaultShellOptions?: string;
-  deploymentStrategy?: {
-    [k: string]: unknown;
-  };
-  dnsConfig?: {
-    [k: string]: unknown;
-  };
-  dnsPolicy?: string | null;
-  downloadDashboards?: {
-    env?: {
-      [k: string]: unknown;
-    };
-    envFromSecret?: string;
-    envValueFrom?: {
-      [k: string]: unknown;
-    };
-    resources?: {
-      [k: string]: unknown;
-    };
-    securityContext?: {
-      [k: string]: unknown;
-    };
-    [k: string]: unknown;
-  };
-  downloadDashboardsImage?: {
-    pullPolicy?: string;
-    /**
-     * The Docker registry
-     */
-    registry?: string;
-    repository?: string;
-    sha?: string;
-    tag?: string;
-    [k: string]: unknown;
-  };
-  enableKubeBackwardCompatibility?: boolean;
-  enableServiceLinks?: boolean;
-  env?: {
-    [k: string]: unknown;
-  };
-  envFromConfigMaps?: unknown[];
-  envFromSecret?: string;
-  envFromSecrets?: unknown[];
-  envRenderSecret?: {
-    [k: string]: unknown;
-  };
-  envValueFrom?: {
-    [k: string]: unknown;
-  };
-  extraConfigmapMounts?: unknown[];
-  extraContainerVolumes?: unknown[];
-  extraContainers?: string | unknown[] | null;
-  extraEmptyDirMounts?: unknown[];
-  extraExposePorts?: unknown[];
-  extraInitContainers?: unknown[];
-  extraLabels?: {
-    [k: string]: string;
-  };
-  extraObjects?: unknown[];
-  extraSecretMounts?: unknown[];
-  extraVolumeMounts?: unknown[];
-  extraVolumes?: unknown[];
   global?: {
-    imagePullSecrets?: unknown[];
     /**
      * Overrides the Docker registry globally for all images
      */
     imageRegistry?: string | null;
+    imagePullSecrets?: unknown[] | null;
     [k: string]: unknown;
-  };
-  goMemLimit?: {
-    /**
-     * Enable automatic GOMEMLIMIT injection.
-     */
-    enabled?: boolean;
-    /**
-     * Fraction of resources.limits.memory to use as GOMEMLIMIT (e.g. 0.9 = 90 %).
-     */
-    factor?: number;
+  } | null;
+  rbac?: {
+    create?: boolean | null;
+    pspEnabled?: boolean | null;
+    pspUseAppArmor?: boolean | null;
+    namespaced?: boolean | null;
+    namespaces?: unknown[] | null;
+    extraRoleRules?: unknown[] | null;
+    extraClusterRoleRules?: unknown[] | null;
     [k: string]: unknown;
-  };
-  gossipPortName?: string;
-  "grafana.ini"?: {
+  } | null;
+  serviceAccount?: {
+    create?: boolean | null;
+    name?: string | null;
+    nameTest?: string | null;
+    labels?: {
+      [k: string]: string;
+    } | null;
+    automountServiceAccountToken?: boolean | null;
     [k: string]: unknown;
-  };
-  headlessService?: boolean;
-  hostAliases?: unknown[];
-  hostUsers?: boolean | null;
+  } | null;
+  replicas?: number | null;
+  headlessService?: boolean | null;
+  automountServiceAccountToken?: boolean | null;
+  autoscaling?: {
+    enabled?: boolean | null;
+    minReplicas?: number | null;
+    maxReplicas?: number | null;
+    targetCPU?: number | string | null;
+    targetMemory?: number | string | null;
+    behavior?: {
+      [k: string]: unknown;
+    } | null;
+    [k: string]: unknown;
+  } | null;
+  podDisruptionBudget?: {
+    [k: string]: unknown;
+  } | null;
+  deploymentStrategy?: {
+    [k: string]: unknown;
+  } | null;
+  progressDeadlineSeconds?: number | null;
+  startupProbe?: {
+    [k: string]: unknown;
+  } | null;
+  readinessProbe?: {
+    [k: string]: unknown;
+  } | null;
+  livenessProbe?: {
+    [k: string]: unknown;
+  } | null;
   image?: {
-    pullPolicy?: string;
-    pullSecrets?: unknown[];
     /**
      * The Docker registry
      */
-    registry?: string;
+    registry?: string | null;
     /**
      * Docker image repository
      */
-    repository?: string;
-    sha?: string;
-    tag?: string;
+    repository?: string | null;
+    tag?: string | null;
+    sha?: string | null;
+    pullPolicy?: string | null;
+    pullSecrets?: unknown[] | null;
     [k: string]: unknown;
-  };
-  imageRenderer?: {
-    affinity?: {
+  } | null;
+  testFramework?: {
+    enabled?: boolean | null;
+    image?: {
+      /**
+       * The Docker registry
+       */
+      registry?: string | null;
+      repository?: string | null;
+      tag?: string | null;
       [k: string]: unknown;
-    };
-    automountServiceAccountToken?: boolean;
-    autoscaling?: {
-      behavior?: {
-        [k: string]: unknown;
-      };
-      enabled?: boolean;
-      maxReplicas?: number;
-      minReplicas?: number;
-      targetCPU?: string | number | null;
-      targetMemory?: string | number | null;
+    } | null;
+    imagePullPolicy?: string | null;
+    securityContext?: {
       [k: string]: unknown;
-    };
+    } | null;
     containerSecurityContext?: {
       [k: string]: unknown;
-    };
-    deploymentStrategy?: {
+    } | null;
+    resources?: {
       [k: string]: unknown;
-    };
-    dnsConfig?: {
-      [k: string]: unknown;
-    };
-    dnsPolicy?: string | null;
-    enabled?: boolean;
+    } | null;
+    [k: string]: unknown;
+  } | null;
+  dnsPolicy?: string | null;
+  dnsConfig?: {
+    [k: string]: unknown;
+  } | null;
+  hostUsers?: boolean | null;
+  securityContext?: {
+    [k: string]: unknown;
+  } | null;
+  containerSecurityContext?: {
+    [k: string]: unknown;
+  } | null;
+  createConfigmap?: boolean | null;
+  extraConfigmapMounts?: unknown[] | null;
+  extraEmptyDirMounts?: unknown[] | null;
+  shadowBundledPlugins?: boolean | null;
+  extraLabels?: {
+    [k: string]: string;
+  } | null;
+  downloadDashboardsImage?: {
+    /**
+     * The Docker registry
+     */
+    registry?: string | null;
+    repository?: string | null;
+    tag?: string | null;
+    sha?: string | null;
+    pullPolicy?: string | null;
+    [k: string]: unknown;
+  } | null;
+  downloadDashboards?: {
     env?: {
       [k: string]: unknown;
-    };
+    } | null;
+    envFromSecret?: string | null;
+    resources?: {
+      [k: string]: unknown;
+    } | null;
+    securityContext?: {
+      [k: string]: unknown;
+    } | null;
     envValueFrom?: {
       [k: string]: unknown;
-    };
-    existingSecret?: string;
-    extraConfigmapMounts?: unknown[];
-    extraSecretMounts?: unknown[];
-    extraVolumeMounts?: unknown[];
-    extraVolumes?: unknown[];
-    grafanaProtocol?: string;
-    grafanaSubPath?: string;
-    healthcheckPath?: string;
-    hostAliases?: unknown[];
-    hostUsers?: boolean | null;
-    image?: {
-      pullPolicy?: string;
-      pullSecrets?: unknown[];
-      /**
-       * The Docker registry
-       */
-      registry?: string;
-      repository?: string;
-      sha?: string;
-      tag?: string;
-      [k: string]: unknown;
-    };
-    networkPolicy?: {
-      extraIngressSelectors?: unknown[];
-      limitEgress?: boolean;
-      limitIngress?: boolean;
-      [k: string]: unknown;
-    };
-    nodeSelector?: {
-      [k: string]: unknown;
-    };
-    podAnnotations?: {
-      [k: string]: string;
-    };
-    podPortName?: string;
-    priorityClassName?: string;
-    progressDeadlineSeconds?: number | null;
-    readinessProbe?: {
-      [k: string]: unknown;
-    };
-    renderingCallbackURL?: string;
-    replicas?: number | null;
-    resources?: {
-      [k: string]: unknown;
-    };
-    revisionHistoryLimit?: number | null;
-    securityContext?: {
-      [k: string]: unknown;
-    };
-    serverURL?: string;
-    service?: {
-      appProtocol?: string;
-      enabled?: boolean;
-      port?: number;
-      portName?: string;
-      targetPort?: number;
-      [k: string]: unknown;
-    };
-    serviceAccountName?: string;
-    serviceMonitor?: {
-      enabled?: boolean;
-      labels?: {
-        [k: string]: string;
-      };
-      path?: string;
-      relabelings?: unknown[];
-      scheme?: string;
-      targetLabels?: unknown[];
-      tlsConfig?: {
-        [k: string]: unknown;
-      };
-      [k: string]: unknown;
-    };
-    token?: string;
-    tolerations?: unknown[];
+    } | null;
     [k: string]: unknown;
-  };
-  ingress?: {
+  } | null;
+  podPortName?: string | null;
+  gossipPortName?: string | null;
+  service?: {
+    enabled?: boolean | null;
+    type?: string | null;
+    ipFamilyPolicy?: string | null;
+    ipFamilies?: unknown[] | null;
+    loadBalancerIP?: string | null;
+    loadBalancerClass?: string | null;
+    loadBalancerSourceRanges?: unknown[] | null;
+    port?: number | null;
+    targetPort?: number | null;
     annotations?: {
       [k: string]: string;
-    };
-    enabled?: boolean;
-    extraPaths?: unknown[];
-    hosts?: string[];
+    } | null;
     labels?: {
       [k: string]: string;
-    };
-    path?: string;
-    pathType?: string;
-    tls?: unknown[];
+    } | null;
+    portName?: string | null;
+    appProtocol?: string | null;
+    sessionAffinity?: string | null;
+    trafficDistribution?: string | null;
     [k: string]: unknown;
-  };
-  initChownData?: {
-    enabled?: boolean;
-    image?: {
-      pullPolicy?: string;
-      /**
-       * The Docker registry
-       */
-      registry?: string;
-      repository?: string;
-      sha?: string;
-      tag?: string;
-      [k: string]: unknown;
-    };
-    resources?: {
-      [k: string]: unknown;
-    };
-    securityContext?: {
-      [k: string]: unknown;
-    };
-    [k: string]: unknown;
-  };
-  ldap?: {
-    config?: string;
-    enabled?: boolean;
-    existingSecret?: string;
-    [k: string]: unknown;
-  };
-  lifecycleHooks?: {
-    [k: string]: unknown;
-  };
-  /**
-   * Configure Gateway API ListenerSet resources for the chart. ListenerSet allows attaching additional listeners to an existing Gateway. More listener sets can be added by adding a dictionary key like the 'main' entry. The default apiVersion requires Gateway API v1.5.0 or later with ListenerSet support. The parent Gateway must permit attachment through allowedListeners. See the [Gateway API ListenerSet documentation](https://gateway-api.sigs.k8s.io/reference/api-types/listenerset/).
-   */
-  listenerSet?: {
-    main?: {
-      annotations?: {
-        [k: string]: string;
-      };
-      /**
-       * Set the ListenerSet apiVersion, e.g. gateway.networking.k8s.io/v1
-       */
-      apiVersion?: string;
-      /**
-       * Enables or disables the listener set
-       */
-      enabled?: boolean;
-      labels?: {
-        [k: string]: string;
-      };
-      /**
-       * List of listeners to attach to the parent Gateway. String values such as hostname can use Helm templates.
-       */
-      listeners?: unknown[];
-      /**
-       * Reference to the parent Gateway this ListenerSet attaches to. String values can use Helm templates.
-       */
-      parentRef?: {
-        [k: string]: unknown;
-      };
-      [k: string]: unknown;
-    };
-    [k: string]: unknown;
-  };
-  livenessProbe?: {
-    [k: string]: unknown;
-  };
-  namespaceOverride?: string;
-  networkPolicy?: {
-    /**
-     * Don't require client label for connections. The Policy model to apply. When set to false, only pods with the correct client label will have network access to grafana port defined. When true, grafana will accept connections from any source (with the correct destination port).
-     */
-    allowExternal?: boolean;
-    egress?: {
-      /**
-       * When enabled, DNS resolution will be blocked for all pods in the grafana namespace.
-       */
-      blockDNSResolution?: boolean;
-      /**
-       * When enabled, an egress network policy will be created allowing grafana to connect to external data sources from kubernetes cluster.
-       */
-      enabled?: boolean;
-      /**
-       * Add individual ports to be allowed by the egress
-       */
-      ports?: unknown[];
-      /**
-       * Allow egress traffic to specific destinations
-       */
-      to?: unknown[];
-      [k: string]: unknown;
-    };
-    /**
-     * Enable creation of NetworkPolicy resources. Only Ingress traffic is filtered for now.
-     */
-    enabled?: boolean;
-    /**
-     * List of CIDR blocks allowed as ingress sources. Each entry must be a valid CIDR notation string (e.g. 10.0.0.0/8). When defined, the specified CIDR ranges are added to the ingress `from` rules using `ipBlock` entries and complement the other configured ingress sources. </br>  Example:  ``` explicitIpBlocks: - 35.191.0.0/16 - 130.211.0.0/22 ```
-     */
-    explicitIpBlocks?: unknown[];
-    /**
-     * A Kubernetes LabelSelector to explicitly select namespaces from which traffic could be allowed If explicitNamespacesSelector is missing or set to {}, only client Pods that are in the networkPolicy's namespace and that match other criteria, the ones that have the good label, can reach the grafana. But sometimes, we want the grafana to be accessible to clients from other namespaces, in this case, we can use this LabelSelector to select these namespaces, note that the networkPolicy's namespace should also be explicitly added. </br>  Example:  ``` explicitNamespacesSelector: matchLabels: role: frontend matchExpressions: - {key: role, operator: In, values: [frontend]} ```
-     */
-    explicitNamespacesSelector?: {
-      [k: string]: unknown;
-    };
-    /**
-     * When true enables the creation of an ingress network policy
-     */
-    ingress?: boolean;
-    natsCluster?: {
-      /**
-       * Allow the embedded NATS cluster traffic between the Grafana pods of this release. Grafana 13.4+ runs an embedded NATS server in each pod when `[nats] enabled = true` is set in `grafana.ini`. The pods discover each other through the shared database and connect to each other's pod IP on the cluster port, so this is only useful with more than one replica and an external MySQL or PostgreSQL database. When true, an ingress rule (and an egress rule if `networkPolicy.egress.enabled` is true) allows the Grafana pods to reach each other on the NATS cluster port. Without NATS nothing listens there.
-       */
-      enabled?: boolean;
-      /**
-       * NATS cluster port. Set it to `[nats] cluster_port` from `grafana.ini` when that is changed.
-       */
-      port?: number;
-      [k: string]: unknown;
-    };
-    [k: string]: unknown;
-  };
-  nodeSelector?: {
-    [k: string]: unknown;
-  };
-  notifiers?: {
-    [k: string]: unknown;
-  };
-  persistence?: {
-    accessModes?: string[];
-    disableWarning?: boolean;
-    enabled?: boolean;
-    extraPvcLabels?: {
+  } | null;
+  serviceMonitor?: {
+    enabled?: boolean | null;
+    path?: string | null;
+    labels?: {
       [k: string]: string;
-    };
-    finalizers?: string[];
-    inMemory?: {
-      enabled?: boolean;
+    } | null;
+    scheme?: string | null;
+    tlsConfig?: {
       [k: string]: unknown;
-    };
-    lookupVolumeName?: boolean;
-    persistentVolumeClaimRetentionPolicy?: {
+    } | null;
+    relabelings?: unknown[] | null;
+    metricRelabelings?: unknown[] | null;
+    basicAuth?: {
       [k: string]: unknown;
-    };
-    size?: string | number;
-    type?: string;
-    volumeName?: string;
+    } | null;
+    targetLabels?: unknown[] | null;
     [k: string]: unknown;
-  };
-  plugins?: unknown[];
-  podDisruptionBudget?: {
+  } | null;
+  extraExposePorts?: unknown[] | null;
+  hostAliases?: unknown[] | null;
+  ingress?: {
+    enabled?: boolean | null;
+    annotations?: {
+      [k: string]: string;
+    } | null;
+    labels?: {
+      [k: string]: string;
+    } | null;
+    path?: string | null;
+    pathType?: string | null;
+    hosts?: string[] | null;
+    extraPaths?: unknown[] | null;
+    tls?: unknown[] | null;
     [k: string]: unknown;
-  };
-  podManagementPolicy?: string;
-  podPortName?: string;
-  progressDeadlineSeconds?: number | null;
-  rbac?: {
-    create?: boolean;
-    extraClusterRoleRules?: unknown[];
-    extraRoleRules?: unknown[];
-    namespaced?: boolean;
-    namespaces?: unknown[];
-    pspEnabled?: boolean;
-    pspUseAppArmor?: boolean;
-    [k: string]: unknown;
-  };
-  readinessProbe?: {
-    [k: string]: unknown;
-  };
-  replicas?: number | null;
-  resources?: {
-    [k: string]: unknown;
-  };
-  revisionHistoryLimit?: number | null;
+  } | null;
   /**
    * BETA: Configure the gateway routes for the chart here. More routes can be added by adding a dictionary key like the 'main' route. Be aware that this is an early beta of this feature, kube-prometheus-stack does not guarantee this works and is subject to change. Being BETA this can/will change in the future without notice, do not use unless you want to take that risk [[ref]](https://gateway-api.sigs.k8s.io/references/spec/#gateway.networking.k8s.io%2fv1alpha2)
    */
   route?: {
     main?: {
-      additionalRules?: unknown[];
-      annotations?: {
-        [k: string]: string;
-      };
-      /**
-       * Set the route apiVersion, e.g. gateway.networking.k8s.io/v1 or gateway.networking.k8s.io/v1alpha2
-       */
-      apiVersion?: string;
       /**
        * Enables or disables the route
        */
-      enabled?: boolean;
-      filters?: unknown[];
-      hostnames?: unknown[];
-      httpsRedirect?: boolean;
+      enabled?: boolean | null;
+      /**
+       * Set the route apiVersion, e.g. gateway.networking.k8s.io/v1 or gateway.networking.k8s.io/v1alpha2
+       */
+      apiVersion?: string | null;
       /**
        * Set the route kind Valid options are GRPCRoute, HTTPRoute, TCPRoute, TLSRoute, UDPRoute
        */
-      kind?: string;
+      kind?: string | null;
+      annotations?: {
+        [k: string]: string;
+      } | null;
       labels?: {
         [k: string]: string;
-      };
-      matches?: {
-        path?: {
-          type?: string;
-          value?: string;
-          [k: string]: unknown;
-        };
-        [k: string]: unknown;
-      }[];
-      parentRefs?: unknown[];
-      sessionPersistence?: {
-        [k: string]: unknown;
-      };
+      } | null;
+      hostnames?: unknown[] | null;
+      parentRefs?: unknown[] | null;
+      matches?:
+        | {
+            path?: {
+              type?: string;
+              value?: string;
+              [k: string]: unknown;
+            };
+            [k: string]: unknown;
+          }[]
+        | null;
       timeouts?: {
         [k: string]: unknown;
-      };
+      } | null;
+      sessionPersistence?: {
+        [k: string]: unknown;
+      } | null;
+      filters?: unknown[] | null;
+      additionalRules?: unknown[] | null;
+      httpsRedirect?: boolean | null;
       [k: string]: unknown;
-    };
+    } | null;
     [k: string]: unknown;
-  };
-  securityContext?: {
+  } | null;
+  /**
+   * Configure Gateway API ListenerSet resources for the chart. ListenerSet allows attaching additional listeners to an existing Gateway. More listener sets can be added by adding a dictionary key like the 'main' entry. The default apiVersion requires Gateway API v1.5.0 or later with ListenerSet support. The parent Gateway must permit attachment through allowedListeners. See the [Gateway API ListenerSet documentation](https://gateway-api.sigs.k8s.io/reference/api-types/listenerset/).
+   */
+  listenerSet?: {
+    main?: {
+      /**
+       * Enables or disables the listener set
+       */
+      enabled?: boolean | null;
+      /**
+       * Set the ListenerSet apiVersion, e.g. gateway.networking.k8s.io/v1
+       */
+      apiVersion?: string | null;
+      annotations?: {
+        [k: string]: string;
+      } | null;
+      labels?: {
+        [k: string]: string;
+      } | null;
+      /**
+       * Reference to the parent Gateway this ListenerSet attaches to. String values can use Helm templates.
+       */
+      parentRef?: {
+        [k: string]: unknown;
+      } | null;
+      /**
+       * List of listeners to attach to the parent Gateway. String values such as hostname can use Helm templates.
+       */
+      listeners?: unknown[] | null;
+      [k: string]: unknown;
+    } | null;
     [k: string]: unknown;
-  };
-  service?: {
-    annotations?: {
+  } | null;
+  resources?: {
+    [k: string]: unknown;
+  } | null;
+  goMemLimit?: {
+    /**
+     * Enable automatic GOMEMLIMIT injection.
+     */
+    enabled?: boolean | null;
+    /**
+     * Fraction of resources.limits.memory to use as GOMEMLIMIT (e.g. 0.9 = 90 %).
+     */
+    factor?: number | null;
+    [k: string]: unknown;
+  } | null;
+  nodeSelector?: {
+    [k: string]: unknown;
+  } | null;
+  tolerations?: unknown[] | null;
+  affinity?: {
+    [k: string]: unknown;
+  } | null;
+  topologySpreadConstraints?: unknown[] | null;
+  extraInitContainers?: unknown[] | null;
+  extraContainers?: unknown[] | string | null;
+  extraContainerVolumes?: unknown[] | null;
+  persistence?: {
+    type?: string | null;
+    enabled?: boolean | null;
+    volumeName?: string | null;
+    accessModes?: string[] | null;
+    size?: number | string | null;
+    finalizers?: string[] | null;
+    extraPvcLabels?: {
       [k: string]: string;
-    };
-    appProtocol?: string;
-    enabled?: boolean;
-    ipFamilies?: unknown[];
-    ipFamilyPolicy?: string;
-    labels?: {
-      [k: string]: string;
-    };
-    loadBalancerClass?: string;
-    loadBalancerIP?: string;
-    loadBalancerSourceRanges?: unknown[];
-    port?: number;
-    portName?: string;
-    sessionAffinity?: string;
-    targetPort?: number;
-    trafficDistribution?: string;
-    type?: string;
+    } | null;
+    disableWarning?: boolean | null;
+    persistentVolumeClaimRetentionPolicy?: {
+      [k: string]: unknown;
+    } | null;
+    inMemory?: {
+      enabled?: boolean | null;
+      [k: string]: unknown;
+    } | null;
+    lookupVolumeName?: boolean | null;
     [k: string]: unknown;
-  };
-  serviceAccount?: {
-    automountServiceAccountToken?: boolean;
-    create?: boolean;
-    labels?: {
-      [k: string]: string;
-    };
-    name?: string;
-    nameTest?: string;
-    [k: string]: unknown;
-  };
-  serviceMonitor?: {
-    basicAuth?: {
-      [k: string]: unknown;
-    };
-    enabled?: boolean;
-    labels?: {
-      [k: string]: string;
-    };
-    metricRelabelings?: unknown[];
-    path?: string;
-    relabelings?: unknown[];
-    scheme?: string;
-    targetLabels?: unknown[];
-    tlsConfig?: {
-      [k: string]: unknown;
-    };
-    [k: string]: unknown;
-  };
-  shadowBundledPlugins?: boolean;
-  shareProcessNamespace?: boolean;
-  sidecar?: {
-    alerts?: {
-      enabled?: boolean;
-      env?: {
-        [k: string]: unknown;
-      };
-      envValueFrom?: {
-        [k: string]: unknown;
-      };
-      extraMounts?: unknown[];
-      initAlerts?: boolean;
-      label?: string;
-      labelValue?: string;
-      reloadURL?: string;
-      resource?: "configmap" | "secret" | "both";
-      resourceName?: string;
-      script?: string | null;
-      searchNamespace?: string | unknown[] | null;
-      sizeLimit?: string | number;
-      skipReload?: boolean;
-      watchMethod?: string;
-      [k: string]: unknown;
-    };
-    dashboards?: {
-      SCProvider?: boolean;
-      defaultFolderName?: string | null;
-      enabled?: boolean;
-      env?: {
-        [k: string]: unknown;
-      };
-      envValueFrom?: {
-        [k: string]: unknown;
-      };
-      extraMounts?: unknown[];
-      folder?: string;
-      folderAnnotation?: string | null;
-      initDashboards?: boolean;
-      label?: string;
-      labelValue?: string;
-      provider?: {
-        allowUiUpdates?: boolean;
-        disableDelete?: boolean;
-        folder?: string;
-        folderUid?: string;
-        foldersFromFilesStructure?: boolean;
-        name?: string;
-        orgid?: string | number;
-        type?: string;
-        [k: string]: unknown;
-      };
-      reloadURL?: string;
-      resource?: "configmap" | "secret" | "both";
-      resourceName?: string;
-      script?: string | null;
-      searchNamespace?: string | unknown[] | null;
-      sizeLimit?: string | number;
-      skipReload?: boolean;
-      watchMethod?: string;
-      [k: string]: unknown;
-    };
-    datasources?: {
-      enabled?: boolean;
-      env?: {
-        [k: string]: unknown;
-      };
-      envValueFrom?: {
-        [k: string]: unknown;
-      };
-      extraMounts?: unknown[];
-      initDatasources?: boolean;
-      label?: string;
-      labelValue?: string;
-      reloadURL?: string;
-      resource?: "configmap" | "secret" | "both";
-      resourceName?: string;
-      script?: string | null;
-      searchNamespace?: string | unknown[] | null;
-      sizeLimit?: string | number;
-      skipReload?: boolean;
-      watchMethod?: string;
-      [k: string]: unknown;
-    };
-    enableUniqueFilenames?: boolean;
+  } | null;
+  initChownData?: {
+    enabled?: boolean | null;
     image?: {
       /**
        * The Docker registry
        */
-      registry?: string;
-      repository?: string;
-      sha?: string;
-      tag?: string;
+      registry?: string | null;
+      repository?: string | null;
+      tag?: string | null;
+      sha?: string | null;
+      pullPolicy?: string | null;
       [k: string]: unknown;
-    };
-    imagePullPolicy?: string;
-    livenessProbe?: {
-      [k: string]: unknown;
-    };
-    notifiers?: {
-      enabled?: boolean;
-      env?: {
-        [k: string]: unknown;
-      };
-      extraMounts?: unknown[];
-      initNotifiers?: boolean;
-      label?: string;
-      labelValue?: string;
-      reloadURL?: string;
-      resource?: "configmap" | "secret" | "both";
-      resourceName?: string;
-      script?: string | null;
-      searchNamespace?: string | unknown[] | null;
-      sizeLimit?: string | number;
-      skipReload?: boolean;
-      watchMethod?: string;
-      [k: string]: unknown;
-    };
-    plugins?: {
-      enabled?: boolean;
-      env?: {
-        [k: string]: unknown;
-      };
-      extraMounts?: unknown[];
-      initPlugins?: boolean;
-      label?: string;
-      labelValue?: string;
-      reloadURL?: string;
-      resource?: "configmap" | "secret" | "both";
-      resourceName?: string;
-      script?: string | null;
-      searchNamespace?: string | unknown[] | null;
-      sizeLimit?: string | number;
-      skipReload?: boolean;
-      watchMethod?: string;
-      [k: string]: unknown;
-    };
-    readinessProbe?: {
-      [k: string]: unknown;
-    };
-    repositories?: {
-      apiNamespace?: string;
-      apiSkipTlsVerify?: boolean;
-      apiTimeout?: number;
-      apiURL?: string;
-      enabled?: boolean;
-      env?: {
-        [k: string]: unknown;
-      };
-      envValueFrom?: {
-        [k: string]: unknown;
-      };
-      extraMounts?: unknown[];
-      healthPort?: number;
-      label?: string;
-      labelValue?: string;
-      resource?: "configmap" | "secret" | "both";
-      resourceName?: string;
-      searchNamespace?: string | unknown[] | null;
-      sizeLimit?: string | number;
-      watchMethod?: "WATCH" | "SLEEP";
-      [k: string]: unknown;
-    };
+    } | null;
     resources?: {
       [k: string]: unknown;
-    };
+    } | null;
     securityContext?: {
       [k: string]: unknown;
-    };
+    } | null;
+    [k: string]: unknown;
+  } | null;
+  adminUser?: string | null;
+  admin?: {
+    existingSecret?: string | null;
+    userKey?: string | null;
+    passwordKey?: string | null;
+    [k: string]: unknown;
+  } | null;
+  env?: {
+    [k: string]: unknown;
+  } | null;
+  envValueFrom?: {
+    [k: string]: unknown;
+  } | null;
+  envFromSecret?: string | null;
+  envRenderSecret?: {
+    [k: string]: unknown;
+  } | null;
+  envFromSecrets?: unknown[] | null;
+  envFromConfigMaps?: unknown[] | null;
+  enableServiceLinks?: boolean | null;
+  extraSecretMounts?: unknown[] | null;
+  extraVolumeMounts?: unknown[] | null;
+  extraVolumes?: unknown[] | null;
+  lifecycleHooks?: {
+    [k: string]: unknown;
+  } | null;
+  plugins?: unknown[] | null;
+  datasources?: {
+    [k: string]: unknown;
+  } | null;
+  alerting?: {
+    [k: string]: unknown;
+  } | null;
+  notifiers?: {
+    [k: string]: unknown;
+  } | null;
+  dashboardProviders?: {
+    [k: string]: unknown;
+  } | null;
+  defaultCurlOptions?: string | null;
+  defaultShellOptions?: string | null;
+  dashboards?: {
+    [k: string]: unknown;
+  } | null;
+  dashboardsConfigMaps?: {
+    [k: string]: unknown;
+  } | null;
+  "grafana.ini"?: {
+    [k: string]: unknown;
+  } | null;
+  ldap?: {
+    enabled?: boolean | null;
+    existingSecret?: string | null;
+    config?: string | null;
+    [k: string]: unknown;
+  } | null;
+  shareProcessNamespace?: boolean | null;
+  smtp?: {
+    existingSecret?: string | null;
+    userKey?: string | null;
+    passwordKey?: string | null;
+    [k: string]: unknown;
+  } | null;
+  sidecar?: {
     /**
      * Allocate dedicated health ports for regular alert, dashboard, datasource, and notifier sidecars. Shared readiness or liveness probes disable automatic allocation. When HEALTH_PORT uses envValueFrom or a Kubernetes environment variable reference, set distinct ports explicitly for the sidecars in the pod.
      */
-    useUniqueHealthPorts?: boolean;
-    [k: string]: unknown;
-  };
-  smtp?: {
-    existingSecret?: string;
-    passwordKey?: string;
-    userKey?: string;
-    [k: string]: unknown;
-  };
-  startupProbe?: {
-    [k: string]: unknown;
-  };
-  testFramework?: {
-    containerSecurityContext?: {
-      [k: string]: unknown;
-    };
-    enabled?: boolean;
+    useUniqueHealthPorts?: boolean | null;
     image?: {
       /**
        * The Docker registry
        */
-      registry?: string;
-      repository?: string;
-      tag?: string;
+      registry?: string | null;
+      repository?: string | null;
+      tag?: string | null;
+      sha?: string | null;
       [k: string]: unknown;
-    };
-    imagePullPolicy?: string;
+    } | null;
+    imagePullPolicy?: string | null;
     resources?: {
       [k: string]: unknown;
-    };
+    } | null;
     securityContext?: {
       [k: string]: unknown;
-    };
-    [k: string]: unknown;
-  };
-  tolerations?: unknown[];
-  topologySpreadConstraints?: unknown[];
-  useStatefulSet?: boolean;
-  verticalPodAutoscaler?: {
-    controlledResources?: {
-      cpu?: boolean;
-      memory?: boolean;
+    } | null;
+    enableUniqueFilenames?: boolean | null;
+    readinessProbe?: {
       [k: string]: unknown;
-    };
-    enabled?: boolean;
-    maxAllowed?: {
-      [k: string]: string | number;
-    };
-    minAllowed?: {
-      [k: string]: string | number;
-    };
-    updateMode?: string;
+    } | null;
+    livenessProbe?: {
+      [k: string]: unknown;
+    } | null;
+    alerts?: {
+      enabled?: boolean | null;
+      env?: {
+        [k: string]: unknown;
+      } | null;
+      envValueFrom?: {
+        [k: string]: unknown;
+      } | null;
+      label?: string | null;
+      labelValue?: string | null;
+      searchNamespace?: unknown[] | string | null;
+      watchMethod?: string | null;
+      resource?: "configmap" | "secret" | "both" | null;
+      resourceName?: string | null;
+      reloadURL?: string | null;
+      script?: string | null;
+      skipReload?: boolean | null;
+      initAlerts?: boolean | null;
+      extraMounts?: unknown[] | null;
+      sizeLimit?: number | string | null;
+      [k: string]: unknown;
+    } | null;
+    dashboards?: {
+      enabled?: boolean | null;
+      env?: {
+        [k: string]: unknown;
+      } | null;
+      envValueFrom?: {
+        [k: string]: unknown;
+      } | null;
+      SCProvider?: boolean | null;
+      label?: string | null;
+      labelValue?: string | null;
+      folder?: string | null;
+      defaultFolderName?: string | null;
+      searchNamespace?: unknown[] | string | null;
+      watchMethod?: string | null;
+      resource?: "configmap" | "secret" | "both" | null;
+      folderAnnotation?: string | null;
+      resourceName?: string | null;
+      reloadURL?: string | null;
+      script?: string | null;
+      skipReload?: boolean | null;
+      initDashboards?: boolean | null;
+      provider?: {
+        name?: string | null;
+        orgid?: number | string | null;
+        folder?: string | null;
+        folderUid?: string | null;
+        type?: string | null;
+        disableDelete?: boolean | null;
+        allowUiUpdates?: boolean | null;
+        foldersFromFilesStructure?: boolean | null;
+        [k: string]: unknown;
+      } | null;
+      extraMounts?: unknown[] | null;
+      sizeLimit?: number | string | null;
+      [k: string]: unknown;
+    } | null;
+    datasources?: {
+      enabled?: boolean | null;
+      env?: {
+        [k: string]: unknown;
+      } | null;
+      envValueFrom?: {
+        [k: string]: unknown;
+      } | null;
+      label?: string | null;
+      labelValue?: string | null;
+      searchNamespace?: unknown[] | string | null;
+      watchMethod?: string | null;
+      resource?: "configmap" | "secret" | "both" | null;
+      resourceName?: string | null;
+      reloadURL?: string | null;
+      script?: string | null;
+      skipReload?: boolean | null;
+      initDatasources?: boolean | null;
+      extraMounts?: unknown[] | null;
+      sizeLimit?: number | string | null;
+      [k: string]: unknown;
+    } | null;
+    plugins?: {
+      enabled?: boolean | null;
+      env?: {
+        [k: string]: unknown;
+      } | null;
+      label?: string | null;
+      labelValue?: string | null;
+      searchNamespace?: unknown[] | string | null;
+      watchMethod?: string | null;
+      resource?: "configmap" | "secret" | "both" | null;
+      resourceName?: string | null;
+      reloadURL?: string | null;
+      script?: string | null;
+      skipReload?: boolean | null;
+      initPlugins?: boolean | null;
+      extraMounts?: unknown[] | null;
+      sizeLimit?: number | string | null;
+      [k: string]: unknown;
+    } | null;
+    notifiers?: {
+      enabled?: boolean | null;
+      env?: {
+        [k: string]: unknown;
+      } | null;
+      label?: string | null;
+      labelValue?: string | null;
+      searchNamespace?: unknown[] | string | null;
+      watchMethod?: string | null;
+      resource?: "configmap" | "secret" | "both" | null;
+      resourceName?: string | null;
+      reloadURL?: string | null;
+      script?: string | null;
+      skipReload?: boolean | null;
+      initNotifiers?: boolean | null;
+      extraMounts?: unknown[] | null;
+      sizeLimit?: number | string | null;
+      [k: string]: unknown;
+    } | null;
+    repositories?: {
+      enabled?: boolean | null;
+      env?: {
+        [k: string]: unknown;
+      } | null;
+      envValueFrom?: {
+        [k: string]: unknown;
+      } | null;
+      label?: string | null;
+      labelValue?: string | null;
+      searchNamespace?: unknown[] | string | null;
+      watchMethod?: "WATCH" | "SLEEP" | null;
+      resource?: "configmap" | "secret" | "both" | null;
+      resourceName?: string | null;
+      apiURL?: string | null;
+      apiSkipTlsVerify?: boolean | null;
+      apiNamespace?: string | null;
+      apiTimeout?: number | null;
+      healthPort?: number | null;
+      extraMounts?: unknown[] | null;
+      sizeLimit?: number | string | null;
+      [k: string]: unknown;
+    } | null;
     [k: string]: unknown;
-  };
+  } | null;
+  namespaceOverride?: string | null;
+  revisionHistoryLimit?: number | null;
+  imageRenderer?: {
+    deploymentStrategy?: {
+      [k: string]: unknown;
+    } | null;
+    progressDeadlineSeconds?: number | null;
+    enabled?: boolean | null;
+    replicas?: number | null;
+    autoscaling?: {
+      enabled?: boolean | null;
+      minReplicas?: number | null;
+      maxReplicas?: number | null;
+      targetCPU?: number | string | null;
+      targetMemory?: number | string | null;
+      behavior?: {
+        [k: string]: unknown;
+      } | null;
+      [k: string]: unknown;
+    } | null;
+    serverURL?: string | null;
+    renderingCallbackURL?: string | null;
+    token?: string | null;
+    existingSecret?: string | null;
+    image?: {
+      /**
+       * The Docker registry
+       */
+      registry?: string | null;
+      repository?: string | null;
+      tag?: string | null;
+      sha?: string | null;
+      pullSecrets?: unknown[] | null;
+      pullPolicy?: string | null;
+      [k: string]: unknown;
+    } | null;
+    dnsPolicy?: string | null;
+    dnsConfig?: {
+      [k: string]: unknown;
+    } | null;
+    env?: {
+      [k: string]: unknown;
+    } | null;
+    envValueFrom?: {
+      [k: string]: unknown;
+    } | null;
+    serviceAccountName?: string | null;
+    automountServiceAccountToken?: boolean | null;
+    hostUsers?: boolean | null;
+    securityContext?: {
+      [k: string]: unknown;
+    } | null;
+    containerSecurityContext?: {
+      [k: string]: unknown;
+    } | null;
+    podAnnotations?: {
+      [k: string]: string;
+    } | null;
+    hostAliases?: unknown[] | null;
+    priorityClassName?: string | null;
+    healthcheckPath?: string | null;
+    readinessProbe?: {
+      [k: string]: unknown;
+    } | null;
+    service?: {
+      enabled?: boolean | null;
+      portName?: string | null;
+      port?: number | null;
+      targetPort?: number | null;
+      appProtocol?: string | null;
+      [k: string]: unknown;
+    } | null;
+    serviceMonitor?: {
+      enabled?: boolean | null;
+      path?: string | null;
+      labels?: {
+        [k: string]: string;
+      } | null;
+      scheme?: string | null;
+      tlsConfig?: {
+        [k: string]: unknown;
+      } | null;
+      relabelings?: unknown[] | null;
+      targetLabels?: unknown[] | null;
+      [k: string]: unknown;
+    } | null;
+    grafanaProtocol?: string | null;
+    grafanaSubPath?: string | null;
+    podPortName?: string | null;
+    revisionHistoryLimit?: number | null;
+    networkPolicy?: {
+      limitIngress?: boolean | null;
+      limitEgress?: boolean | null;
+      extraIngressSelectors?: unknown[] | null;
+      [k: string]: unknown;
+    } | null;
+    resources?: {
+      [k: string]: unknown;
+    } | null;
+    nodeSelector?: {
+      [k: string]: unknown;
+    } | null;
+    tolerations?: unknown[] | null;
+    affinity?: {
+      [k: string]: unknown;
+    } | null;
+    extraConfigmapMounts?: unknown[] | null;
+    extraSecretMounts?: unknown[] | null;
+    extraVolumeMounts?: unknown[] | null;
+    extraVolumes?: unknown[] | null;
+    [k: string]: unknown;
+  } | null;
+  networkPolicy?: {
+    /**
+     * Enable creation of NetworkPolicy resources. Only Ingress traffic is filtered for now.
+     */
+    enabled?: boolean | null;
+    /**
+     * When true enables the creation of an ingress network policy
+     */
+    ingress?: boolean | null;
+    /**
+     * Don't require client label for connections. The Policy model to apply. When set to false, only pods with the correct client label will have network access to grafana port defined. When true, grafana will accept connections from any source (with the correct destination port).
+     */
+    allowExternal?: boolean | null;
+    /**
+     * A Kubernetes LabelSelector to explicitly select namespaces from which traffic could be allowed If explicitNamespacesSelector is missing or set to {}, only client Pods that are in the networkPolicy's namespace and that match other criteria, the ones that have the good label, can reach the grafana. But sometimes, we want the grafana to be accessible to clients from other namespaces, in this case, we can use this LabelSelector to select these namespaces, note that the networkPolicy's namespace should also be explicitly added. </br>  Example:  ``` explicitNamespacesSelector: matchLabels: role: frontend matchExpressions: - {key: role, operator: In, values: [frontend]} ```
+     */
+    explicitNamespacesSelector?: {
+      [k: string]: unknown;
+    } | null;
+    /**
+     * List of CIDR blocks allowed as ingress sources. Each entry must be a valid CIDR notation string (e.g. 10.0.0.0/8). When defined, the specified CIDR ranges are added to the ingress `from` rules using `ipBlock` entries and complement the other configured ingress sources. </br>  Example:  ``` explicitIpBlocks: - 35.191.0.0/16 - 130.211.0.0/22 ```
+     */
+    explicitIpBlocks?: unknown[] | null;
+    natsCluster?: {
+      /**
+       * Allow the embedded NATS cluster traffic between the Grafana pods of this release. Grafana 13.4+ runs an embedded NATS server in each pod when `[nats] enabled = true` is set in `grafana.ini`. The pods discover each other through the shared database and connect to each other's pod IP on the cluster port, so this is only useful with more than one replica and an external MySQL or PostgreSQL database. When true, an ingress rule (and an egress rule if `networkPolicy.egress.enabled` is true) allows the Grafana pods to reach each other on the NATS cluster port. Without NATS nothing listens there.
+       */
+      enabled?: boolean | null;
+      /**
+       * NATS cluster port. Set it to `[nats] cluster_port` from `grafana.ini` when that is changed.
+       */
+      port?: number | null;
+      [k: string]: unknown;
+    } | null;
+    egress?: {
+      /**
+       * When enabled, an egress network policy will be created allowing grafana to connect to external data sources from kubernetes cluster.
+       */
+      enabled?: boolean | null;
+      /**
+       * When enabled, DNS resolution will be blocked for all pods in the grafana namespace.
+       */
+      blockDNSResolution?: boolean | null;
+      /**
+       * Add individual ports to be allowed by the egress
+       */
+      ports?: unknown[] | null;
+      /**
+       * Allow egress traffic to specific destinations
+       */
+      to?: unknown[] | null;
+      [k: string]: unknown;
+    } | null;
+    [k: string]: unknown;
+  } | null;
+  enableKubeBackwardCompatibility?: boolean | null;
+  useStatefulSet?: boolean | null;
+  podManagementPolicy?: string | null;
+  extraObjects?: unknown[] | null;
+  assertNoLeakedSecrets?: boolean | null;
+  verticalPodAutoscaler?: {
+    enabled?: boolean | null;
+    updateMode?: string | null;
+    controlledResources?: {
+      cpu?: boolean | null;
+      memory?: boolean | null;
+      [k: string]: unknown;
+    } | null;
+    minAllowed?: {
+      [k: string]: number | string;
+    } | null;
+    maxAllowed?: {
+      [k: string]: number | string;
+    } | null;
+    [k: string]: unknown;
+  } | null;
   [k: string]: unknown;
 }
