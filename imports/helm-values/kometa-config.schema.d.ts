@@ -30,93 +30,25 @@ export type ExternalPathWithTemplateVariables = {
     [k: string]: unknown;
   };
 } & ExternalPathWithTemplateVariables1;
-export type ExternalPathWithTemplateVariables1 = {
-  [k: string]: unknown;
-};
-/**
- * The metadata_files attribute is used to define Metadata Files by specifying the path of the files that will be executed against the parent library.
- */
+export type ExternalPathWithTemplateVariables1 =
+  | {
+      file: string;
+    }
+  | {
+      folder: string;
+    }
+  | {
+      url: string;
+    }
+  | {
+      git: string;
+    }
+  | {
+      repo: string;
+    };
 export type MetadataFiles = (
   string | FilePath | FolderPath | UrlPath | GitPath | RepoPath | ExternalPathWithTemplateVariables
 )[];
-export type KometaDefaultCollectionPath = {
-  default:
-    | "actor"
-    | "anilist"
-    | "aspect"
-    | "audio_language"
-    | "bafta"
-    | "based"
-    | "basic"
-    | "berlinale"
-    | "cannes"
-    | "cesar"
-    | "choice"
-    | "collectionless"
-    | "content_rating_au"
-    | "content_rating_cs"
-    | "content_rating_de"
-    | "content_rating_nz"
-    | "content_rating_mal"
-    | "content_rating_uk"
-    | "content_rating_us"
-    | "continent"
-    | "country"
-    | "decade"
-    | "director"
-    | "emmy"
-    | "flixpatrol"
-    | "franchise"
-    | "genre"
-    | "golden"
-    | "imdb"
-    | "letterboxd"
-    | "myanimelist"
-    | "network"
-    | "nfr"
-    | "oscars"
-    | "other_chart"
-    | "pca"
-    | "producer"
-    | "razzie"
-    | "region"
-    | "resolution"
-    | "sag"
-    | "seasonal"
-    | "separator_award"
-    | "separator_chart"
-    | "simkl"
-    | "spirit"
-    | "streaming"
-    | "studio"
-    | "subtitle_language"
-    | "sundance"
-    | "tautulli"
-    | "tracearr"
-    | "tiff"
-    | "tmdb"
-    | "trakt"
-    | "universe"
-    | "venice"
-    | "writer"
-    | "year";
-  schedule?: Schedule;
-  asset_directory?:
-    | {
-        movies?: string | string[] | null;
-        shows?: string | string[] | null;
-        music?: string | string[] | null;
-        collections?: string | string[] | null;
-      }
-    | string
-    | string[];
-  template_variables?: {
-    [k: string]: unknown;
-  };
-};
-/**
- * The collection_files attribute is used to define Collection Files by specifying the path type and path of the files that will be executed against the parent library.
- */
 export type CollectionFiles = (
   | string
   | LegacyDefaultCollectionPath
@@ -132,9 +64,6 @@ export type CollectionFiles = (
   | RepoPathCollectionWithTemplateVariables
   | ExternalPathWithTemplateVariables
 )[];
-/**
- * The overlay_files attribute is used to define Overlay Files by specifying the path type and path of the files that will be executed against the parent library.
- */
 export type OverlayFiles = (
   | string
   | LegacyDefaultOverlayPath
@@ -151,11 +80,9 @@ export type OverlayFiles = (
   | ExternalPathWithTemplateVariables
 )[];
 /**
- * DEPRECATED! Use: metadata_files.
- * The metadata_path attribute is used to define Metadata Files by specifying the path of the files that will be executed against the parent library.
  */
 export type MetadataPath = (
-  | LegacyDefaultCollectionPath1
+  | LegacyDefaultCollectionPath
   | KometaDefaultCollectionPath
   | FilePath
   | FilePathCollectionWithTemplateVariables
@@ -168,11 +95,9 @@ export type MetadataPath = (
   | RepoPathCollectionWithTemplateVariables
 )[];
 /**
- * DEPRECATED! Use: overlay_files.
- * The overlay_path attribute is used to define Overlay Files by specifying the path type and path of the files that will be executed against the parent library.
  */
 export type OverlayPath = (
-  | LegacyDefaultOverlayPath1
+  | LegacyDefaultOverlayPath
   | KometaDefaultOverlayPath
   | FilePath
   | FilePathOverlayWithTemplateVariables
@@ -184,15 +109,26 @@ export type OverlayPath = (
   | RepoPath
   | RepoPathOverlayWithTemplateVariables
 )[];
-export type MassMetadataSource = (string | number) | ((string | number) | string[])[];
+export type Operations =
+  | Operations1
+  | {
+      [k: string]: unknown;
+    }[];
+export type MassMetadataSource = string | number | (string | number | string[])[];
 export type MassMetadataScheduledCollectionMode =
-  | ("default" | "hide" | "hide_items" | "show_items")
+  | "default"
+  | "hide"
+  | "hide_items"
+  | "show_items"
   | {
       schedule?: Schedule;
       mode: "default" | "hide" | "hide_items" | "show_items";
     };
 export type MassMetadataScheduledLabels =
-  | ("none" | "mild" | "moderate" | "severe")
+  | "none"
+  | "mild"
+  | "moderate"
+  | "severe"
   | {
       schedule?: Schedule;
       severity: "none" | "mild" | "moderate" | "severe";
@@ -268,19 +204,32 @@ export interface Libraries {
    */
   [k: string]:
     | {
+        /**
+         * The metadata_files attribute is used to define Metadata Files by specifying the path of the files that will be executed against the parent library.
+         */
         metadata_files?: MetadataFiles;
+        /**
+         * The collection_files attribute is used to define Collection Files by specifying the path type and path of the files that will be executed against the parent library.
+         */
         collection_files?: CollectionFiles;
+        /**
+         * The overlay_files attribute is used to define Overlay Files by specifying the path type and path of the files that will be executed against the parent library.
+         */
         overlay_files?: OverlayFiles;
+        /**
+         * DEPRECATED! Use: metadata_files.
+         * The metadata_path attribute is used to define Metadata Files by specifying the path of the files that will be executed against the parent library.
+         */
         metadata_path?: MetadataPath;
+        /**
+         * DEPRECATED! Use: overlay_files.
+         * The overlay_path attribute is used to define Overlay Files by specifying the path type and path of the files that will be executed against the parent library.
+         */
         overlay_path?: OverlayPath;
         /**
          * Used to specify Library Operations to run.
          */
-        operations?:
-          | Operations
-          | {
-              [k: string]: unknown;
-            }[];
+        operations?: Operations;
         /**
          * Used to specify the Library's name.
          * Required only when trying to use multiple servers with the same name. Each library that the user wants Kometa to interact with must be documented with a library attribute. A library attribute is represented by the mapping name (i.e. Movies or TV Shows), this must have a unique name that correlates with a library of the same name within the Plex Media Server. In the situation that two servers are being connected to which both have libraries of the same name, the library_name attribute can be utilized to specify the real Library Name, whilst the library attribute's mapping name can be made into a placeholder.
@@ -397,9 +346,6 @@ export interface RepoPath {
     | string
     | string[];
 }
-/**
- * @deprecated
- */
 export interface LegacyDefaultCollectionPath {
   pmm:
     | "actor"
@@ -1056,6 +1002,81 @@ export interface SeerrRequestOverrides {
   quality_profile?: number | string;
   root_folder?: string;
 }
+export interface KometaDefaultCollectionPath {
+  default:
+    | "actor"
+    | "anilist"
+    | "aspect"
+    | "audio_language"
+    | "bafta"
+    | "based"
+    | "basic"
+    | "berlinale"
+    | "cannes"
+    | "cesar"
+    | "choice"
+    | "collectionless"
+    | "content_rating_au"
+    | "content_rating_cs"
+    | "content_rating_de"
+    | "content_rating_nz"
+    | "content_rating_mal"
+    | "content_rating_uk"
+    | "content_rating_us"
+    | "continent"
+    | "country"
+    | "decade"
+    | "director"
+    | "emmy"
+    | "flixpatrol"
+    | "franchise"
+    | "genre"
+    | "golden"
+    | "imdb"
+    | "letterboxd"
+    | "myanimelist"
+    | "network"
+    | "nfr"
+    | "oscars"
+    | "other_chart"
+    | "pca"
+    | "producer"
+    | "razzie"
+    | "region"
+    | "resolution"
+    | "sag"
+    | "seasonal"
+    | "separator_award"
+    | "separator_chart"
+    | "simkl"
+    | "spirit"
+    | "streaming"
+    | "studio"
+    | "subtitle_language"
+    | "sundance"
+    | "tautulli"
+    | "tracearr"
+    | "tiff"
+    | "tmdb"
+    | "trakt"
+    | "universe"
+    | "venice"
+    | "writer"
+    | "year";
+  schedule?: Schedule;
+  asset_directory?:
+    | {
+        movies?: string | string[] | null;
+        shows?: string | string[] | null;
+        music?: string | string[] | null;
+        collections?: string | string[] | null;
+      }
+    | string
+    | string[];
+  template_variables?: {
+    [k: string]: unknown;
+  };
+}
 export interface FilePathCollectionWithTemplateVariables {
   file: string;
   schedule?: Schedule;
@@ -1112,9 +1133,6 @@ export interface RepoPathCollectionWithTemplateVariables {
     | string[];
   template_variables?: TemplateVariables;
 }
-/**
- * @deprecated
- */
 export interface LegacyDefaultOverlayPath {
   pmm:
     | "aspect"
@@ -1558,6 +1576,100 @@ export interface TemplateVariables1 {
   rating3_addon_position?: string;
   rating3_extra?: string;
   rating3_style?: string;
+  /**
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^country_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^file_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^git_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^limit_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^location_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^rating\d+_(?!(font_|stroke_|horizontal_offset$|vertical_offset$)).*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^regex_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^repo_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^text_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^time_window_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^url_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^use_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^weight_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^font_(?!size).*".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^font_color_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^font_size_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^font_style_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^horizontal_align_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^horizontal_offset_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^vertical_align_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^vertical_offset_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^stroke_color_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^stroke_width_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^back_align_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^back_color_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^back_height_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^back_line_color_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^back_line_width_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^back_padding_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^back_radius_.*$".
+   *
+   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * via the `patternProperty` "^back_width_.*$".
+   */
   [k: string]: unknown;
 }
 export interface KometaDefaultOverlayPath {
@@ -1659,129 +1771,7 @@ export interface RepoPathOverlayWithTemplateVariables {
     | string[];
   template_variables?: TemplateVariables1;
 }
-/**
- * @deprecated
- */
-export interface LegacyDefaultCollectionPath1 {
-  pmm:
-    | "actor"
-    | "anilist"
-    | "aspect"
-    | "audio_language"
-    | "bafta"
-    | "based"
-    | "basic"
-    | "berlinale"
-    | "cannes"
-    | "cesar"
-    | "choice"
-    | "collectionless"
-    | "content_rating_au"
-    | "content_rating_cs"
-    | "content_rating_de"
-    | "content_rating_nz"
-    | "content_rating_mal"
-    | "content_rating_uk"
-    | "content_rating_us"
-    | "continent"
-    | "country"
-    | "decade"
-    | "director"
-    | "emmy"
-    | "flixpatrol"
-    | "franchise"
-    | "genre"
-    | "golden"
-    | "imdb"
-    | "letterboxd"
-    | "myanimelist"
-    | "network"
-    | "nfr"
-    | "oscars"
-    | "other_chart"
-    | "pca"
-    | "producer"
-    | "razzie"
-    | "region"
-    | "resolution"
-    | "sag"
-    | "seasonal"
-    | "separator_award"
-    | "separator_chart"
-    | "simkl"
-    | "spirit"
-    | "streaming"
-    | "studio"
-    | "subtitle_language"
-    | "sundance"
-    | "tautulli"
-    | "tracearr"
-    | "tiff"
-    | "tmdb"
-    | "trakt"
-    | "universe"
-    | "venice"
-    | "writer"
-    | "year";
-  schedule?: Schedule;
-  asset_directory?:
-    | {
-        movies?: string | string[] | null;
-        shows?: string | string[] | null;
-        music?: string | string[] | null;
-        collections?: string | string[] | null;
-      }
-    | string
-    | string[];
-  template_variables?: TemplateVariables;
-}
-/**
- * @deprecated
- */
-export interface LegacyDefaultOverlayPath1 {
-  pmm:
-    | "aspect"
-    | "audio_codec"
-    | "commonsense"
-    | "content_rating_au"
-    | "content_rating_de"
-    | "content_rating_nz"
-    | "content_rating_uk"
-    | "content_rating_us_movie"
-    | "content_rating_us_show"
-    | "direct_play"
-    | "episode_info"
-    | "language_count"
-    | "flixpatrol"
-    | "languages"
-    | "mediastinger"
-    | "network"
-    | "ratings"
-    | "resolution"
-    | "ribbon"
-    | "runtimes"
-    | "status"
-    | "streaming"
-    | "studio"
-    | "versions"
-    | "video_format";
-  remove_overlays?: boolean;
-  reapply_overlays?: boolean;
-  reapply_overlay?: boolean;
-  reset_overlays?: "tmdb" | "plex";
-  schedule?: Schedule;
-  asset_directory?:
-    | {
-        movies?: string | string[] | null;
-        shows?: string | string[] | null;
-        music?: string | string[] | null;
-        collections?: string | string[] | null;
-      }
-    | string
-    | string[];
-  template_variables?: TemplateVariables1;
-}
-export interface Operations {
+export interface Operations1 {
   /**
    * Maximum number of items per Plex bulk edit batch. Omit or set to null to process all items in one batch.
    */
@@ -1848,6 +1838,25 @@ export interface Operations {
     };
   };
   mass_genre_update?:
+    | "tmdb"
+    | "tvdb"
+    | "serializd"
+    | "serializd_nanogenres"
+    | "serializd_all"
+    | "imdb"
+    | "omdb"
+    | "anidb"
+    | "anidb_3_0"
+    | "anidb_2_5"
+    | "anidb_2_0"
+    | "anidb_1_5"
+    | "anidb_1_0"
+    | "anidb_0_5"
+    | "mal"
+    | "lock"
+    | "unlock"
+    | "remove"
+    | "reset"
     | (
         | "tmdb"
         | "tvdb"
@@ -1868,89 +1877,94 @@ export interface Operations {
         | "unlock"
         | "remove"
         | "reset"
-      )
-    | (
-        | (
-            | "tmdb"
-            | "tvdb"
-            | "serializd"
-            | "serializd_nanogenres"
-            | "serializd_all"
-            | "imdb"
-            | "omdb"
-            | "anidb"
-            | "anidb_3_0"
-            | "anidb_2_5"
-            | "anidb_2_0"
-            | "anidb_1_5"
-            | "anidb_1_0"
-            | "anidb_0_5"
-            | "mal"
-            | "lock"
-            | "unlock"
-            | "remove"
-            | "reset"
-          )
         | string[]
       )[];
   mass_content_rating_update?:
     | ((
-        | (
-            | "mdb"
-            | "mdb_commonsense"
-            | "mdb_commonsense0"
-            | "plex_csm"
-            | "plex_csm0"
-            | "omdb"
-            | "mal"
-            | "lock"
-            | "unlock"
-            | "remove"
-            | "reset"
-          )
-        | {
-            [k: string]: unknown;
-          }
+        | "mdb"
+        | "mdb_commonsense"
+        | "mdb_commonsense0"
+        | "plex_csm"
+        | "plex_csm0"
+        | "omdb"
+        | "mal"
+        | "lock"
+        | "unlock"
+        | "remove"
+        | "reset"
+        | string
       ) &
         string)
     | ((
-        | (
-            | "mdb"
-            | "mdb_commonsense"
-            | "mdb_commonsense0"
-            | "plex_csm"
-            | "plex_csm0"
-            | "omdb"
-            | "mal"
-            | "lock"
-            | "unlock"
-            | "remove"
-            | "reset"
-          )
-        | {
-            [k: string]: unknown;
-          }
+        | "mdb"
+        | "mdb_commonsense"
+        | "mdb_commonsense0"
+        | "plex_csm"
+        | "plex_csm0"
+        | "omdb"
+        | "mal"
+        | "lock"
+        | "unlock"
+        | "remove"
+        | "reset"
+        | string
       ) &
         string)[];
   mass_original_title_update?:
     | ((
-        | ("anidb" | "anidb_official" | "mal" | "mal_english" | "mal_japanese" | "lock" | "unlock" | "remove" | "reset")
-        | {
-            [k: string]: unknown;
-          }
+        | "anidb"
+        | "anidb_official"
+        | "mal"
+        | "mal_english"
+        | "mal_japanese"
+        | "lock"
+        | "unlock"
+        | "remove"
+        | "reset"
+        | string
       ) &
         string)
     | ((
-        | ("anidb" | "anidb_official" | "mal" | "mal_english" | "mal_japanese" | "lock" | "unlock" | "remove" | "reset")
-        | {
-            [k: string]: unknown;
-          }
+        | "anidb"
+        | "anidb_official"
+        | "mal"
+        | "mal_english"
+        | "mal_japanese"
+        | "lock"
+        | "unlock"
+        | "remove"
+        | "reset"
+        | string
       ) &
         string)[];
   mass_studio_update?:
-    | ("anidb" | "mal" | "tmdb" | "lock" | "unlock" | "remove" | "reset")
-    | (("anidb" | "mal" | "tmdb" | "lock" | "unlock" | "remove" | "reset") | string)[];
+    | "anidb"
+    | "mal"
+    | "tmdb"
+    | "lock"
+    | "unlock"
+    | "remove"
+    | "reset"
+    | ("anidb" | "mal" | "tmdb" | "lock" | "unlock" | "remove" | "reset" | string)[];
   mass_originally_available_update?:
+    | "tmdb"
+    | "tmdb_premiere"
+    | "tmdb_theatrical"
+    | "tmdb_theatricallimited"
+    | "tmdb_digital"
+    | "tmdb_physical"
+    | "tmdb_tv"
+    | "tvdb"
+    | "omdb"
+    | "mdb"
+    | "mdb_digital"
+    | "anidb"
+    | "mal"
+    | "lock"
+    | "unlock"
+    | "remove"
+    | "reset"
+    | string
     | (
         | "tmdb"
         | "tmdb_premiere"
@@ -1969,31 +1983,27 @@ export interface Operations {
         | "unlock"
         | "remove"
         | "reset"
-      )
-    | string
-    | (
-        | (
-            | "tmdb"
-            | "tmdb_premiere"
-            | "tmdb_theatrical"
-            | "tmdb_theatricallimited"
-            | "tmdb_digital"
-            | "tmdb_physical"
-            | "tmdb_tv"
-            | "tvdb"
-            | "omdb"
-            | "mdb"
-            | "mdb_digital"
-            | "anidb"
-            | "mal"
-            | "lock"
-            | "unlock"
-            | "remove"
-            | "reset"
-          )
         | string
       )[];
   mass_added_at_update?:
+    | "tmdb"
+    | "tmdb_premiere"
+    | "tmdb_theatrical"
+    | "tmdb_theatricallimited"
+    | "tmdb_digital"
+    | "tmdb_physical"
+    | "tmdb_tv"
+    | "tvdb"
+    | "omdb"
+    | "mdb"
+    | "mdb_digital"
+    | "anidb"
+    | "mal"
+    | "lock"
+    | "unlock"
+    | "remove"
+    | "reset"
+    | string
     | (
         | "tmdb"
         | "tmdb_premiere"
@@ -2012,32 +2022,44 @@ export interface Operations {
         | "unlock"
         | "remove"
         | "reset"
-      )
-    | string
-    | (
-        | (
-            | "tmdb"
-            | "tmdb_premiere"
-            | "tmdb_theatrical"
-            | "tmdb_theatricallimited"
-            | "tmdb_digital"
-            | "tmdb_physical"
-            | "tmdb_tv"
-            | "tvdb"
-            | "omdb"
-            | "mdb"
-            | "mdb_digital"
-            | "anidb"
-            | "mal"
-            | "lock"
-            | "unlock"
-            | "remove"
-            | "reset"
-          )
         | string
       )[];
   mass_audience_rating_update?:
     | number
+    | "anidb_average"
+    | "anidb_rating"
+    | "anidb_score"
+    | "imdb"
+    | "lock"
+    | "mal"
+    | "mdb"
+    | "mdb_average"
+    | "mdb_imdb"
+    | "mdb_letterboxd"
+    | "mdb_metacritic"
+    | "mdb_metacriticuser"
+    | "mdb_myanimelist"
+    | "mdb_tomatoes"
+    | "mdb_tomatoesaudience"
+    | "mdb_tmdb"
+    | "mdb_trakt"
+    | "omdb"
+    | "omdb_metascore"
+    | "omdb_tomatoes"
+    | "plex_imdb"
+    | "plex_tmdb"
+    | "plex_tomatoes"
+    | "plex_tomatoesaudience"
+    | "remove"
+    | "reset"
+    | "tmdb"
+    | "trakt"
+    | "trakt_user"
+    | "flicklist_user"
+    | "wetrakr_user"
+    | "serializd"
+    | "floppy"
+    | "unlock"
     | (
         | "anidb_average"
         | "anidb_rating"
@@ -2073,48 +2095,44 @@ export interface Operations {
         | "serializd"
         | "floppy"
         | "unlock"
-      )
-    | (
-        | (
-            | "anidb_average"
-            | "anidb_rating"
-            | "anidb_score"
-            | "imdb"
-            | "lock"
-            | "mal"
-            | "mdb"
-            | "mdb_average"
-            | "mdb_imdb"
-            | "mdb_letterboxd"
-            | "mdb_metacritic"
-            | "mdb_metacriticuser"
-            | "mdb_myanimelist"
-            | "mdb_tomatoes"
-            | "mdb_tomatoesaudience"
-            | "mdb_tmdb"
-            | "mdb_trakt"
-            | "omdb"
-            | "omdb_metascore"
-            | "omdb_tomatoes"
-            | "plex_imdb"
-            | "plex_tmdb"
-            | "plex_tomatoes"
-            | "plex_tomatoesaudience"
-            | "remove"
-            | "reset"
-            | "tmdb"
-            | "trakt"
-            | "trakt_user"
-            | "flicklist_user"
-            | "wetrakr_user"
-            | "serializd"
-            | "floppy"
-            | "unlock"
-          )
         | number
       )[];
   mass_critic_rating_update?:
     | number
+    | "anidb_average"
+    | "anidb_rating"
+    | "anidb_score"
+    | "imdb"
+    | "lock"
+    | "mal"
+    | "mdb"
+    | "mdb_average"
+    | "mdb_imdb"
+    | "mdb_letterboxd"
+    | "mdb_metacritic"
+    | "mdb_metacriticuser"
+    | "mdb_myanimelist"
+    | "mdb_tomatoes"
+    | "mdb_tomatoesaudience"
+    | "mdb_tmdb"
+    | "mdb_trakt"
+    | "omdb"
+    | "omdb_metascore"
+    | "omdb_tomatoes"
+    | "plex_imdb"
+    | "plex_tmdb"
+    | "plex_tomatoes"
+    | "plex_tomatoesaudience"
+    | "remove"
+    | "reset"
+    | "tmdb"
+    | "trakt"
+    | "trakt_user"
+    | "flicklist_user"
+    | "wetrakr_user"
+    | "serializd"
+    | "floppy"
+    | "unlock"
     | (
         | "anidb_average"
         | "anidb_rating"
@@ -2150,48 +2168,44 @@ export interface Operations {
         | "serializd"
         | "floppy"
         | "unlock"
-      )
-    | (
-        | (
-            | "anidb_average"
-            | "anidb_rating"
-            | "anidb_score"
-            | "imdb"
-            | "lock"
-            | "mal"
-            | "mdb"
-            | "mdb_average"
-            | "mdb_imdb"
-            | "mdb_letterboxd"
-            | "mdb_metacritic"
-            | "mdb_metacriticuser"
-            | "mdb_myanimelist"
-            | "mdb_tomatoes"
-            | "mdb_tomatoesaudience"
-            | "mdb_tmdb"
-            | "mdb_trakt"
-            | "omdb"
-            | "omdb_metascore"
-            | "omdb_tomatoes"
-            | "plex_imdb"
-            | "plex_tmdb"
-            | "plex_tomatoes"
-            | "plex_tomatoesaudience"
-            | "remove"
-            | "reset"
-            | "tmdb"
-            | "trakt"
-            | "trakt_user"
-            | "flicklist_user"
-            | "wetrakr_user"
-            | "serializd"
-            | "floppy"
-            | "unlock"
-          )
         | number
       )[];
   mass_user_rating_update?:
     | number
+    | "anidb_average"
+    | "anidb_rating"
+    | "anidb_score"
+    | "imdb"
+    | "lock"
+    | "mal"
+    | "mdb"
+    | "mdb_average"
+    | "mdb_imdb"
+    | "mdb_letterboxd"
+    | "mdb_metacritic"
+    | "mdb_metacriticuser"
+    | "mdb_myanimelist"
+    | "mdb_tomatoes"
+    | "mdb_tomatoesaudience"
+    | "mdb_tmdb"
+    | "mdb_trakt"
+    | "omdb"
+    | "omdb_metascore"
+    | "omdb_tomatoes"
+    | "plex_imdb"
+    | "plex_tmdb"
+    | "plex_tomatoes"
+    | "plex_tomatoesaudience"
+    | "remove"
+    | "reset"
+    | "tmdb"
+    | "trakt"
+    | "trakt_user"
+    | "flicklist_user"
+    | "wetrakr_user"
+    | "serializd"
+    | "floppy"
+    | "unlock"
     | (
         | "anidb_average"
         | "anidb_rating"
@@ -2227,48 +2241,44 @@ export interface Operations {
         | "serializd"
         | "floppy"
         | "unlock"
-      )
-    | (
-        | (
-            | "anidb_average"
-            | "anidb_rating"
-            | "anidb_score"
-            | "imdb"
-            | "lock"
-            | "mal"
-            | "mdb"
-            | "mdb_average"
-            | "mdb_imdb"
-            | "mdb_letterboxd"
-            | "mdb_metacritic"
-            | "mdb_metacriticuser"
-            | "mdb_myanimelist"
-            | "mdb_tomatoes"
-            | "mdb_tomatoesaudience"
-            | "mdb_tmdb"
-            | "mdb_trakt"
-            | "omdb"
-            | "omdb_metascore"
-            | "omdb_tomatoes"
-            | "plex_imdb"
-            | "plex_tmdb"
-            | "plex_tomatoes"
-            | "plex_tomatoesaudience"
-            | "remove"
-            | "reset"
-            | "tmdb"
-            | "trakt"
-            | "trakt_user"
-            | "flicklist_user"
-            | "wetrakr_user"
-            | "serializd"
-            | "floppy"
-            | "unlock"
-          )
         | number
       )[];
   mass_episode_audience_rating_update?:
     | number
+    | "anidb_average"
+    | "anidb_rating"
+    | "anidb_score"
+    | "imdb"
+    | "lock"
+    | "mal"
+    | "mdb"
+    | "mdb_average"
+    | "mdb_imdb"
+    | "mdb_letterboxd"
+    | "mdb_metacritic"
+    | "mdb_metacriticuser"
+    | "mdb_myanimelist"
+    | "mdb_tomatoes"
+    | "mdb_tomatoesaudience"
+    | "mdb_tmdb"
+    | "mdb_trakt"
+    | "omdb"
+    | "omdb_metascore"
+    | "omdb_tomatoes"
+    | "plex_imdb"
+    | "plex_tmdb"
+    | "plex_tomatoes"
+    | "plex_tomatoesaudience"
+    | "remove"
+    | "reset"
+    | "tmdb"
+    | "trakt"
+    | "trakt_user"
+    | "flicklist_user"
+    | "serializd"
+    | "serializd_user"
+    | "floppy"
+    | "unlock"
     | (
         | "anidb_average"
         | "anidb_rating"
@@ -2304,48 +2314,44 @@ export interface Operations {
         | "serializd_user"
         | "floppy"
         | "unlock"
-      )
-    | (
-        | (
-            | "anidb_average"
-            | "anidb_rating"
-            | "anidb_score"
-            | "imdb"
-            | "lock"
-            | "mal"
-            | "mdb"
-            | "mdb_average"
-            | "mdb_imdb"
-            | "mdb_letterboxd"
-            | "mdb_metacritic"
-            | "mdb_metacriticuser"
-            | "mdb_myanimelist"
-            | "mdb_tomatoes"
-            | "mdb_tomatoesaudience"
-            | "mdb_tmdb"
-            | "mdb_trakt"
-            | "omdb"
-            | "omdb_metascore"
-            | "omdb_tomatoes"
-            | "plex_imdb"
-            | "plex_tmdb"
-            | "plex_tomatoes"
-            | "plex_tomatoesaudience"
-            | "remove"
-            | "reset"
-            | "tmdb"
-            | "trakt"
-            | "trakt_user"
-            | "flicklist_user"
-            | "serializd"
-            | "serializd_user"
-            | "floppy"
-            | "unlock"
-          )
         | number
       )[];
   mass_episode_critic_rating_update?:
     | number
+    | "anidb_average"
+    | "anidb_rating"
+    | "anidb_score"
+    | "imdb"
+    | "lock"
+    | "mal"
+    | "mdb"
+    | "mdb_average"
+    | "mdb_imdb"
+    | "mdb_letterboxd"
+    | "mdb_metacritic"
+    | "mdb_metacriticuser"
+    | "mdb_myanimelist"
+    | "mdb_tomatoes"
+    | "mdb_tomatoesaudience"
+    | "mdb_tmdb"
+    | "mdb_trakt"
+    | "omdb"
+    | "omdb_metascore"
+    | "omdb_tomatoes"
+    | "plex_imdb"
+    | "plex_tmdb"
+    | "plex_tomatoes"
+    | "plex_tomatoesaudience"
+    | "remove"
+    | "reset"
+    | "tmdb"
+    | "trakt"
+    | "trakt_user"
+    | "flicklist_user"
+    | "serializd"
+    | "serializd_user"
+    | "floppy"
+    | "unlock"
     | (
         | "anidb_average"
         | "anidb_rating"
@@ -2381,48 +2387,44 @@ export interface Operations {
         | "serializd_user"
         | "floppy"
         | "unlock"
-      )
-    | (
-        | (
-            | "anidb_average"
-            | "anidb_rating"
-            | "anidb_score"
-            | "imdb"
-            | "lock"
-            | "mal"
-            | "mdb"
-            | "mdb_average"
-            | "mdb_imdb"
-            | "mdb_letterboxd"
-            | "mdb_metacritic"
-            | "mdb_metacriticuser"
-            | "mdb_myanimelist"
-            | "mdb_tomatoes"
-            | "mdb_tomatoesaudience"
-            | "mdb_tmdb"
-            | "mdb_trakt"
-            | "omdb"
-            | "omdb_metascore"
-            | "omdb_tomatoes"
-            | "plex_imdb"
-            | "plex_tmdb"
-            | "plex_tomatoes"
-            | "plex_tomatoesaudience"
-            | "remove"
-            | "reset"
-            | "tmdb"
-            | "trakt"
-            | "trakt_user"
-            | "flicklist_user"
-            | "serializd"
-            | "serializd_user"
-            | "floppy"
-            | "unlock"
-          )
         | number
       )[];
   mass_episode_user_rating_update?:
     | number
+    | "anidb_average"
+    | "anidb_rating"
+    | "anidb_score"
+    | "imdb"
+    | "lock"
+    | "mal"
+    | "mdb"
+    | "mdb_average"
+    | "mdb_imdb"
+    | "mdb_letterboxd"
+    | "mdb_metacritic"
+    | "mdb_metacriticuser"
+    | "mdb_myanimelist"
+    | "mdb_tomatoes"
+    | "mdb_tomatoesaudience"
+    | "mdb_tmdb"
+    | "mdb_trakt"
+    | "omdb"
+    | "omdb_metascore"
+    | "omdb_tomatoes"
+    | "plex_imdb"
+    | "plex_tmdb"
+    | "plex_tomatoes"
+    | "plex_tomatoesaudience"
+    | "remove"
+    | "reset"
+    | "tmdb"
+    | "trakt"
+    | "trakt_user"
+    | "flicklist_user"
+    | "serializd"
+    | "serializd_user"
+    | "floppy"
+    | "unlock"
     | (
         | "anidb_average"
         | "anidb_rating"
@@ -2458,49 +2460,17 @@ export interface Operations {
         | "serializd_user"
         | "floppy"
         | "unlock"
-      )
-    | (
-        | (
-            | "anidb_average"
-            | "anidb_rating"
-            | "anidb_score"
-            | "imdb"
-            | "lock"
-            | "mal"
-            | "mdb"
-            | "mdb_average"
-            | "mdb_imdb"
-            | "mdb_letterboxd"
-            | "mdb_metacritic"
-            | "mdb_metacriticuser"
-            | "mdb_myanimelist"
-            | "mdb_tomatoes"
-            | "mdb_tomatoesaudience"
-            | "mdb_tmdb"
-            | "mdb_trakt"
-            | "omdb"
-            | "omdb_metascore"
-            | "omdb_tomatoes"
-            | "plex_imdb"
-            | "plex_tmdb"
-            | "plex_tomatoes"
-            | "plex_tomatoesaudience"
-            | "remove"
-            | "reset"
-            | "tmdb"
-            | "trakt"
-            | "trakt_user"
-            | "flicklist_user"
-            | "serializd"
-            | "serializd_user"
-            | "floppy"
-            | "unlock"
-          )
         | number
       )[];
   mass_poster_update?: {
     source?:
-      | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")
+      | "tmdb"
+      | "trakt"
+      | "tvdb"
+      | "plex"
+      | "ytmusic"
+      | "lock"
+      | "unlock"
       | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")[];
     language?: string;
     seasons?: boolean;
@@ -2510,7 +2480,13 @@ export interface Operations {
   };
   mass_background_update?: {
     source?:
-      | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")
+      | "tmdb"
+      | "trakt"
+      | "tvdb"
+      | "plex"
+      | "ytmusic"
+      | "lock"
+      | "unlock"
       | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")[];
     language?: string;
     seasons?: boolean;
@@ -2520,10 +2496,22 @@ export interface Operations {
   };
   mass_image_update?: {
     poster?:
-      | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")
+      | "tmdb"
+      | "trakt"
+      | "tvdb"
+      | "plex"
+      | "ytmusic"
+      | "lock"
+      | "unlock"
       | {
           source?:
-            | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")
+            | "tmdb"
+            | "trakt"
+            | "tvdb"
+            | "plex"
+            | "ytmusic"
+            | "lock"
+            | "unlock"
             | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")[];
           language?: string;
           seasons?: boolean;
@@ -2532,10 +2520,22 @@ export interface Operations {
           ignore_overlays?: boolean;
         };
     background?:
-      | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")
+      | "tmdb"
+      | "trakt"
+      | "tvdb"
+      | "plex"
+      | "ytmusic"
+      | "lock"
+      | "unlock"
       | {
           source?:
-            | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")
+            | "tmdb"
+            | "trakt"
+            | "tvdb"
+            | "plex"
+            | "ytmusic"
+            | "lock"
+            | "unlock"
             | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")[];
           language?: string;
           seasons?: boolean;
@@ -2544,18 +2544,31 @@ export interface Operations {
           ignore_overlays?: boolean;
         };
     logo?:
-      | ("tmdb" | "trakt" | "tvdb" | "plex" | "lock" | "unlock")
+      | "tmdb"
+      | "trakt"
+      | "tvdb"
+      | "plex"
+      | "lock"
+      | "unlock"
       | {
           source?:
-            | ("tmdb" | "trakt" | "tvdb" | "plex" | "lock" | "unlock")
+            | "tmdb"
+            | "trakt"
+            | "tvdb"
+            | "plex"
+            | "lock"
+            | "unlock"
             | ("tmdb" | "trakt" | "tvdb" | "plex" | "lock" | "unlock")[];
           language?: string;
           ignore_locked?: boolean;
         };
     square_art?:
-      | ("tvdb" | "plex" | "lock" | "unlock")
+      | "tvdb"
+      | "plex"
+      | "lock"
+      | "unlock"
       | {
-          source?: ("tvdb" | "plex" | "lock" | "unlock") | ("tvdb" | "plex" | "lock" | "unlock")[];
+          source?: "tvdb" | "plex" | "lock" | "unlock" | ("tvdb" | "plex" | "lock" | "unlock")[];
           ignore_locked?: boolean;
         };
   };
@@ -2823,193 +2836,191 @@ export interface Settings {
    * This field can be either null or a valid ISO 639-2 language code.
    */
   tvdb_language?:
-    | (
-        | ""
-        | "default"
-        | "aar"
-        | "abk"
-        | "afr"
-        | "aka"
-        | "alb"
-        | "amh"
-        | "ara"
-        | "arg"
-        | "arm"
-        | "asm"
-        | "ava"
-        | "ave"
-        | "aym"
-        | "aze"
-        | "bak"
-        | "bam"
-        | "baq"
-        | "bel"
-        | "ben"
-        | "bis"
-        | "bos"
-        | "bre"
-        | "bul"
-        | "bur"
-        | "cat"
-        | "cha"
-        | "che"
-        | "chi"
-        | "chu"
-        | "chv"
-        | "cor"
-        | "cos"
-        | "cre"
-        | "cze"
-        | "dan"
-        | "div"
-        | "dut"
-        | "dzo"
-        | "eng"
-        | "epo"
-        | "est"
-        | "ewe"
-        | "fao"
-        | "fij"
-        | "fin"
-        | "fre"
-        | "fry"
-        | "ful"
-        | "geo"
-        | "ger"
-        | "gla"
-        | "gle"
-        | "glg"
-        | "glv"
-        | "gre"
-        | "grn"
-        | "guj"
-        | "hat"
-        | "hau"
-        | "heb"
-        | "her"
-        | "hin"
-        | "hmo"
-        | "hrv"
-        | "hun"
-        | "ibo"
-        | "ice"
-        | "ido"
-        | "iii"
-        | "iku"
-        | "ile"
-        | "ina"
-        | "ind"
-        | "ipk"
-        | "ita"
-        | "jav"
-        | "jpn"
-        | "kal"
-        | "kan"
-        | "kas"
-        | "kau"
-        | "kaz"
-        | "khm"
-        | "kik"
-        | "kin"
-        | "kir"
-        | "kom"
-        | "kon"
-        | "kor"
-        | "kua"
-        | "kur"
-        | "lao"
-        | "lat"
-        | "lav"
-        | "lim"
-        | "lin"
-        | "lit"
-        | "ltz"
-        | "lub"
-        | "lug"
-        | "mac"
-        | "mah"
-        | "mal"
-        | "mao"
-        | "mar"
-        | "may"
-        | "mlg"
-        | "mlt"
-        | "mon"
-        | "nau"
-        | "nav"
-        | "nbl"
-        | "nde"
-        | "ndo"
-        | "nep"
-        | "nno"
-        | "nob"
-        | "nor"
-        | "nya"
-        | "oci"
-        | "oji"
-        | "ori"
-        | "orm"
-        | "oss"
-        | "pan"
-        | "per"
-        | "pli"
-        | "pol"
-        | "por"
-        | "pus"
-        | "que"
-        | "roh"
-        | "rum"
-        | "run"
-        | "rus"
-        | "sag"
-        | "san"
-        | "sin"
-        | "slo"
-        | "slv"
-        | "sme"
-        | "smo"
-        | "sna"
-        | "snd"
-        | "som"
-        | "sot"
-        | "spa"
-        | "srd"
-        | "srp"
-        | "ssw"
-        | "sun"
-        | "swa"
-        | "swe"
-        | "tah"
-        | "tam"
-        | "tat"
-        | "tel"
-        | "tgk"
-        | "tgl"
-        | "tha"
-        | "tib"
-        | "tir"
-        | "ton"
-        | "tsn"
-        | "tso"
-        | "tuk"
-        | "tur"
-        | "twi"
-        | "uig"
-        | "ukr"
-        | "urd"
-        | "uzb"
-        | "ven"
-        | "vie"
-        | "vol"
-        | "wel"
-        | "wln"
-        | "wol"
-        | "xho"
-        | "yid"
-        | "yor"
-        | "zha"
-        | "zul"
-      )
+    | ""
+    | "default"
+    | "aar"
+    | "abk"
+    | "afr"
+    | "aka"
+    | "alb"
+    | "amh"
+    | "ara"
+    | "arg"
+    | "arm"
+    | "asm"
+    | "ava"
+    | "ave"
+    | "aym"
+    | "aze"
+    | "bak"
+    | "bam"
+    | "baq"
+    | "bel"
+    | "ben"
+    | "bis"
+    | "bos"
+    | "bre"
+    | "bul"
+    | "bur"
+    | "cat"
+    | "cha"
+    | "che"
+    | "chi"
+    | "chu"
+    | "chv"
+    | "cor"
+    | "cos"
+    | "cre"
+    | "cze"
+    | "dan"
+    | "div"
+    | "dut"
+    | "dzo"
+    | "eng"
+    | "epo"
+    | "est"
+    | "ewe"
+    | "fao"
+    | "fij"
+    | "fin"
+    | "fre"
+    | "fry"
+    | "ful"
+    | "geo"
+    | "ger"
+    | "gla"
+    | "gle"
+    | "glg"
+    | "glv"
+    | "gre"
+    | "grn"
+    | "guj"
+    | "hat"
+    | "hau"
+    | "heb"
+    | "her"
+    | "hin"
+    | "hmo"
+    | "hrv"
+    | "hun"
+    | "ibo"
+    | "ice"
+    | "ido"
+    | "iii"
+    | "iku"
+    | "ile"
+    | "ina"
+    | "ind"
+    | "ipk"
+    | "ita"
+    | "jav"
+    | "jpn"
+    | "kal"
+    | "kan"
+    | "kas"
+    | "kau"
+    | "kaz"
+    | "khm"
+    | "kik"
+    | "kin"
+    | "kir"
+    | "kom"
+    | "kon"
+    | "kor"
+    | "kua"
+    | "kur"
+    | "lao"
+    | "lat"
+    | "lav"
+    | "lim"
+    | "lin"
+    | "lit"
+    | "ltz"
+    | "lub"
+    | "lug"
+    | "mac"
+    | "mah"
+    | "mal"
+    | "mao"
+    | "mar"
+    | "may"
+    | "mlg"
+    | "mlt"
+    | "mon"
+    | "nau"
+    | "nav"
+    | "nbl"
+    | "nde"
+    | "ndo"
+    | "nep"
+    | "nno"
+    | "nob"
+    | "nor"
+    | "nya"
+    | "oci"
+    | "oji"
+    | "ori"
+    | "orm"
+    | "oss"
+    | "pan"
+    | "per"
+    | "pli"
+    | "pol"
+    | "por"
+    | "pus"
+    | "que"
+    | "roh"
+    | "rum"
+    | "run"
+    | "rus"
+    | "sag"
+    | "san"
+    | "sin"
+    | "slo"
+    | "slv"
+    | "sme"
+    | "smo"
+    | "sna"
+    | "snd"
+    | "som"
+    | "sot"
+    | "spa"
+    | "srd"
+    | "srp"
+    | "ssw"
+    | "sun"
+    | "swa"
+    | "swe"
+    | "tah"
+    | "tam"
+    | "tat"
+    | "tel"
+    | "tgk"
+    | "tgl"
+    | "tha"
+    | "tib"
+    | "tir"
+    | "ton"
+    | "tsn"
+    | "tso"
+    | "tuk"
+    | "tur"
+    | "twi"
+    | "uig"
+    | "ukr"
+    | "urd"
+    | "uzb"
+    | "ven"
+    | "vie"
+    | "vol"
+    | "wel"
+    | "wln"
+    | "wol"
+    | "xho"
+    | "yid"
+    | "yor"
+    | "zha"
+    | "zul"
     | null;
   /**
    * List of TMDb/TVDb IDs to ignore.
@@ -3269,449 +3280,445 @@ export interface Tmdb {
    * This field can be either null or a valid ISO 639 language code.
    */
   language?:
-    | (
-        | ""
-        | "aa"
-        | "ab"
-        | "ae"
-        | "af"
-        | "ak"
-        | "am"
-        | "an"
-        | "ar"
-        | "as"
-        | "av"
-        | "ay"
-        | "az"
-        | "ba"
-        | "be"
-        | "bg"
-        | "bi"
-        | "bm"
-        | "bn"
-        | "bo"
-        | "br"
-        | "bs"
-        | "ca"
-        | "ce"
-        | "ch"
-        | "co"
-        | "cr"
-        | "cs"
-        | "cu"
-        | "cv"
-        | "cy"
-        | "da"
-        | "de"
-        | "dv"
-        | "dz"
-        | "ee"
-        | "el"
-        | "en"
-        | "eo"
-        | "es"
-        | "et"
-        | "eu"
-        | "fa"
-        | "ff"
-        | "fi"
-        | "fj"
-        | "fo"
-        | "fr"
-        | "fy"
-        | "ga"
-        | "gd"
-        | "gl"
-        | "gn"
-        | "gu"
-        | "gv"
-        | "ha"
-        | "he"
-        | "hi"
-        | "ho"
-        | "hr"
-        | "ht"
-        | "hu"
-        | "hy"
-        | "hz"
-        | "ia"
-        | "id"
-        | "ie"
-        | "ig"
-        | "ii"
-        | "ik"
-        | "io"
-        | "is"
-        | "it"
-        | "iu"
-        | "ja"
-        | "jv"
-        | "ka"
-        | "kg"
-        | "ki"
-        | "kj"
-        | "kk"
-        | "kl"
-        | "km"
-        | "kn"
-        | "ko"
-        | "kr"
-        | "ks"
-        | "ku"
-        | "kv"
-        | "kw"
-        | "ky"
-        | "la"
-        | "lb"
-        | "lg"
-        | "li"
-        | "ln"
-        | "lo"
-        | "lt"
-        | "lu"
-        | "lv"
-        | "mg"
-        | "mh"
-        | "mi"
-        | "mk"
-        | "ml"
-        | "mn"
-        | "mr"
-        | "ms"
-        | "mt"
-        | "my"
-        | "na"
-        | "nb"
-        | "nd"
-        | "ne"
-        | "ng"
-        | "nl"
-        | "nn"
-        | "no"
-        | "nr"
-        | "nv"
-        | "ny"
-        | "oc"
-        | "oj"
-        | "om"
-        | "or"
-        | "os"
-        | "pa"
-        | "pi"
-        | "pl"
-        | "ps"
-        | "pt"
-        | "qu"
-        | "rm"
-        | "rn"
-        | "ro"
-        | "ru"
-        | "rw"
-        | "sa"
-        | "sc"
-        | "sd"
-        | "se"
-        | "sg"
-        | "si"
-        | "sk"
-        | "sl"
-        | "sm"
-        | "sn"
-        | "so"
-        | "sq"
-        | "sr"
-        | "ss"
-        | "st"
-        | "su"
-        | "sv"
-        | "sw"
-        | "ta"
-        | "te"
-        | "tg"
-        | "th"
-        | "ti"
-        | "tk"
-        | "tl"
-        | "tn"
-        | "to"
-        | "tr"
-        | "ts"
-        | "tt"
-        | "tw"
-        | "ty"
-        | "ug"
-        | "uk"
-        | "ur"
-        | "uz"
-        | "ve"
-        | "vi"
-        | "vo"
-        | "wa"
-        | "wo"
-        | "xh"
-        | "yi"
-        | "yo"
-        | "za"
-        | "zh"
-        | "zu"
-      )
+    | ""
+    | "aa"
+    | "ab"
+    | "ae"
+    | "af"
+    | "ak"
+    | "am"
+    | "an"
+    | "ar"
+    | "as"
+    | "av"
+    | "ay"
+    | "az"
+    | "ba"
+    | "be"
+    | "bg"
+    | "bi"
+    | "bm"
+    | "bn"
+    | "bo"
+    | "br"
+    | "bs"
+    | "ca"
+    | "ce"
+    | "ch"
+    | "co"
+    | "cr"
+    | "cs"
+    | "cu"
+    | "cv"
+    | "cy"
+    | "da"
+    | "de"
+    | "dv"
+    | "dz"
+    | "ee"
+    | "el"
+    | "en"
+    | "eo"
+    | "es"
+    | "et"
+    | "eu"
+    | "fa"
+    | "ff"
+    | "fi"
+    | "fj"
+    | "fo"
+    | "fr"
+    | "fy"
+    | "ga"
+    | "gd"
+    | "gl"
+    | "gn"
+    | "gu"
+    | "gv"
+    | "ha"
+    | "he"
+    | "hi"
+    | "ho"
+    | "hr"
+    | "ht"
+    | "hu"
+    | "hy"
+    | "hz"
+    | "ia"
+    | "id"
+    | "ie"
+    | "ig"
+    | "ii"
+    | "ik"
+    | "io"
+    | "is"
+    | "it"
+    | "iu"
+    | "ja"
+    | "jv"
+    | "ka"
+    | "kg"
+    | "ki"
+    | "kj"
+    | "kk"
+    | "kl"
+    | "km"
+    | "kn"
+    | "ko"
+    | "kr"
+    | "ks"
+    | "ku"
+    | "kv"
+    | "kw"
+    | "ky"
+    | "la"
+    | "lb"
+    | "lg"
+    | "li"
+    | "ln"
+    | "lo"
+    | "lt"
+    | "lu"
+    | "lv"
+    | "mg"
+    | "mh"
+    | "mi"
+    | "mk"
+    | "ml"
+    | "mn"
+    | "mr"
+    | "ms"
+    | "mt"
+    | "my"
+    | "na"
+    | "nb"
+    | "nd"
+    | "ne"
+    | "ng"
+    | "nl"
+    | "nn"
+    | "no"
+    | "nr"
+    | "nv"
+    | "ny"
+    | "oc"
+    | "oj"
+    | "om"
+    | "or"
+    | "os"
+    | "pa"
+    | "pi"
+    | "pl"
+    | "ps"
+    | "pt"
+    | "qu"
+    | "rm"
+    | "rn"
+    | "ro"
+    | "ru"
+    | "rw"
+    | "sa"
+    | "sc"
+    | "sd"
+    | "se"
+    | "sg"
+    | "si"
+    | "sk"
+    | "sl"
+    | "sm"
+    | "sn"
+    | "so"
+    | "sq"
+    | "sr"
+    | "ss"
+    | "st"
+    | "su"
+    | "sv"
+    | "sw"
+    | "ta"
+    | "te"
+    | "tg"
+    | "th"
+    | "ti"
+    | "tk"
+    | "tl"
+    | "tn"
+    | "to"
+    | "tr"
+    | "ts"
+    | "tt"
+    | "tw"
+    | "ty"
+    | "ug"
+    | "uk"
+    | "ur"
+    | "uz"
+    | "ve"
+    | "vi"
+    | "vo"
+    | "wa"
+    | "wo"
+    | "xh"
+    | "yi"
+    | "yo"
+    | "za"
+    | "zh"
+    | "zu"
     | null;
   /**
    * This field can be either null or a valid ISO 3166-1 Code.
    */
   region?:
-    | (
-        | ""
-        | "AD"
-        | "AE"
-        | "AF"
-        | "AG"
-        | "AI"
-        | "AL"
-        | "AM"
-        | "AO"
-        | "AQ"
-        | "AR"
-        | "AS"
-        | "AT"
-        | "AU"
-        | "AW"
-        | "AX"
-        | "AZ"
-        | "BA"
-        | "BB"
-        | "BD"
-        | "BE"
-        | "BF"
-        | "BG"
-        | "BH"
-        | "BI"
-        | "BJ"
-        | "BL"
-        | "BM"
-        | "BN"
-        | "BO"
-        | "BQ"
-        | "BR"
-        | "BS"
-        | "BT"
-        | "BV"
-        | "BW"
-        | "BY"
-        | "BZ"
-        | "CA"
-        | "CC"
-        | "CD"
-        | "CF"
-        | "CG"
-        | "CH"
-        | "CI"
-        | "CK"
-        | "CL"
-        | "CM"
-        | "CN"
-        | "CO"
-        | "CR"
-        | "CU"
-        | "CV"
-        | "CW"
-        | "CX"
-        | "CY"
-        | "CZ"
-        | "DE"
-        | "DJ"
-        | "DK"
-        | "DM"
-        | "DO"
-        | "DZ"
-        | "EC"
-        | "EE"
-        | "EG"
-        | "EH"
-        | "ER"
-        | "ES"
-        | "ET"
-        | "FI"
-        | "FJ"
-        | "FK"
-        | "FM"
-        | "FO"
-        | "FR"
-        | "GA"
-        | "GB"
-        | "GD"
-        | "GE"
-        | "GF"
-        | "GG"
-        | "GH"
-        | "GI"
-        | "GL"
-        | "GM"
-        | "GN"
-        | "GP"
-        | "GQ"
-        | "GR"
-        | "GS"
-        | "GT"
-        | "GU"
-        | "GW"
-        | "GY"
-        | "HK"
-        | "HM"
-        | "HN"
-        | "HR"
-        | "HT"
-        | "HU"
-        | "ID"
-        | "IE"
-        | "IL"
-        | "IM"
-        | "IN"
-        | "IO"
-        | "IQ"
-        | "IR"
-        | "IS"
-        | "IT"
-        | "JE"
-        | "JM"
-        | "JO"
-        | "JP"
-        | "KE"
-        | "KG"
-        | "KH"
-        | "KI"
-        | "KM"
-        | "KN"
-        | "KP"
-        | "KR"
-        | "KW"
-        | "KY"
-        | "KZ"
-        | "LA"
-        | "LB"
-        | "LC"
-        | "LI"
-        | "LK"
-        | "LR"
-        | "LS"
-        | "LT"
-        | "LU"
-        | "LV"
-        | "LY"
-        | "MA"
-        | "MC"
-        | "MD"
-        | "ME"
-        | "MF"
-        | "MG"
-        | "MH"
-        | "MK"
-        | "ML"
-        | "MM"
-        | "MN"
-        | "MO"
-        | "MP"
-        | "MQ"
-        | "MR"
-        | "MS"
-        | "MT"
-        | "MU"
-        | "MV"
-        | "MW"
-        | "MX"
-        | "MY"
-        | "MZ"
-        | "NA"
-        | "NC"
-        | "NE"
-        | "NF"
-        | "NG"
-        | "NI"
-        | "NL"
-        | "NO"
-        | "NP"
-        | "NR"
-        | "NU"
-        | "NZ"
-        | "OM"
-        | "PA"
-        | "PE"
-        | "PF"
-        | "PG"
-        | "PH"
-        | "PK"
-        | "PL"
-        | "PM"
-        | "PN"
-        | "PR"
-        | "PS"
-        | "PT"
-        | "PW"
-        | "PY"
-        | "QA"
-        | "RE"
-        | "RO"
-        | "RS"
-        | "RU"
-        | "RW"
-        | "SA"
-        | "SB"
-        | "SC"
-        | "SD"
-        | "SE"
-        | "SG"
-        | "SH"
-        | "SI"
-        | "SJ"
-        | "SK"
-        | "SL"
-        | "SM"
-        | "SN"
-        | "SO"
-        | "SR"
-        | "SS"
-        | "ST"
-        | "SV"
-        | "SX"
-        | "SY"
-        | "SZ"
-        | "TC"
-        | "TD"
-        | "TF"
-        | "TG"
-        | "TH"
-        | "TJ"
-        | "TK"
-        | "TL"
-        | "TM"
-        | "TN"
-        | "TO"
-        | "TR"
-        | "TT"
-        | "TV"
-        | "TW"
-        | "TZ"
-        | "UA"
-        | "UG"
-        | "UM"
-        | "US"
-        | "UY"
-        | "UZ"
-        | "VA"
-        | "VC"
-        | "VE"
-        | "VG"
-        | "VI"
-        | "VN"
-        | "VU"
-        | "WF"
-        | "WS"
-        | "YE"
-        | "YT"
-        | "ZA"
-        | "ZM"
-        | "ZW"
-      )
+    | ""
+    | "AD"
+    | "AE"
+    | "AF"
+    | "AG"
+    | "AI"
+    | "AL"
+    | "AM"
+    | "AO"
+    | "AQ"
+    | "AR"
+    | "AS"
+    | "AT"
+    | "AU"
+    | "AW"
+    | "AX"
+    | "AZ"
+    | "BA"
+    | "BB"
+    | "BD"
+    | "BE"
+    | "BF"
+    | "BG"
+    | "BH"
+    | "BI"
+    | "BJ"
+    | "BL"
+    | "BM"
+    | "BN"
+    | "BO"
+    | "BQ"
+    | "BR"
+    | "BS"
+    | "BT"
+    | "BV"
+    | "BW"
+    | "BY"
+    | "BZ"
+    | "CA"
+    | "CC"
+    | "CD"
+    | "CF"
+    | "CG"
+    | "CH"
+    | "CI"
+    | "CK"
+    | "CL"
+    | "CM"
+    | "CN"
+    | "CO"
+    | "CR"
+    | "CU"
+    | "CV"
+    | "CW"
+    | "CX"
+    | "CY"
+    | "CZ"
+    | "DE"
+    | "DJ"
+    | "DK"
+    | "DM"
+    | "DO"
+    | "DZ"
+    | "EC"
+    | "EE"
+    | "EG"
+    | "EH"
+    | "ER"
+    | "ES"
+    | "ET"
+    | "FI"
+    | "FJ"
+    | "FK"
+    | "FM"
+    | "FO"
+    | "FR"
+    | "GA"
+    | "GB"
+    | "GD"
+    | "GE"
+    | "GF"
+    | "GG"
+    | "GH"
+    | "GI"
+    | "GL"
+    | "GM"
+    | "GN"
+    | "GP"
+    | "GQ"
+    | "GR"
+    | "GS"
+    | "GT"
+    | "GU"
+    | "GW"
+    | "GY"
+    | "HK"
+    | "HM"
+    | "HN"
+    | "HR"
+    | "HT"
+    | "HU"
+    | "ID"
+    | "IE"
+    | "IL"
+    | "IM"
+    | "IN"
+    | "IO"
+    | "IQ"
+    | "IR"
+    | "IS"
+    | "IT"
+    | "JE"
+    | "JM"
+    | "JO"
+    | "JP"
+    | "KE"
+    | "KG"
+    | "KH"
+    | "KI"
+    | "KM"
+    | "KN"
+    | "KP"
+    | "KR"
+    | "KW"
+    | "KY"
+    | "KZ"
+    | "LA"
+    | "LB"
+    | "LC"
+    | "LI"
+    | "LK"
+    | "LR"
+    | "LS"
+    | "LT"
+    | "LU"
+    | "LV"
+    | "LY"
+    | "MA"
+    | "MC"
+    | "MD"
+    | "ME"
+    | "MF"
+    | "MG"
+    | "MH"
+    | "MK"
+    | "ML"
+    | "MM"
+    | "MN"
+    | "MO"
+    | "MP"
+    | "MQ"
+    | "MR"
+    | "MS"
+    | "MT"
+    | "MU"
+    | "MV"
+    | "MW"
+    | "MX"
+    | "MY"
+    | "MZ"
+    | "NA"
+    | "NC"
+    | "NE"
+    | "NF"
+    | "NG"
+    | "NI"
+    | "NL"
+    | "NO"
+    | "NP"
+    | "NR"
+    | "NU"
+    | "NZ"
+    | "OM"
+    | "PA"
+    | "PE"
+    | "PF"
+    | "PG"
+    | "PH"
+    | "PK"
+    | "PL"
+    | "PM"
+    | "PN"
+    | "PR"
+    | "PS"
+    | "PT"
+    | "PW"
+    | "PY"
+    | "QA"
+    | "RE"
+    | "RO"
+    | "RS"
+    | "RU"
+    | "RW"
+    | "SA"
+    | "SB"
+    | "SC"
+    | "SD"
+    | "SE"
+    | "SG"
+    | "SH"
+    | "SI"
+    | "SJ"
+    | "SK"
+    | "SL"
+    | "SM"
+    | "SN"
+    | "SO"
+    | "SR"
+    | "SS"
+    | "ST"
+    | "SV"
+    | "SX"
+    | "SY"
+    | "SZ"
+    | "TC"
+    | "TD"
+    | "TF"
+    | "TG"
+    | "TH"
+    | "TJ"
+    | "TK"
+    | "TL"
+    | "TM"
+    | "TN"
+    | "TO"
+    | "TR"
+    | "TT"
+    | "TV"
+    | "TW"
+    | "TZ"
+    | "UA"
+    | "UG"
+    | "UM"
+    | "US"
+    | "UY"
+    | "UZ"
+    | "VA"
+    | "VC"
+    | "VE"
+    | "VG"
+    | "VI"
+    | "VN"
+    | "VU"
+    | "WF"
+    | "WS"
+    | "YE"
+    | "YT"
+    | "ZA"
+    | "ZM"
+    | "ZW"
     | null;
   /**
    * An integer greater than 0 in days
@@ -3758,192 +3765,190 @@ export interface Anidb {
    * This field can be either null or a valid ISO 639 language code.
    */
   language?:
-    | (
-        | ""
-        | "aa"
-        | "ab"
-        | "ae"
-        | "af"
-        | "ak"
-        | "am"
-        | "an"
-        | "ar"
-        | "as"
-        | "av"
-        | "ay"
-        | "az"
-        | "ba"
-        | "be"
-        | "bg"
-        | "bi"
-        | "bm"
-        | "bn"
-        | "bo"
-        | "br"
-        | "bs"
-        | "ca"
-        | "ce"
-        | "ch"
-        | "co"
-        | "cr"
-        | "cs"
-        | "cu"
-        | "cv"
-        | "cy"
-        | "da"
-        | "de"
-        | "dv"
-        | "dz"
-        | "ee"
-        | "el"
-        | "en"
-        | "eo"
-        | "es"
-        | "et"
-        | "eu"
-        | "fa"
-        | "ff"
-        | "fi"
-        | "fj"
-        | "fo"
-        | "fr"
-        | "fy"
-        | "ga"
-        | "gd"
-        | "gl"
-        | "gn"
-        | "gu"
-        | "gv"
-        | "ha"
-        | "he"
-        | "hi"
-        | "ho"
-        | "hr"
-        | "ht"
-        | "hu"
-        | "hy"
-        | "hz"
-        | "ia"
-        | "id"
-        | "ie"
-        | "ig"
-        | "ii"
-        | "ik"
-        | "io"
-        | "is"
-        | "it"
-        | "iu"
-        | "ja"
-        | "jv"
-        | "ka"
-        | "kg"
-        | "ki"
-        | "kj"
-        | "kk"
-        | "kl"
-        | "km"
-        | "kn"
-        | "ko"
-        | "kr"
-        | "ks"
-        | "ku"
-        | "kv"
-        | "kw"
-        | "ky"
-        | "la"
-        | "lb"
-        | "lg"
-        | "li"
-        | "ln"
-        | "lo"
-        | "lt"
-        | "lu"
-        | "lv"
-        | "mg"
-        | "mh"
-        | "mi"
-        | "mk"
-        | "ml"
-        | "mn"
-        | "mr"
-        | "ms"
-        | "mt"
-        | "my"
-        | "na"
-        | "nb"
-        | "nd"
-        | "ne"
-        | "ng"
-        | "nl"
-        | "nn"
-        | "no"
-        | "nr"
-        | "nv"
-        | "ny"
-        | "oc"
-        | "oj"
-        | "om"
-        | "or"
-        | "os"
-        | "pa"
-        | "pi"
-        | "pl"
-        | "ps"
-        | "pt"
-        | "qu"
-        | "rm"
-        | "rn"
-        | "ro"
-        | "ru"
-        | "rw"
-        | "sa"
-        | "sc"
-        | "sd"
-        | "se"
-        | "sg"
-        | "si"
-        | "sk"
-        | "sl"
-        | "sm"
-        | "sn"
-        | "so"
-        | "sq"
-        | "sr"
-        | "ss"
-        | "st"
-        | "su"
-        | "sv"
-        | "sw"
-        | "ta"
-        | "te"
-        | "tg"
-        | "th"
-        | "ti"
-        | "tk"
-        | "tl"
-        | "tn"
-        | "to"
-        | "tr"
-        | "ts"
-        | "tt"
-        | "tw"
-        | "ty"
-        | "ug"
-        | "uk"
-        | "ur"
-        | "uz"
-        | "ve"
-        | "vi"
-        | "vo"
-        | "wa"
-        | "wo"
-        | "xh"
-        | "yi"
-        | "yo"
-        | "za"
-        | "zh"
-        | "zu"
-      )
+    | ""
+    | "aa"
+    | "ab"
+    | "ae"
+    | "af"
+    | "ak"
+    | "am"
+    | "an"
+    | "ar"
+    | "as"
+    | "av"
+    | "ay"
+    | "az"
+    | "ba"
+    | "be"
+    | "bg"
+    | "bi"
+    | "bm"
+    | "bn"
+    | "bo"
+    | "br"
+    | "bs"
+    | "ca"
+    | "ce"
+    | "ch"
+    | "co"
+    | "cr"
+    | "cs"
+    | "cu"
+    | "cv"
+    | "cy"
+    | "da"
+    | "de"
+    | "dv"
+    | "dz"
+    | "ee"
+    | "el"
+    | "en"
+    | "eo"
+    | "es"
+    | "et"
+    | "eu"
+    | "fa"
+    | "ff"
+    | "fi"
+    | "fj"
+    | "fo"
+    | "fr"
+    | "fy"
+    | "ga"
+    | "gd"
+    | "gl"
+    | "gn"
+    | "gu"
+    | "gv"
+    | "ha"
+    | "he"
+    | "hi"
+    | "ho"
+    | "hr"
+    | "ht"
+    | "hu"
+    | "hy"
+    | "hz"
+    | "ia"
+    | "id"
+    | "ie"
+    | "ig"
+    | "ii"
+    | "ik"
+    | "io"
+    | "is"
+    | "it"
+    | "iu"
+    | "ja"
+    | "jv"
+    | "ka"
+    | "kg"
+    | "ki"
+    | "kj"
+    | "kk"
+    | "kl"
+    | "km"
+    | "kn"
+    | "ko"
+    | "kr"
+    | "ks"
+    | "ku"
+    | "kv"
+    | "kw"
+    | "ky"
+    | "la"
+    | "lb"
+    | "lg"
+    | "li"
+    | "ln"
+    | "lo"
+    | "lt"
+    | "lu"
+    | "lv"
+    | "mg"
+    | "mh"
+    | "mi"
+    | "mk"
+    | "ml"
+    | "mn"
+    | "mr"
+    | "ms"
+    | "mt"
+    | "my"
+    | "na"
+    | "nb"
+    | "nd"
+    | "ne"
+    | "ng"
+    | "nl"
+    | "nn"
+    | "no"
+    | "nr"
+    | "nv"
+    | "ny"
+    | "oc"
+    | "oj"
+    | "om"
+    | "or"
+    | "os"
+    | "pa"
+    | "pi"
+    | "pl"
+    | "ps"
+    | "pt"
+    | "qu"
+    | "rm"
+    | "rn"
+    | "ro"
+    | "ru"
+    | "rw"
+    | "sa"
+    | "sc"
+    | "sd"
+    | "se"
+    | "sg"
+    | "si"
+    | "sk"
+    | "sl"
+    | "sm"
+    | "sn"
+    | "so"
+    | "sq"
+    | "sr"
+    | "ss"
+    | "st"
+    | "su"
+    | "sv"
+    | "sw"
+    | "ta"
+    | "te"
+    | "tg"
+    | "th"
+    | "ti"
+    | "tk"
+    | "tl"
+    | "tn"
+    | "to"
+    | "tr"
+    | "ts"
+    | "tt"
+    | "tw"
+    | "ty"
+    | "ug"
+    | "uk"
+    | "ur"
+    | "uz"
+    | "ve"
+    | "vi"
+    | "vo"
+    | "wa"
+    | "wo"
+    | "xh"
+    | "yi"
+    | "yo"
+    | "za"
+    | "zh"
+    | "zu"
     | null;
   /**
    * An integer greater than 0 in days
@@ -4003,7 +4008,9 @@ export interface Radarr1 {
 export interface Lastfm {
   apikey?: string | null;
 }
-export interface Ytmusic {}
+export interface Ytmusic {
+  [k: string]: never;
+}
 export interface Mal {
   client_id?: string | null;
   client_secret?: string | null;
@@ -4044,9 +4051,6 @@ export interface Github {
    */
   token?: string;
 }
-/**
- * @deprecated
- */
 export interface LegacyDefaultPlaylistPath {
   pmm: "playlist";
   schedule?: Schedule;
@@ -4136,6 +4140,96 @@ export interface TemplateVariables3 {
   sonarr_add_missing?: boolean;
   sonarr_folder?: string;
   sonarr_tag?: string | unknown[];
+  /**
+   * Disable a specific playlist by key.
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^use_.+$".
+   *
+   * Override the name of a specific playlist by key.
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^name_.+$".
+   *
+   * Override the summary of a specific playlist by key.
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^summary_.+$".
+   *
+   * Set the schedule for a specific playlist by key.
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^schedule_.+$".
+   *
+   * Override the poster URL for a specific playlist by key.
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^url_poster_.+$".
+   *
+   * Override the poster filepath for a specific playlist by key.
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^file_poster_.+$".
+   *
+   * Override limit for a specific playlist by key.
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^limit_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^delete_playlist_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^exclude_user_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^exclude_users_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^imdb_list_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^item_radarr_tag_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^item_sonarr_tag_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^mdblist_list_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^seerr_add_missing_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^seerr_instance_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^seerr_add_existing_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^radarr_add_missing_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^radarr_folder_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^radarr_tag_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^sonarr_add_missing_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^sonarr_folder_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^sonarr_tag_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^sync_to_users_.+$".
+   *
+   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * via the `patternProperty` "^trakt_list_.+$".
+   */
   [k: string]: unknown;
 }
 export interface KometaDefaultPlaylistPath {
