@@ -129,6 +129,18 @@ export type HelmValuesCainjectorNetworkPolicyIngress = unknown[];
  */
 export type HelmValuesCainjectorPodDisruptionBudgetEnabled = boolean;
 /**
+ * `maxUnavailable` configures the maximum unavailable pods for disruptions. It can either be set to
+ * an integer (e.g., 1) or a percentage value (e.g., 25%).
+ * Cannot be used if `minAvailable` is set.
+ */
+export type HelmValuesCainjectorPodDisruptionBudgetMaxUnavailable = unknown;
+/**
+ * `minAvailable` configures the minimum available pods for disruptions. It can either be set to
+ * an integer (e.g., 1) or a percentage value (e.g., 25%).
+ * Cannot be used if `maxUnavailable` is set.
+ */
+export type HelmValuesCainjectorPodDisruptionBudgetMinAvailable = unknown;
+/**
  * This configures how to act with unhealthy pods during eviction. Note that this requires Kubernetes 1.31 or `PDBUnhealthyPodEvictionPolicy` feature gate enabled for the cluster to work.
  */
 export type HelmValuesCainjectorPodDisruptionBudgetUnhealthyPodEvictionPolicy = string;
@@ -492,6 +504,15 @@ export type HelmValuesNoProxy = string;
  */
 export type HelmValuesPodDisruptionBudgetEnabled = boolean;
 /**
+ * This configures the maximum unavailable pods for disruptions. It can either be set to an integer (e.g., 1) or a percentage value (e.g., 25%). it cannot be used if `minAvailable` is set.
+ */
+export type HelmValuesPodDisruptionBudgetMaxUnavailable = unknown;
+/**
+ * This configures the minimum available pods for disruptions. It can either be set to an integer (e.g., 1) or a percentage value (e.g., 25%).
+ * It cannot be used if `maxUnavailable` is set.
+ */
+export type HelmValuesPodDisruptionBudgetMinAvailable = unknown;
+/**
  * This configures how to act with unhealthy pods during eviction. Note that this requires Kubernetes 1.31 or `PDBUnhealthyPodEvictionPolicy` feature gate enabled for the cluster to work.
  */
 export type HelmValuesPodDisruptionBudgetUnhealthyPodEvictionPolicy = string;
@@ -687,6 +708,10 @@ export type HelmValuesStartupapicheckTimeout = string;
  */
 export type HelmValuesStartupapicheckTolerations = unknown[];
 /**
+ * Limits the lifetime of a Job that has finished execution (either Complete or Failed). If this field is set, once the Job finishes, it will be automatically cleaned up after ttlSecondsAfterFinished seconds. This is disabled by default (field is not set) to preserve backward compatibility and avoid issues with GitOps tools (e.g. Argo CD) that may attempt to reconcile or recreate Jobs after they are automatically deleted. For more information, see [Automatic Cleanup for Finished Jobs](https://kubernetes.io/docs/concepts/workloads/controllers/ttlafterfinished/).
+ */
+export type HelmValuesStartupapicheckTtlSecondsAfterFinished = unknown;
+/**
  * Additional volume mounts to add to the cert-manager controller container.
  */
 export type HelmValuesStartupapicheckVolumeMounts = unknown[];
@@ -825,6 +850,16 @@ export type HelmValuesWebhookNetworkPolicyIngress = unknown[];
  * Pod is currently running.
  */
 export type HelmValuesWebhookPodDisruptionBudgetEnabled = boolean;
+/**
+ * This property configures the maximum unavailable pods for disruptions. Can either be set to an integer (e.g., 1) or a percentage value (e.g., 25%).
+ * It cannot be used if `minAvailable` is set.
+ */
+export type HelmValuesWebhookPodDisruptionBudgetMaxUnavailable = unknown;
+/**
+ * This property configures the minimum available pods for disruptions. Can either be set to an integer (e.g., 1) or a percentage value (e.g., 25%).
+ * It cannot be used if `maxUnavailable` is set.
+ */
+export type HelmValuesWebhookPodDisruptionBudgetMinAvailable = unknown;
 /**
  * This configures how to act with unhealthy pods during eviction. Note that this requires Kubernetes 1.31 or `PDBUnhealthyPodEvictionPolicy` feature gate enabled for the cluster to work.
  */
@@ -1126,22 +1161,6 @@ export interface HelmValuesCainjectorPodDisruptionBudget {
   unhealthyPodEvictionPolicy?: HelmValuesCainjectorPodDisruptionBudgetUnhealthyPodEvictionPolicy;
 }
 /**
- * `maxUnavailable` configures the maximum unavailable pods for disruptions. It can either be set to
- * an integer (e.g., 1) or a percentage value (e.g., 25%).
- * Cannot be used if `minAvailable` is set.
- */
-export interface HelmValuesCainjectorPodDisruptionBudgetMaxUnavailable {
-  [k: string]: unknown;
-}
-/**
- * `minAvailable` configures the minimum available pods for disruptions. It can either be set to
- * an integer (e.g., 1) or a percentage value (e.g., 25%).
- * Cannot be used if `maxUnavailable` is set.
- */
-export interface HelmValuesCainjectorPodDisruptionBudgetMinAvailable {
-  [k: string]: unknown;
-}
-/**
  * Optional additional labels to add to the CA Injector Pods.
  */
 export interface HelmValuesCainjectorPodLabels {
@@ -1385,19 +1404,6 @@ export interface HelmValuesPodDisruptionBudget {
   maxUnavailable?: HelmValuesPodDisruptionBudgetMaxUnavailable;
   minAvailable?: HelmValuesPodDisruptionBudgetMinAvailable;
   unhealthyPodEvictionPolicy?: HelmValuesPodDisruptionBudgetUnhealthyPodEvictionPolicy;
-}
-/**
- * This configures the maximum unavailable pods for disruptions. It can either be set to an integer (e.g., 1) or a percentage value (e.g., 25%). it cannot be used if `minAvailable` is set.
- */
-export interface HelmValuesPodDisruptionBudgetMaxUnavailable {
-  [k: string]: unknown;
-}
-/**
- * This configures the minimum available pods for disruptions. It can either be set to an integer (e.g., 1) or a percentage value (e.g., 25%).
- * It cannot be used if `maxUnavailable` is set.
- */
-export interface HelmValuesPodDisruptionBudgetMinAvailable {
-  [k: string]: unknown;
 }
 /**
  * Pod DNS configuration. The podDnsConfig field is optional and can work with any podDnsPolicy settings. However, when a Pod's dnsPolicy is set to "None", the dnsConfig field has to be specified. For more information, see [Pod's DNS Config](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/#pod-dns-config).
@@ -1680,12 +1686,6 @@ export interface HelmValuesStartupapicheckServiceAccountLabels {
   [k: string]: unknown;
 }
 /**
- * Limits the lifetime of a Job that has finished execution (either Complete or Failed). If this field is set, once the Job finishes, it will be automatically cleaned up after ttlSecondsAfterFinished seconds. This is disabled by default (field is not set) to preserve backward compatibility and avoid issues with GitOps tools (e.g. Argo CD) that may attempt to reconcile or recreate Jobs after they are automatically deleted. For more information, see [Automatic Cleanup for Finished Jobs](https://kubernetes.io/docs/concepts/workloads/controllers/ttlafterfinished/).
- */
-export interface HelmValuesStartupapicheckTtlSecondsAfterFinished {
-  [k: string]: unknown;
-}
-/**
  * Deployment update strategy for the cert-manager controller deployment. For more information, see the [Kubernetes documentation](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy).
  *
  * For example:
@@ -1882,20 +1882,6 @@ export interface HelmValuesWebhookPodDisruptionBudget {
   maxUnavailable?: HelmValuesWebhookPodDisruptionBudgetMaxUnavailable;
   minAvailable?: HelmValuesWebhookPodDisruptionBudgetMinAvailable;
   unhealthyPodEvictionPolicy?: HelmValuesWebhookPodDisruptionBudgetUnhealthyPodEvictionPolicy;
-}
-/**
- * This property configures the maximum unavailable pods for disruptions. Can either be set to an integer (e.g., 1) or a percentage value (e.g., 25%).
- * It cannot be used if `minAvailable` is set.
- */
-export interface HelmValuesWebhookPodDisruptionBudgetMaxUnavailable {
-  [k: string]: unknown;
-}
-/**
- * This property configures the minimum available pods for disruptions. Can either be set to an integer (e.g., 1) or a percentage value (e.g., 25%).
- * It cannot be used if `maxUnavailable` is set.
- */
-export interface HelmValuesWebhookPodDisruptionBudgetMinAvailable {
-  [k: string]: unknown;
 }
 /**
  * Optional additional labels to add to the Webhook Pods.
