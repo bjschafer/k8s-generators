@@ -16,6 +16,8 @@
 
 (upstream) {
 	reverse_proxy {args[0]} {
+		# The *arrs and SABnzbd refuse hostnames they don't know.
+		header_up Host {upstream_hostport}
 		# Home Assistant answers 400 to a proxy it doesn't know, and the *arrs
 		# treat a forwarded address as the client.
 		header_up -X-Forwarded-For
