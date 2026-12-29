@@ -3,6 +3,12 @@ import { Construct } from "constructs";
 import { join } from "path";
 import { basename } from "../../lib/util";
 import { HelmChartConfig, HelmChartConfigSpecFailurePolicy } from "../../imports/helm.cattle.io";
+import {
+  IngressRoute,
+  IngressRouteSpecRoutesKind,
+  IngressRouteSpecRoutesServicesKind,
+  Middleware,
+} from "../../imports/traefik.io";
 import { NewArgoApp } from "../../lib/argo";
 import { DEFAULT_APP_PROPS } from "../../lib/consts";
 import { NewKustomize } from "../../lib/kustomize";
@@ -76,7 +82,74 @@ class Traefik extends Chart {
   }
 }
 
+/**
+ * Refuse the DMZ everything behind Traefik except the few paths it needs.
+ *
+ * The gateway lets the DMZ reach 10.0.10.80:443, and every app shares that
+ * address, so a firewall rule can't tell them apart. Several have no login.
+ * What stays reachable, for plex (10.0.4.12) and jellyfin (10.0.4.15):
+ *
+ * - logs, insert only: Vector ships there (roles/vector in the ansible repo).
+ *   Queries need no login, so the rest of that host would expose every log.
+ * - watchstate, for both media servers.
+ * - login, for jellyfin's authentik sign-in.
+ *
+ * This works because externalTrafficPolicy Local gives Traefik the real client
+ * address. Requests that aren't refused here fall through to the app's own
+ * route.
+ */
+class DmzLimit extends Chart {
+  constructor(scope: Construct, id: string) {
+    super(scope, id);
+
+    // Base cdk8s: Middleware and IngressRoute are traefik CRDs with no
+    // cdk8s-plus equivalent.
+    const denyAll = new Middleware(this, "deny-all", {
+      metadata: {
+        name: "deny-all",
+        namespace: namespace,
+      },
+      // Traefik has no plain "deny"; no client's address is loopback.
+      spec: { ipAllowList: { sourceRange: ["127.0.0.1/32"] } },
+    });
+
+    new IngressRoute(this, "ingressroute", {
+      metadata: {
+        name: "dmz-limit",
+        namespace: namespace,
+      },
+      spec: {
+        entryPoints: ["websecure"],
+        routes: [
+          {
+            kind: IngressRouteSpecRoutesKind.RULE,
+            // HostRegexp, never Host: external-dns takes the names out of any
+            // Host() here, and would try to manage their DNS records from this
+            // route as well as from the apps' own.
+            match: [
+              "ClientIP(`10.0.4.0/24`)",
+              "!(HostRegexp(`^logs\\.cmdcentral\\.xyz$`) && PathPrefix(`/insert/elasticsearch`))",
+              "!HostRegexp(`^(login|watchstate)\\.cmdcentral\\.xyz$`)",
+            ].join(" && "),
+            // Above every app's route; those default to the rule's length.
+            priority: 100000,
+            middlewares: [{ name: denyAll.name, namespace: namespace }],
+            services: [
+              {
+                kind: IngressRouteSpecRoutesServicesKind.TRAEFIK_SERVICE,
+                name: "noop@internal",
+              },
+            ],
+          },
+        ],
+        tls: {},
+      },
+    });
+  }
+}
+
 new Traefik(app, name);
+new DmzLimit(app, "dmz-limit");
 
 app.synth();
 

@@ -1,0 +1,19 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: dmz-limit
+  namespace: kube-system
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: ClientIP(`10.0.4.0/24`) && !(HostRegexp(`^logs\.cmdcentral\.xyz$`) && PathPrefix(`/insert/elasticsearch`)) && !HostRegexp(`^(login|watchstate)\.cmdcentral\.xyz$`)
+      middlewares:
+        - name: deny-all
+          namespace: kube-system
+      priority: 100000
+      services:
+        - kind: TraefikService
+          name: noop@internal
+  tls: {}

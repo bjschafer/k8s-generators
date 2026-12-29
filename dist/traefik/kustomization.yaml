@@ -1,3 +1,5 @@
 resources:
   - HelmChartConfig.gateway-api-crd.yaml
   - HelmChartConfig.traefik.yaml
+  - IngressRoute.dmz-limit.yaml
+  - Middleware.deny-all.yaml
