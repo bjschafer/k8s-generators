@@ -29,6 +29,8 @@ spec:
               value: "8675309"
             - name: PGID
               value: "8675309"
+            - name: LIDARR__SERVER__TRUSTEDNETWORKS
+              value: 10.42.0.0/16
           image: ghcr.io/linuxserver/lidarr:latest
           imagePullPolicy: IfNotPresent
           livenessProbe:

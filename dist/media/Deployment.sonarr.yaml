@@ -29,6 +29,8 @@ spec:
               value: "8675309"
             - name: PGID
               value: "8675309"
+            - name: SONARR__SERVER__TRUSTEDNETWORKS
+              value: 10.42.0.0/16
           image: ghcr.io/linuxserver/sonarr:latest
           imagePullPolicy: IfNotPresent
           livenessProbe:

@@ -1,5 +1,5 @@
 import { App, Chart, Duration, Size } from "cdk8s";
-import { Cpu, Secret } from "cdk8s-plus-34";
+import { Cpu, EnvValue, Secret } from "cdk8s-plus-34";
 import { Construct } from "constructs";
 import { Certificate } from "../../imports/cert-manager.io";
 import { ArgoAppSource, ArgoUpdaterImageProps, NewArgoApp } from "../../lib/argo";
@@ -60,11 +60,23 @@ nfsVols.Add("nfs-media-videos-tvshows", {
   },
 });
 
+/**
+ * Trust X-Forwarded-For from the pod network, i.e. Traefik. Since the fix for
+ * CVE-2026-30975 the *arrs refuse "Disabled for Local Addresses" to any request
+ * carrying that header from a proxy not listed here, so LAN clients got the
+ * login page anyway. Traefik overwrites the header for anything that isn't a
+ * pod (apps/traefik), so a LAN client can't spoof it.
+ */
+const trustTraefik = (name: string): Record<string, EnvValue> => ({
+  [`${name.toUpperCase()}__SERVER__TRUSTEDNETWORKS`]: EnvValue.fromValue("10.42.0.0/16"),
+});
+
 const mediaApps: Omit<MediaAppProps, "namespace" | "ingressSecret" | "resources">[] = [
   {
     name: "sonarr",
     port: 8989,
     image: "ghcr.io/linuxserver/sonarr:latest",
+    extraEnv: trustTraefik("sonarr"),
     nfsMounts: [
       {
         mountPoint: "/downloads",
@@ -85,6 +97,7 @@ const mediaApps: Omit<MediaAppProps, "namespace" | "ingressSecret" | "resources"
     name: "radarr",
     port: 7878,
     image: "ghcr.io/linuxserver/radarr:latest",
+    extraEnv: trustTraefik("radarr"),
     nfsMounts: [
       {
         mountPoint: "/downloads",
@@ -105,6 +118,7 @@ const mediaApps: Omit<MediaAppProps, "namespace" | "ingressSecret" | "resources"
     name: "lidarr",
     port: 8686,
     image: "ghcr.io/linuxserver/lidarr:latest",
+    extraEnv: trustTraefik("lidarr"),
     nfsMounts: [
       {
         mountPoint: "/downloads",
@@ -141,6 +155,7 @@ const mediaApps: Omit<MediaAppProps, "namespace" | "ingressSecret" | "resources"
     name: "prowlarr",
     port: 9696,
     image: "ghcr.io/linuxserver/prowlarr:latest",
+    extraEnv: trustTraefik("prowlarr"),
     monitoringConfig: {
       enableExportarr: false,
       enableServiceMonitor: false,
