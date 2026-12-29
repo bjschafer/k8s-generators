@@ -38,6 +38,8 @@ export interface CheckrrProps {
    * it. Radarr is report-only regardless; see checkrr.yaml.
    */
   readonly reacquire: boolean;
+  /** Traefik middleware for the ingress, as `<namespace>-<name>@kubernetescrd`. */
+  readonly ingressMiddleware: string;
 }
 
 export class Checkrr extends Chart {
@@ -75,7 +77,7 @@ export class Checkrr extends Chart {
       fsGroup: Number(MEDIA_GID),
     };
 
-    new AppPlus(this, "app", {
+    const checkrr = new AppPlus(this, "app", {
       name: name,
       namespace: namespace,
       image: CHECKRR_IMAGE,
@@ -129,5 +131,9 @@ export class Checkrr extends Chart {
         },
       ],
     });
+    checkrr.Ingress?.metadata.addAnnotation(
+      "traefik.ingress.kubernetes.io/router.middlewares",
+      props.ingressMiddleware,
+    );
   }
 }

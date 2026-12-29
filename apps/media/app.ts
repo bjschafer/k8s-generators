@@ -61,11 +61,12 @@ nfsVols.Add("nfs-media-videos-tvshows", {
   },
 });
 
-// Networks that may open the apps here that don't ask for a login: the *arrs
-// (see lanWithoutLogin) and SABnzbd, which has none configured. The
-// DMZ can reach Traefik on 443, so "any private address" is too wide. Same list
-// as the "Is Internal" policy in tf/authentik, plus pods. WARP clients arrive
-// from a cloudflared connector (a pod, a node or infra2), so they're covered.
+// Networks that may open the apps here that don't (reliably) ask for a login:
+// the *arrs (see lanWithoutLogin), SABnzbd and checkrr, which have none, and
+// Cleanuparr, whose settings API answered the DMZ without one. The DMZ can
+// reach Traefik on 443, so "any private address" is too wide. Same list as the
+// "Is Internal" policy in tf/authentik, plus pods. WARP clients arrive from a
+// cloudflared connector (a pod, a node or infra2), so they're covered.
 // Base cdk8s: Middleware is a traefik CRD with no cdk8s-plus equivalent.
 const POD_NETWORK = "10.42.0.0/16";
 const arrLanOnly = new Middleware(new Chart(app, "arr-lan-only"), "middleware", {
@@ -198,6 +199,7 @@ const mediaApps: Omit<MediaAppProps, "namespace" | "ingressSecret" | "resources"
     name: "cleanuparr",
     port: 11011,
     image: "ghcr.io/cleanuparr/cleanuparr:latest",
+    ingressMiddleware: arrLanOnlyRef,
     // Its entrypoint skips the PUID/PGID gosu dance when started non-root and
     // only needs /config writable.
     securityContext: {
@@ -323,6 +325,7 @@ new Checkrr(app, "checkrr", {
   movies: nfsVols.Get("nfs-media-videos-movies"),
   schedule: "0 4 * * *",
   reacquire: true,
+  ingressMiddleware: arrLanOnlyRef,
 });
 new QBittorrent(app, "qbittorrent", {
   downloads: nfsVols.Get("nfs-media-downloads"),

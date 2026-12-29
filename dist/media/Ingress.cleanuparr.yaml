@@ -1,6 +1,8 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: media-arr-lan-only@kubernetescrd
   labels:
     app.kubernetes.io/instance: media
   name: cleanuparr
