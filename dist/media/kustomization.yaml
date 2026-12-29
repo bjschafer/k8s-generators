@@ -30,6 +30,7 @@ resources:
   - Ingress.sabnzbd.yaml
   - Ingress.sonarr.yaml
   - IngressRoute.navidrome.yaml
+  - Middleware.arr-lan-only.yaml
   - NetworkPolicy.qbittorrent.yaml
   - Password.qbittorrent-webui-webui-password.yaml
   - PersistentVolume.nfs-media-downloads.yaml

@@ -2,6 +2,7 @@ import { App, Chart, Duration, Size } from "cdk8s";
 import { Cpu, EnvValue, Secret } from "cdk8s-plus-34";
 import { Construct } from "constructs";
 import { Certificate } from "../../imports/cert-manager.io";
+import { Middleware } from "../../imports/traefik.io";
 import { ArgoAppSource, ArgoUpdaterImageProps, NewArgoApp } from "../../lib/argo";
 import {
   CLUSTER_ISSUER,
@@ -60,15 +61,40 @@ nfsVols.Add("nfs-media-videos-tvshows", {
   },
 });
 
+// Networks that may open the *arrs, since they do so without logging in. The
+// DMZ can reach Traefik on 443, so "any private address" is too wide. Same list
+// as the "Is Internal" policy in tf/authentik, plus pods. WARP clients arrive
+// from a cloudflared connector (a pod, a node or infra2), so they're covered.
+// Base cdk8s: Middleware is a traefik CRD with no cdk8s-plus equivalent.
+const POD_NETWORK = "10.42.0.0/16";
+const arrLanOnly = new Middleware(new Chart(app, "arr-lan-only"), "middleware", {
+  metadata: {
+    name: "arr-lan-only",
+    namespace: namespace,
+    labels: {
+      ...mediaLabel,
+    },
+  },
+  spec: {
+    ipAllowList: {
+      sourceRange: ["10.0.3.0/24", "10.0.10.0/24", "10.0.11.0/24", "10.0.30.0/24", POD_NETWORK],
+    },
+  },
+});
+
 /**
- * Trust X-Forwarded-For from the pod network, i.e. Traefik. Since the fix for
- * CVE-2026-30975 the *arrs refuse "Disabled for Local Addresses" to any request
- * carrying that header from a proxy not listed here, so LAN clients got the
- * login page anyway. Traefik overwrites the header for anything that isn't a
- * pod (apps/traefik), so a LAN client can't spoof it.
+ * Skip the *arr's own login on the LAN, and refuse everyone else.
+ *
+ * Since the fix for CVE-2026-30975 the *arrs refuse "Disabled for Local
+ * Addresses" to any request carrying X-Forwarded-For from a proxy not listed
+ * here, so LAN clients got the login page anyway. Traefik overwrites the header
+ * for anything that isn't a pod (apps/traefik), so a LAN client can't spoof it.
  */
-const trustTraefik = (name: string): Record<string, EnvValue> => ({
-  [`${name.toUpperCase()}__SERVER__TRUSTEDNETWORKS`]: EnvValue.fromValue("10.42.0.0/16"),
+const lanWithoutLogin = (name: string): Pick<MediaAppProps, "extraEnv" | "ingressMiddleware"> => ({
+  extraEnv: {
+    [`${name.toUpperCase()}__SERVER__TRUSTEDNETWORKS`]: EnvValue.fromValue(POD_NETWORK),
+  },
+  ingressMiddleware: `${namespace}-${arrLanOnly.name}@kubernetescrd`,
 });
 
 const mediaApps: Omit<MediaAppProps, "namespace" | "ingressSecret" | "resources">[] = [
@@ -76,7 +102,7 @@ const mediaApps: Omit<MediaAppProps, "namespace" | "ingressSecret" | "resources"
     name: "sonarr",
     port: 8989,
     image: "ghcr.io/linuxserver/sonarr:latest",
-    extraEnv: trustTraefik("sonarr"),
+    ...lanWithoutLogin("sonarr"),
     nfsMounts: [
       {
         mountPoint: "/downloads",
@@ -97,7 +123,7 @@ const mediaApps: Omit<MediaAppProps, "namespace" | "ingressSecret" | "resources"
     name: "radarr",
     port: 7878,
     image: "ghcr.io/linuxserver/radarr:latest",
-    extraEnv: trustTraefik("radarr"),
+    ...lanWithoutLogin("radarr"),
     nfsMounts: [
       {
         mountPoint: "/downloads",
@@ -118,7 +144,7 @@ const mediaApps: Omit<MediaAppProps, "namespace" | "ingressSecret" | "resources"
     name: "lidarr",
     port: 8686,
     image: "ghcr.io/linuxserver/lidarr:latest",
-    extraEnv: trustTraefik("lidarr"),
+    ...lanWithoutLogin("lidarr"),
     nfsMounts: [
       {
         mountPoint: "/downloads",
@@ -155,7 +181,7 @@ const mediaApps: Omit<MediaAppProps, "namespace" | "ingressSecret" | "resources"
     name: "prowlarr",
     port: 9696,
     image: "ghcr.io/linuxserver/prowlarr:latest",
-    extraEnv: trustTraefik("prowlarr"),
+    ...lanWithoutLogin("prowlarr"),
     monitoringConfig: {
       enableExportarr: false,
       enableServiceMonitor: false,
@@ -249,6 +275,7 @@ for (const mediaApp of mediaApps) {
     monitoringConfig: mediaApp.monitoringConfig,
     ingressSecret: ingressSecret,
     extraEnv: mediaApp.extraEnv,
+    ingressMiddleware: mediaApp.ingressMiddleware,
     securityContext: mediaApp.securityContext,
     enableServiceLinks: mediaApp.enableServiceLinks,
     probeOptions: mediaApp.probeOptions,

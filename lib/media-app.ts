@@ -101,6 +101,8 @@ export interface MediaAppProps {
     existingApiSecretName?: string;
   };
   readonly ingressSecret: ISecret;
+  // Traefik middleware for the ingress, as `<namespace>-<name>@kubernetescrd`.
+  readonly ingressMiddleware?: string;
 }
 
 export class MediaApp extends Chart {
@@ -319,6 +321,12 @@ export class MediaApp extends Chart {
     );
     for (const hostname of props.extraHostnames ?? []) {
       ingress.addHostRule(hostname, "/", IngressBackend.fromService(svc, { port: props.port }));
+    }
+    if (props.ingressMiddleware) {
+      ingress.metadata.addAnnotation(
+        "traefik.ingress.kubernetes.io/router.middlewares",
+        props.ingressMiddleware,
+      );
     }
     ingress.addTls([{ hosts: [`${props.name}.cmdcentral.xyz`], secret: props.ingressSecret }]);
   }

@@ -1,0 +1,15 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  labels:
+    app.kubernetes.io/instance: media
+  name: arr-lan-only
+  namespace: media
+spec:
+  ipAllowList:
+    sourceRange:
+      - 10.0.3.0/24
+      - 10.0.10.0/24
+      - 10.0.11.0/24
+      - 10.0.30.0/24
+      - 10.42.0.0/16
