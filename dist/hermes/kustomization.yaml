@@ -1,0 +1,17 @@
+resources:
+  - ClusterRole.hermes-gateway.yaml
+  - ClusterRoleBinding.hermes-gateway.yaml
+  - ConfigMap.gateway-config.yaml
+  - ConfigMap.hermes-config.yaml
+  - Deployment.gateway.yaml
+  - Deployment.hermes.yaml
+  - ExternalSecret.gateway.yaml
+  - ExternalSecret.telegram.yaml
+  - ExternalSecret.webhook-secret.yaml
+  - NetworkPolicy.gateway.yaml
+  - NetworkPolicy.hermes.yaml
+  - Password.webhook-secret-webhook-secret.yaml
+  - PersistentVolumeClaim.data.yaml
+  - Service.gateway.yaml
+  - Service.hermes.yaml
+  - ServiceAccount.gateway.yaml

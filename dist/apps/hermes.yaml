@@ -1,0 +1,48 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  labels:
+    app.kubernetes.io/name: hermes
+  name: hermes
+  namespace: argocd
+spec:
+  destination:
+    namespace: hermes
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    path: dist/hermes
+    repoURL: git@github.com:bjschafer/k8s-generators.git
+    targetRevision: main
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  labels:
+    app.kubernetes.io/name: hermes
+  name: hermes-updater
+  namespace: argocd
+spec:
+  applicationRefs:
+    - images:
+        - alias: hermes-agent
+          commonUpdateSettings:
+            allowTags: regexp:^v[0-9]+\.[0-9]+\.[0-9]+$
+            updateStrategy: semver
+          imageName: docker.io/nousresearch/hermes-agent:v1.x
+        - alias: caddy
+          commonUpdateSettings:
+            allowTags: regexp:^[0-9]+\.[0-9]+\.[0-9]+$
+            updateStrategy: semver
+          imageName: docker.io/library/caddy:2.x
+      namePattern: hermes
+  writeBackConfig:
+    gitConfig:
+      branch: main
+    method: git

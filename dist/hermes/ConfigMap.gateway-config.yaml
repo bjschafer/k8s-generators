@@ -1,0 +1,289 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-config
+  namespace: hermes
+data:
+  Caddyfile: |
+    # Everything Hermes may reach on the LAN or with a credential goes through here.
+    # Hermes runs model-written shell commands and reads untrusted text (mail, web
+    # pages, logs), so its own pod holds no homelab credentials and its
+    # NetworkPolicy blocks the LAN. This proxy adds the credentials and decides
+    # what's allowed.
+    #
+    # Most of these services have no read-only token, and several return other
+    # credentials from a GET (the *arrs' /config/host, seerr's /settings). So the
+    # homelab routes allow GET on listed paths only. Add paths, never a wildcard
+    # over a whole API.
+    {
+    	admin off
+    	auto_https off
+    	persist_config off
+    }
+
+    (upstream) {
+    	reverse_proxy {args[0]} {
+    		# Home Assistant answers 400 to a proxy it doesn't know, and the *arrs
+    		# treat a forwarded address as the client.
+    		header_up -X-Forwarded-For
+    		header_up -X-Forwarded-Host
+    		header_up -X-Forwarded-Proto
+    		{block}
+    	}
+    }
+
+    # Refuse paths that an upstream might resolve differently from the matchers
+    # here. Caddy sees `queue/..;/config/host` as a path under queue/, but asking
+    # Sonarr for it returned /config/host, API key included.
+    #
+    # This has to look at the raw path: path_regexp matches a cleaned copy, in which
+    # `a/.;/../b` has already become `a/b`, while the upstream gets the original.
+    (unambiguous) {
+    	@ambiguous vars_regexp {http.request.uri.path} (^|/)\.\.?(;|/|$)|//|[;\\%]
+    	handle @ambiguous {
+    		respond "Ambiguous path" 400
+    	}
+    }
+
+    # arr <name> <host:port> <api key> <allowed paths...>
+    (arr) {
+    	@{args[0]} {
+    		method GET HEAD
+    		path {args[3:]}
+    	}
+    	handle @{args[0]} {
+    		uri strip_prefix /{args[0]}
+    		import upstream {args[1]} {
+    			header_up X-Api-Key {args[2]}
+    		}
+    	}
+    }
+
+    # klipper <name>
+    (klipper) {
+    	@{args[0]} {
+    		method GET HEAD
+    		path /{args[0]}/printer/info /{args[0]}/printer/objects/list /{args[0]}/printer/objects/query /{args[0]}/server/info /{args[0]}/server/history/* /{args[0]}/server/job_queue/status /{args[0]}/server/files/metadata /{args[0]}/server/temperature_store /{args[0]}/server/gcode_store
+    	}
+    	handle @{args[0]} {
+    		uri strip_prefix /{args[0]}
+    		import upstream {args[0]}.cmdcentral.xyz:7125
+    	}
+    }
+
+    # Homelab, read-only.
+    :8080 {
+    	log
+
+    	# `route` keeps this order; Caddy otherwise sorts handles by path.
+    	route {
+    		import unambiguous
+
+    		handle /healthz {
+    			respond "ok"
+    		}
+
+    		# RBAC (gateway.ts) decides which resources; kubectl proxy only takes GET.
+    		@k8s {
+    			method GET HEAD
+    			path /k8s/*
+    		}
+    		handle @k8s {
+    			uri strip_prefix /k8s
+    			reverse_proxy 127.0.0.1:8001 {
+    				header_up Host 127.0.0.1
+    			}
+    		}
+
+    		@metrics {
+    			method GET HEAD
+    			path /metrics/api/v1/query /metrics/api/v1/query_range /metrics/api/v1/series /metrics/api/v1/labels /metrics/api/v1/label/*
+    		}
+    		handle @metrics {
+    			uri strip_prefix /metrics
+    			import upstream vmsingle-metrics.metrics.svc.cluster.local:8428
+    		}
+
+    		@alerts {
+    			method GET HEAD
+    			path /alerts/api/v2/alerts /alerts/api/v2/alerts/groups /alerts/api/v2/silences
+    		}
+    		handle @alerts {
+    			uri strip_prefix /alerts
+    			import upstream vmalertmanager-metrics.metrics.svc.cluster.local:9093
+    		}
+
+    		@logs {
+    			method GET HEAD
+    			path /logs/select/logsql/*
+    		}
+    		handle @logs {
+    			uri strip_prefix /logs
+    			import upstream prod-victoria-logs-single-server.logs.svc.cluster.local:9428
+    		}
+
+    		@hass {
+    			method GET HEAD
+    			path /hass/api/states /hass/api/states/* /hass/api/history/* /hass/api/logbook /hass/api/logbook/* /hass/api/calendars /hass/api/calendars/*
+    		}
+    		handle @hass {
+    			uri strip_prefix /hass
+    			import upstream home-assistant.hass.svc.cluster.local:8123 {
+    				header_up Authorization "Bearer {$HASS_TOKEN}"
+    			}
+    		}
+
+    		import klipper trident
+    		import klipper pandora
+
+    		@bambuddy {
+    			method GET HEAD
+    			path /bambuddy/api/v1/printers/ /bambuddy/api/v1/printers/*/status /bambuddy/api/v1/archives/ /bambuddy/api/v1/archives/slim /bambuddy/api/v1/queue/
+    		}
+    		handle @bambuddy {
+    			uri strip_prefix /bambuddy
+    			import upstream bambuddy.bambuddy.svc.cluster.local:8000 {
+    				header_up X-API-Key {$BAMBUDDY_API_KEY}
+    			}
+    		}
+
+    		import arr sonarr sonarr.media.svc.cluster.local:8989 {$SONARR_API_KEY} /sonarr/api/v3/series /sonarr/api/v3/series/* /sonarr/api/v3/episode /sonarr/api/v3/episode/* /sonarr/api/v3/queue /sonarr/api/v3/queue/* /sonarr/api/v3/calendar /sonarr/api/v3/wanted/* /sonarr/api/v3/history /sonarr/api/v3/history/* /sonarr/api/v3/health /sonarr/api/v3/diskspace
+    		import arr radarr radarr.media.svc.cluster.local:7878 {$RADARR_API_KEY} /radarr/api/v3/movie /radarr/api/v3/movie/* /radarr/api/v3/queue /radarr/api/v3/queue/* /radarr/api/v3/calendar /radarr/api/v3/wanted/* /radarr/api/v3/history /radarr/api/v3/history/* /radarr/api/v3/health /radarr/api/v3/diskspace
+    		import arr lidarr lidarr.media.svc.cluster.local:8686 {$LIDARR_API_KEY} /lidarr/api/v1/artist /lidarr/api/v1/artist/* /lidarr/api/v1/album /lidarr/api/v1/album/* /lidarr/api/v1/queue /lidarr/api/v1/queue/* /lidarr/api/v1/calendar /lidarr/api/v1/wanted/* /lidarr/api/v1/history /lidarr/api/v1/history/* /lidarr/api/v1/health /lidarr/api/v1/diskspace
+    		import arr seerr seerr.overseerr.svc.cluster.local:5055 {$SEERR_API_KEY} /seerr/api/v1/status /seerr/api/v1/request /seerr/api/v1/request/* /seerr/api/v1/search /seerr/api/v1/media /seerr/api/v1/movie/* /seerr/api/v1/tv/*
+
+    		# SABnzbd deletes and pauses through GET parameters, so the query string is
+    		# replaced rather than passed on.
+    		@sabnzbd {
+    			method GET
+    			path_regexp sab ^/sabnzbd/(queue|history)$
+    		}
+    		handle @sabnzbd {
+    			rewrite * /api?mode={re.sab.1}&limit=50&output=json&apikey={$SABNZBD_API_KEY}
+    			import upstream sabnzbd.media.svc.cluster.local:8080
+    		}
+
+    		@mealie {
+    			method GET HEAD
+    			path /mealie/api/recipes /mealie/api/recipes/* /mealie/api/households/mealplans /mealie/api/households/mealplans/* /mealie/api/households/shopping/* /mealie/api/organizers/*
+    		}
+    		handle @mealie {
+    			uri strip_prefix /mealie
+    			import upstream mealie.mealie.svc.cluster.local:9000 {
+    				header_up Authorization "Bearer {$MEALIE_TOKEN}"
+    			}
+    		}
+
+    		@github {
+    			method GET HEAD
+    			path /github/*
+    		}
+    		handle @github {
+    			uri strip_prefix /github
+    			import upstream https://api.github.com {
+    				header_up Authorization "Bearer {$GITHUB_TOKEN}"
+    			}
+    		}
+
+    		# read_api can read CI variables, which are mostly deploy credentials.
+    		@gitlab {
+    			method GET HEAD
+    			path /gitlab/api/v4/*
+    			not path_regexp (?i)/(variables|triggers|runners|deploy_tokens|access_tokens|secure_files|hooks|integrations|services)(/|$)
+    		}
+    		handle @gitlab {
+    			uri strip_prefix /gitlab
+    			import upstream https://gitlab.cmdcentral.xyz {
+    				header_up PRIVATE-TOKEN {$GITLAB_TOKEN}
+    			}
+    		}
+
+    		handle {
+    			respond "Not allowed by the homelab gateway. It is read-only and only serves listed paths." 403
+    		}
+    	}
+    }
+
+    # Workers AI, through the same AI Gateway as Hindsight.
+    :8081 {
+    	@chat {
+    		method POST
+    		path /v1/chat/completions
+    	}
+    	handle @chat {
+    		rewrite * /v1/{$CLOUDFLARE_ACCOUNT_ID}/cmdcentral/workers-ai{uri}
+    		import upstream https://gateway.ai.cloudflare.com {
+    			header_up Authorization "Bearer {$WORKERS_AI_TOKEN}"
+    			flush_interval -1
+    		}
+    	}
+    	handle {
+    		respond 404
+    	}
+    }
+
+    # Hindsight. Hermes owns the `hermes` bank and may only recall from `omp`, so
+    # nothing it reads in a mailbox can write to the coding agents' memory.
+    :8082 {
+    	log
+
+    	# `route` keeps this order; Caddy otherwise sorts handles by path.
+    	route {
+    		import unambiguous
+
+    		@hindsight {
+    			path /health /health/* /version /v1/default/banks/hermes /v1/default/banks/hermes/*
+    		}
+    		@ompRecall {
+    			method POST
+    			path /v1/default/banks/omp/memories/recall
+    		}
+    		handle @hindsight {
+    			import upstream hindsight.hindsight.svc.cluster.local:8888 {
+    				header_up Authorization "Bearer {$HINDSIGHT_API_KEY}"
+    			}
+    		}
+    		handle @ompRecall {
+    			import upstream hindsight.hindsight.svc.cluster.local:8888 {
+    				header_up Authorization "Bearer {$HINDSIGHT_API_KEY}"
+    			}
+    		}
+    		handle {
+    			respond 403
+    		}
+    	}
+    }
+
+    # Fastmail's MCP server. Read-only because the token only has "Read data".
+    :8083 {
+    	handle /mcp {
+    		import upstream https://api.fastmail.com {
+    			header_up Authorization "Bearer {$FASTMAIL_TOKEN}"
+    			flush_interval -1
+    		}
+    	}
+    	handle {
+    		respond 404
+    	}
+    }
+
+    # Alertmanager to Hermes. Alertmanager can't sign a body the way Hermes wants,
+    # and a shared-token header is the one scheme that needs no signature.
+    :8090 {
+    	log
+
+    	@alert {
+    		method POST
+    		path /alerts
+    	}
+    	handle @alert {
+    		rewrite * /webhooks/alerts
+    		reverse_proxy {$HERMES_WEBHOOK_UPSTREAM} {
+    			header_up X-Gitlab-Token {$WEBHOOK_SECRET}
+    		}
+    	}
+    	handle {
+    		respond 404
+    	}
+    }
+immutable: false

@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: hermes
+spec:
+  externalIPs: []
+  ports:
+    - name: homelab
+      port: 8080
+      targetPort: 8080
+    - name: workers-ai
+      port: 8081
+      targetPort: 8081
+    - name: hindsight
+      port: 8082
+      targetPort: 8082
+    - name: fastmail
+      port: 8083
+      targetPort: 8083
+    - name: alerts
+      port: 8090
+      targetPort: 8090
+  selector:
+    cdk8s.io/metadata.addr: gateway-app-app-deployment-c8620520
+  type: ClusterIP

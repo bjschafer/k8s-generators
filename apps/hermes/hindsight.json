@@ -1,0 +1,18 @@
+{
+  "mode": "local_external",
+  "api_url": "http://gateway:8082",
+  "bank_id": "hermes",
+  "recall_additional_banks": [
+    "omp"
+  ],
+  "recall_max_tokens": 4096,
+  "recall_max_tokens_mode": "split",
+  "retain_source": "hermes",
+  "recall_indicator": false,
+  "retain_indicator": false,
+  "chats": {
+    "webhook": {
+      "auto_retain": false
+    }
+  }
+}

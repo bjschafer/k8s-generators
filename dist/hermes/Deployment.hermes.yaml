@@ -1,0 +1,197 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    reloader.stakater.com/auto: "true"
+  labels:
+    app.kubernetes.io/managed-by: generators
+    app.kubernetes.io/name: hermes
+  name: hermes
+  namespace: hermes
+spec:
+  minReadySeconds: 0
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      cdk8s.io/metadata.addr: hermes-app-hermes-app-deployment-c8a6d3c7
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: hermes
+        cdk8s.io/metadata.addr: hermes-app-hermes-app-deployment-c8a6d3c7
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - args:
+            - gateway
+            - run
+          env:
+            - name: TZ
+              value: America/Chicago
+            - name: HOMELAB
+              value: http://gateway:8080
+            - name: KUBECONFIG
+              value: /opt/homelab/kubeconfig
+            - name: TELEGRAM_ALLOWED_USERS
+              value: "834388479"
+            - name: TELEGRAM_HOME_CHANNEL
+              value: "834388479"
+            - name: TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: TELEGRAM_BOT_TOKEN
+                  name: telegram
+            - name: WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: WEBHOOK_SECRET
+                  name: webhook-secret
+          image: docker.io/nousresearch/hermes-agent
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 5
+            httpGet:
+              path: /health
+              port: 8644
+              scheme: HTTP
+            periodSeconds: 30
+          name: hermes
+          ports:
+            - containerPort: 8644
+              name: webhook
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 8644
+              scheme: HTTP
+          resources:
+            limits:
+              cpu: "2"
+              memory: 4096Mi
+            requests:
+              cpu: 200m
+              memory: 768Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
+                - SETGID
+                - SETUID
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+            seccompProfile:
+              type: RuntimeDefault
+          startupProbe:
+            failureThreshold: 60
+            httpGet:
+              path: /health
+              port: 8644
+              scheme: HTTP
+            periodSeconds: 10
+          volumeMounts:
+            - mountPath: /opt/data
+              name: pvc-data
+            - mountPath: /dev/shm
+              name: shm
+            - mountPath: /etc/hermes/config.yaml
+              name: configmap-hermes-config
+              subPath: config.yaml
+            - mountPath: /opt/data/SOUL.md
+              name: configmap-hermes-config
+              subPath: SOUL.md
+            - mountPath: /opt/data/.hindsight/config.json
+              name: configmap-hermes-config
+              subPath: hindsight.json
+            - mountPath: /opt/data/skills/homelab/SKILL.md
+              name: configmap-hermes-config
+              subPath: homelab-skill.md
+            - mountPath: /opt/homelab/kubeconfig
+              name: configmap-hermes-config
+              subPath: kubeconfig
+            - mountPath: /usr/local/bin/kubectl
+              name: kubectl
+              readOnly: true
+              subPath: bin/kubectl
+            - mountPath: /usr/local/bin/jq
+              name: jq
+              readOnly: true
+              subPath: jq
+      dnsPolicy: ClusterFirst
+      enableServiceLinks: false
+      hostNetwork: false
+      initContainers:
+        - command:
+            - install
+            - -d
+            - -o
+            - "10000"
+            - -g
+            - "10000"
+            - /opt/data
+            - /opt/data/skills
+          image: docker.io/nousresearch/hermes-agent
+          imagePullPolicy: IfNotPresent
+          name: volume-dirs
+          resources:
+            limits:
+              memory: 64Mi
+            requests:
+              cpu: 10m
+              memory: 16Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsGroup: 0
+            runAsNonRoot: false
+            runAsUser: 0
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /opt/data
+              name: pvc-data
+      restartPolicy: Always
+      securityContext:
+        fsGroupChangePolicy: Always
+        runAsNonRoot: false
+      setHostnameAsFQDN: false
+      shareProcessNamespace: false
+      terminationGracePeriodSeconds: 60
+      volumes:
+        - name: pvc-data
+          persistentVolumeClaim:
+            claimName: data
+            readOnly: false
+        - emptyDir:
+            medium: Memory
+            sizeLimit: 1024Mi
+          name: shm
+        - configMap:
+            name: hermes-config
+          name: configmap-hermes-config
+        - image:
+            pullPolicy: IfNotPresent
+            reference: docker.io/rancher/kubectl:v1.36.2
+          name: kubectl
+        - image:
+            pullPolicy: IfNotPresent
+            reference: ghcr.io/jqlang/jq:1.8.2
+          name: jq

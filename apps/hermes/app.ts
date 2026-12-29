@@ -1,0 +1,329 @@
+import { readFileSync } from "fs";
+import { join } from "path";
+import { ApiObject, App, Chart, Duration, JsonPatch, Size } from "cdk8s";
+import {
+  Capability,
+  ConfigMap,
+  Cpu,
+  DeploymentStrategy,
+  EmptyDirMedium,
+  EnvValue,
+  ImagePullPolicy,
+  Namespaces,
+  NetworkPolicy,
+  NetworkPolicyIpBlock,
+  NetworkPolicyPort,
+  NetworkPolicyTrafficDefault,
+  PersistentVolumeAccessMode,
+  PersistentVolumeClaim,
+  Pods,
+  Probe,
+  Volume,
+} from "cdk8s-plus-34";
+import { Construct } from "constructs";
+import { AppPlus } from "../../lib/app-plus";
+import { NewArgoApp } from "../../lib/argo";
+import {
+  DEFAULT_APP_PROPS,
+  DEFAULT_SECURITY_CONTEXT,
+  KUBECTL_IMAGE_VERSION,
+  RELOADER_ENABLED,
+  RUNTIME_DEFAULT_SECCOMP,
+  TZ,
+} from "../../lib/consts";
+import { NewKustomize } from "../../lib/kustomize";
+import { GeneratedSecret, OpenBaoSecret } from "../../lib/secrets";
+import { basename } from "../../lib/util";
+import { StorageClass } from "../../lib/volume";
+import {
+  Gateway,
+  GATEWAY_ALERT_PORT,
+  GATEWAY_HERMES_PORTS,
+  GATEWAY_IMAGE,
+  GATEWAY_NAME,
+} from "./gateway";
+
+const namespace = basename(__dirname);
+const name = namespace;
+const app = new App(DEFAULT_APP_PROPS(namespace));
+
+// Personal assistant over Telegram (hermes-agent.nousresearch.com), on Workers
+// AI. Its pod holds one credential, its own bot token; everything else goes
+// through the gateway (Caddyfile, gateway.ts).
+const image = "docker.io/nousresearch/hermes-agent";
+// renovate: datasource=docker depName=ghcr.io/jqlang/jq
+const jqVersion = "1.8.2";
+const webhookPort = 8644;
+// Telegram user id. A private chat's id is the user's id, so it's also where
+// alerts and cron results go.
+const telegramUser = "834388479";
+
+NewArgoApp(name, {
+  namespace: namespace,
+  autoUpdate: {
+    images: [
+      {
+        image: image,
+        strategy: "semver",
+        versionConstraint: "v1.x",
+        // Leaves out the rc, canary, per-PR and -desktop tags.
+        allowTags: "^v[0-9]+\\.[0-9]+\\.[0-9]+$",
+      },
+      {
+        image: GATEWAY_IMAGE,
+        strategy: "semver",
+        versionConstraint: "2.x",
+        allowTags: "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      },
+    ],
+  },
+});
+
+const webhookSecret = new GeneratedSecret(app, "webhook-secret", {
+  name: "webhook-secret",
+  namespace: namespace,
+  data: { WEBHOOK_SECRET: {} },
+});
+
+const telegram = new OpenBaoSecret(app, "telegram", {
+  name: "telegram",
+  namespace: namespace,
+  keys: ["TELEGRAM_BOT_TOKEN"],
+});
+
+const configChart = new Chart(app, "config", { namespace: namespace });
+const config = new ConfigMap(configChart, "config", {
+  metadata: { name: "hermes-config", namespace: namespace },
+  data: {
+    "config.yaml": readFileSync(join(__dirname, "config.yaml"), "utf-8"),
+    "hindsight.json": readFileSync(join(__dirname, "hindsight.json"), "utf-8"),
+    "homelab-skill.md": readFileSync(join(__dirname, "homelab-skill.md"), "utf-8"),
+    "SOUL.md": readFileSync(join(__dirname, "SOUL.md"), "utf-8"),
+    kubeconfig: JSON.stringify({
+      apiVersion: "v1",
+      kind: "Config",
+      clusters: [{ name: "homelab", cluster: { server: `http://${GATEWAY_NAME}:8080/k8s` } }],
+      contexts: [{ name: "homelab", context: { cluster: "homelab", user: "" } }],
+      "current-context": "homelab",
+    }),
+  },
+});
+const dataVol = Volume.fromPersistentVolumeClaim(
+  configChart,
+  "data-vol",
+  new PersistentVolumeClaim(configChart, "data", {
+    metadata: { name: "data", namespace: namespace },
+    accessModes: [PersistentVolumeAccessMode.READ_WRITE_ONCE],
+    storage: Size.gibibytes(10),
+    storageClassName: StorageClass.CEPH_RBD,
+  }),
+);
+
+const hermes = new AppPlus(app, `${name}-app`, {
+  name: name,
+  namespace: namespace,
+  image: image,
+  // Config files are subPath mounts, which never update in place.
+  annotations: RELOADER_ENABLED,
+  args: ["gateway", "run"],
+  ports: [{ number: webhookPort, name: "webhook" }],
+  resources: {
+    cpu: { request: Cpu.millis(200), limit: Cpu.units(2) },
+    // Chromium is most of the headroom.
+    memory: { request: Size.mebibytes(768), limit: Size.gibibytes(4) },
+  },
+  // Starts as root to fix volume ownership, then runs everything, including
+  // the agent's shell, as uid 10000. These are the capabilities that takes.
+  containerSecurityContext: {
+    ensureNonRoot: false,
+    readOnlyRootFilesystem: false,
+    seccompProfile: RUNTIME_DEFAULT_SECCOMP,
+    capabilities: {
+      drop: [Capability.ALL],
+      add: [
+        Capability.CHOWN,
+        Capability.DAC_OVERRIDE,
+        Capability.FOWNER,
+        Capability.SETGID,
+        Capability.SETUID,
+      ],
+    },
+  },
+  automountServiceAccount: false,
+  enableServiceLinks: false,
+  extraEnv: {
+    TZ: EnvValue.fromValue(TZ),
+    HOMELAB: EnvValue.fromValue(`http://${GATEWAY_NAME}:8080`),
+    KUBECONFIG: EnvValue.fromValue("/opt/homelab/kubeconfig"),
+    TELEGRAM_ALLOWED_USERS: EnvValue.fromValue(telegramUser),
+    TELEGRAM_HOME_CHANNEL: EnvValue.fromValue(telegramUser),
+    ...telegram.toEnvValues(),
+    ...webhookSecret.toEnvValues(),
+  },
+  configmapMounts: [
+    ["config.yaml", "/etc/hermes/config.yaml"],
+    ["SOUL.md", "/opt/data/SOUL.md"],
+    ["hindsight.json", "/opt/data/.hindsight/config.json"],
+    // Not skills.external_dirs: Hermes ignores that key in managed scope.
+    ["homelab-skill.md", "/opt/data/skills/homelab/SKILL.md"],
+    ["kubeconfig", "/opt/homelab/kubeconfig"],
+  ].map(([key, mountPath]) => ({ name: config.name, mountPath: mountPath, subPath: key })),
+  extraVolumeMounts: [
+    { volume: dataVol, mountPath: "/opt/data" },
+    {
+      volume: Volume.fromEmptyDir(configChart, "shm", "shm", {
+        medium: EmptyDirMedium.MEMORY,
+        sizeLimit: Size.gibibytes(1),
+      }),
+      mountPath: "/dev/shm",
+    },
+  ],
+  readinessProbe: Probe.fromHttpGet("/health", { port: webhookPort }),
+  livenessProbe: Probe.fromHttpGet("/health", {
+    port: webhookPort,
+    periodSeconds: Duration.seconds(30),
+    failureThreshold: 5,
+  }),
+  // The first boot installs the Hindsight plugin and its dependencies.
+  startupProbe: Probe.fromHttpGet("/health", {
+    port: webhookPort,
+    periodSeconds: Duration.seconds(10),
+    failureThreshold: 60,
+  }),
+  // Lets a running turn finish and unsent memories get written out.
+  terminationGracePeriod: Duration.seconds(60),
+  // Two gateways on one volume would corrupt its databases. AppPlus only infers
+  // this for claims it creates itself.
+  deploymentStrategy: DeploymentStrategy.recreate(),
+  disableIngress: true,
+});
+
+// The skill's subPath mount would otherwise make the kubelet create skills/ as
+// root, and Hermes could neither unpack its bundled skills nor write its own.
+hermes.Deployment.addInitContainer({
+  name: "volume-dirs",
+  image: image,
+  imagePullPolicy: ImagePullPolicy.IF_NOT_PRESENT,
+  command: ["install", "-d", "-o", "10000", "-g", "10000", "/opt/data", "/opt/data/skills"],
+  securityContext: {
+    ...DEFAULT_SECURITY_CONTEXT,
+    user: 0,
+    group: 0,
+    capabilities: {
+      drop: [Capability.ALL],
+      add: [Capability.CHOWN, Capability.DAC_OVERRIDE, Capability.FOWNER],
+    },
+  },
+  volumeMounts: [{ path: "/opt/data", volume: dataVol }],
+  resources: {
+    cpu: { request: Cpu.millis(10) },
+    memory: { request: Size.mebibytes(16), limit: Size.mebibytes(64) },
+  },
+});
+
+// Binaries Hermes' image doesn't ship, mounted from their own images. cdk8s-plus
+// has no image volumes.
+const tools = [
+  {
+    name: "kubectl",
+    image: `docker.io/rancher/kubectl:${KUBECTL_IMAGE_VERSION}`,
+    path: "bin/kubectl",
+  },
+  { name: "jq", image: `ghcr.io/jqlang/jq:${jqVersion}`, path: "jq" },
+];
+ApiObject.of(hermes.Deployment).addJsonPatch(
+  ...tools.flatMap((tool) => [
+    JsonPatch.add("/spec/template/spec/volumes/-", {
+      name: tool.name,
+      image: { reference: tool.image, pullPolicy: "IfNotPresent" },
+    }),
+    JsonPatch.add("/spec/template/spec/containers/0/volumeMounts/-", {
+      name: tool.name,
+      mountPath: `/usr/local/bin/${tool.name}`,
+      subPath: tool.path,
+      readOnly: true,
+    }),
+  ]),
+);
+
+const gateway = new Gateway(app, "gateway", {
+  namespace: namespace,
+  hermesWebhookUpstream: `${name}:${webhookPort}`,
+  webhookSecret: webhookSecret,
+});
+
+/**
+ * What makes the gateway the only way in. Several apps trust the pod network
+ * (the *arrs skip their login for it) and Moonraker trusts the whole LAN, so
+ * without this a prompt-injected Hermes could go around the gateway and write.
+ */
+class HermesNetworkPolicies extends Chart {
+  constructor(scope: Construct, id: string) {
+    super(scope, id, { namespace: namespace });
+
+    const dns = Pods.select(this, "dns-pods", {
+      namespaces: Namespaces.select(this, "dns-ns", {
+        labels: { "kubernetes.io/metadata.name": "kube-system" },
+      }),
+      labels: { "k8s-app": "kube-dns" },
+    });
+
+    new NetworkPolicy(this, "hermes", {
+      metadata: { name: name, namespace: namespace },
+      selector: hermes.Deployment,
+      ingress: {
+        default: NetworkPolicyTrafficDefault.DENY,
+        rules: [{ peer: gateway.app.Deployment, ports: [NetworkPolicyPort.tcp(webhookPort)] }],
+      },
+      egress: {
+        default: NetworkPolicyTrafficDefault.DENY,
+        rules: [
+          { peer: dns, ports: [NetworkPolicyPort.udp(53), NetworkPolicyPort.tcp(53)] },
+          {
+            peer: gateway.app.Deployment,
+            ports: GATEWAY_HERMES_PORTS.map((port) => NetworkPolicyPort.tcp(port)),
+          },
+          {
+            // Telegram, and the web for its browser.
+            peer: NetworkPolicyIpBlock.ipv4(this, "internet", "0.0.0.0/0", [
+              "10.0.0.0/8",
+              "100.64.0.0/10",
+              "169.254.0.0/16",
+              "172.16.0.0/12",
+              "192.168.0.0/16",
+            ]),
+          },
+        ],
+      },
+    });
+
+    new NetworkPolicy(this, "gateway", {
+      metadata: { name: GATEWAY_NAME, namespace: namespace },
+      selector: gateway.app.Deployment,
+      ingress: {
+        default: NetworkPolicyTrafficDefault.DENY,
+        rules: [
+          {
+            peer: hermes.Deployment,
+            ports: GATEWAY_HERMES_PORTS.map((port) => NetworkPolicyPort.tcp(port)),
+          },
+          {
+            peer: Pods.select(this, "alertmanager-pods", {
+              namespaces: Namespaces.select(this, "metrics-ns", {
+                labels: { "kubernetes.io/metadata.name": "metrics" },
+              }),
+              labels: { "app.kubernetes.io/name": "vmalertmanager" },
+            }),
+            ports: [NetworkPolicyPort.tcp(GATEWAY_ALERT_PORT)],
+          },
+        ],
+      },
+    });
+  }
+}
+
+new HermesNetworkPolicies(app, "network-policies");
+
+app.synth();
+
+NewKustomize(app.outdir);

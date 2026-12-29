@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: hermes
+  namespace: hermes
+spec:
+  externalIPs: []
+  ports:
+    - name: webhook
+      port: 8644
+      targetPort: 8644
+  selector:
+    cdk8s.io/metadata.addr: hermes-app-hermes-app-deployment-c8a6d3c7
+  type: ClusterIP

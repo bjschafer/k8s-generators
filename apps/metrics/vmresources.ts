@@ -181,6 +181,17 @@ export class VmResources extends Chart {
             ],
           },
           {
+            // Hermes investigates and reports in Telegram (apps/hermes). The
+            // gateway in front of it adds the auth.
+            name: "hermes",
+            webhookConfigs: [
+              {
+                url: "http://gateway.hermes.svc.cluster.local:8090/alerts",
+                sendResolved: false,
+              },
+            ],
+          },
+          {
             name: "blackhole",
           },
         ],
@@ -194,6 +205,18 @@ export class VmResources extends Chart {
           // while; once a day is plenty unless a route below overrides it
           repeatInterval: "24h",
           routes: [
+            // Everything that pages also goes to Hermes. `continue` hands it on
+            // to the pushover routes below.
+            {
+              receiver: "hermes",
+              matchers: ['priority=~"0|1"'],
+              continue: true,
+            },
+            {
+              receiver: "hermes",
+              matchers: ['severity="critical"', 'priority!~"0|1"'],
+              continue: true,
+            },
             // the weekly backup is too bandwidth-heavy to kick off manually during the day,
             // so a daily nudge just gets ignored until the next scheduled run fixes it anyway -
             // only remind roughly as often as the schedule itself runs

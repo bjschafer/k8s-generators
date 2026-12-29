@@ -63,6 +63,10 @@ spec:
           user_key:
             key: pushover_user_key
             name: alertmanager-secrets
+    - name: hermes
+      webhook_configs:
+        - send_resolved: false
+          url: http://gateway.hermes.svc.cluster.local:8090/alerts
     - name: blackhole
   route:
     group_by:
@@ -70,6 +74,15 @@ spec:
     receiver: blackhole
     repeat_interval: 24h
     routes:
+      - continue: true
+        matchers:
+          - priority=~"0|1"
+        receiver: hermes
+      - continue: true
+        matchers:
+          - severity="critical"
+          - priority!~"0|1"
+        receiver: hermes
       - matchers:
           - alertname="VeleroBackupStaleWeekly"
         receiver: pushover
