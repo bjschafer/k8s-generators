@@ -48,7 +48,7 @@ const name = namespace;
 const app = new App(DEFAULT_APP_PROPS(namespace));
 
 // Personal assistant over Telegram (hermes-agent.nousresearch.com), on Workers
-// AI. Its pod holds one credential, its own bot token; everything else goes
+// AI. Its pod holds only its bot token and a search key; everything else goes
 // through the gateway (Caddyfile, gateway.ts).
 const image = "docker.io/nousresearch/hermes-agent";
 // renovate: datasource=docker depName=ghcr.io/jqlang/jq
@@ -77,6 +77,14 @@ NewArgoApp(name, {
       },
     ],
   },
+});
+
+// Its search tool calls Brave directly, so this one can't sit behind the
+// gateway. The worst a leak costs is search quota.
+const brave = new OpenBaoSecret(app, "brave", {
+  name: "brave",
+  namespace: namespace,
+  keys: ["BRAVE_SEARCH_API_KEY"],
 });
 
 const webhookSecret = new GeneratedSecret(app, "webhook-secret", {
@@ -158,6 +166,7 @@ const hermes = new AppPlus(app, `${name}-app`, {
     TELEGRAM_ALLOWED_USERS: EnvValue.fromValue(telegramUser),
     TELEGRAM_HOME_CHANNEL: EnvValue.fromValue(telegramUser),
     ...telegram.toEnvValues(),
+    ...brave.toEnvValues(),
     ...webhookSecret.toEnvValues(),
   },
   configmapMounts: [

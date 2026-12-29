@@ -16,6 +16,15 @@ providers:
 agent:
   reasoning_effort: max
 
+# The default waits for half of the model's 1M window. A chat gets slow and
+# unfocused long before that.
+compression:
+  threshold_tokens: 150000
+
+# Only schedules what it's asked to.
+cron:
+  proactive: false
+
 memory:
   provider: hindsight
 
@@ -23,6 +32,12 @@ timezone: America/Chicago
 
 security:
   redact_secrets: true
+
+# Only Brave: the keyless fallbacks would send searches to other services.
+web:
+  search_backend: brave-free
+  keyless_fallback: false
+  keyless_rescue: false
 
 approvals:
   mode: smart
@@ -37,6 +52,7 @@ platform_toolsets:
   telegram:
     - terminal
     - file
+    - search
     - browser
     - vision
     - skills

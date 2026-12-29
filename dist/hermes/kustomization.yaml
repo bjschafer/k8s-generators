@@ -5,6 +5,7 @@ resources:
   - ConfigMap.hermes-config.yaml
   - Deployment.gateway.yaml
   - Deployment.hermes.yaml
+  - ExternalSecret.brave.yaml
   - ExternalSecret.gateway.yaml
   - ExternalSecret.telegram.yaml
   - ExternalSecret.webhook-secret.yaml

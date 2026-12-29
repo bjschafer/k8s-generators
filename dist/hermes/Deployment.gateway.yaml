@@ -102,6 +102,16 @@ spec:
                 secretKeyRef:
                   key: SEERR_API_KEY
                   name: gateway
+            - name: TASKS_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  key: TASKS_CLIENT_ID
+                  name: gateway
+            - name: TASKS_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: TASKS_CLIENT_SECRET
+                  name: gateway
             - name: WEBHOOK_SECRET
               valueFrom:
                 secretKeyRef:

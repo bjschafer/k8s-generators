@@ -133,6 +133,8 @@ export class Gateway extends Chart {
         "GITLAB_TOKEN",
         "MEALIE_TOKEN",
         "SEERR_API_KEY",
+        "TASKS_CLIENT_ID",
+        "TASKS_CLIENT_SECRET",
       ],
       refs: {
         CLOUDFLARE_ACCOUNT_ID: { path: "_all/cloudflare-account-id", property: "value" },

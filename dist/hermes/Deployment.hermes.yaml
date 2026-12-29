@@ -45,6 +45,11 @@ spec:
                 secretKeyRef:
                   key: TELEGRAM_BOT_TOKEN
                   name: telegram
+            - name: BRAVE_SEARCH_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: BRAVE_SEARCH_API_KEY
+                  name: brave
             - name: WEBHOOK_SECRET
               valueFrom:
                 secretKeyRef:

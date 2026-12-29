@@ -1,17 +1,31 @@
 ---
 name: homelab
-description: Read-only access to Braxton's homelab. Use for anything about the Kubernetes cluster, alerts, metrics, logs, Home Assistant, 3D printers, Sonarr/Radarr/Lidarr/SABnzbd/Seerr, Mealie recipes and meal plans, GitHub or GitLab.
+description: Access to Braxton's homelab and task list. Use for anything about the Kubernetes cluster, alerts, metrics, logs, Home Assistant, 3D printers, Sonarr/Radarr/Lidarr/SABnzbd/Seerr, Mealie recipes and meal plans, GitHub or GitLab, and to add a task.
 ---
 
 # Homelab
 
-Everything goes through one gateway, which adds the credentials. Never look for tokens or ask for them. It only accepts GET on listed paths: a 403 saying "Not allowed by the homelab gateway" means the path isn't open, so don't try to get around it. A 401 means that integration's token isn't set up yet, so say which one. Services can't be reached any other way.
+Everything goes through one gateway, which adds the credentials. Never look for tokens or ask for them. Apart from adding a task, it only accepts GET on listed paths: a 403 saying "Not allowed by the homelab gateway" means the path isn't open, so don't try to get around it. A 401 means that integration's token isn't set up yet, so say which one. Services can't be reached any other way.
 
 ```sh
 curl -sS "$HOMELAB/<service>/<path>"
 ```
 
 Responses can be large, so cut them down with `jq` before reading them. Don't use `python3 -c` or heredocs: they need approval, and alert and scheduled runs have nobody to give it.
+
+## Tasks
+
+Adds to the backlog of his task list, tasks.cmdcentral.net. Adding is all you can do: you can't read, finish, schedule or remove tasks, so say so if he asks.
+
+```sh
+jq -n --arg title "Replace the furnace filter" '{title: $title, source: "hermes"}' |
+  curl -sS -X POST "$HOMELAB/tasks/items" -H "Content-Type: application/json" -H "Idempotency-Key: <unique per request>" --data-binary @- | jq '{title, note, due_at, error, message}'
+```
+
+- `title` is what he said, without the "add a task to" part. Don't reword, split or expand it.
+- Add `note` or `due_at` (`YYYY-MM-DD`) only if he gave one. Never infer a due date.
+- Reuse the same `Idempotency-Key` if you retry. Confirm with the title that came back.
+- For "remind me at 3", schedule a reminder instead.
 
 ## Kubernetes
 
@@ -57,7 +71,13 @@ curl -sS "$HOMELAB/hass/api/history/period?filter_entity_id=<entity_id>&minimal_
   ```
 
   A connection error usually just means the printer is switched off.
-- The Bambu H2D is in Bambuddy: `/bambuddy/api/v1/printers/`, `/bambuddy/api/v1/printers/<id>/status`, `/bambuddy/api/v1/archives/slim`, `/bambuddy/api/v1/queue/`.
+- The Bambu printers (H2D and P3C) are in Bambuddy: `/bambuddy/api/v1/printers/`, `/bambuddy/api/v1/printers/<id>/status`, `/bambuddy/api/v1/archives/slim`, `/bambuddy/api/v1/queue/`.
+
+  `hms_errors` in the raw status includes internal codes that neither the printer nor Bambuddy shows. Only report the ones this keeps, and don't mention or look up the rest:
+
+  ```sh
+  curl -sS "$HOMELAB/bambuddy/api/v1/printers/<id>/status" | jq '[.hms_errors[] | select(.severity >= 1 and ((.actions | length) > 0 or (.description != null and .severity != 3)))]'
+  ```
 
 ## Media
 

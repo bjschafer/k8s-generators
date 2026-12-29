@@ -13,8 +13,8 @@ data:
     #
     # Most of these services have no read-only token, and several return other
     # credentials from a GET (the *arrs' /config/host, seerr's /settings). So the
-    # homelab routes allow GET on listed paths only. Add paths, never a wildcard
-    # over a whole API.
+    # homelab routes allow GET on listed paths only, except for adding a task. Add
+    # paths, never a wildcard over a whole API.
     {
     	admin off
     	auto_https off
@@ -73,7 +73,7 @@ data:
     	}
     }
 
-    # Homelab, read-only.
+    # Homelab. Read-only, except for adding a task.
     :8080 {
     	log
 
@@ -200,8 +200,21 @@ data:
     			}
     		}
 
+    		# The one write. The Worker also limits this token to POST /items.
+    		@tasks {
+    			method POST
+    			path /tasks/items
+    		}
+    		handle @tasks {
+    			rewrite * /api/v1/items
+    			import upstream https://tasks.cmdcentral.net {
+    				header_up CF-Access-Client-Id {$TASKS_CLIENT_ID}
+    				header_up CF-Access-Client-Secret {$TASKS_CLIENT_SECRET}
+    			}
+    		}
+
     		handle {
-    			respond "Not allowed by the homelab gateway. It is read-only and only serves listed paths." 403
+    			respond "Not allowed by the homelab gateway. It only serves listed paths, and only adding a task isn't read-only." 403
     		}
     	}
     }
