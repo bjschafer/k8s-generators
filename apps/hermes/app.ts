@@ -198,13 +198,30 @@ const hermes = new AppPlus(app, `${name}-app`, {
   disableIngress: true,
 });
 
-// The skill's subPath mount would otherwise make the kubelet create skills/ as
-// root, and Hermes could neither unpack its bundled skills nor write its own.
+// Binaries Hermes' image doesn't ship, copied out of their own images.
+const tools = [
+  {
+    name: "kubectl",
+    image: `docker.io/rancher/kubectl:${KUBECTL_IMAGE_VERSION}`,
+    path: "bin/kubectl",
+  },
+  { name: "jq", image: `ghcr.io/jqlang/jq:${jqVersion}`, path: "jq" },
+];
+const toolsVol = Volume.fromEmptyDir(configChart, "tools", "tools");
+
 hermes.Deployment.addInitContainer({
-  name: "volume-dirs",
+  name: "setup",
   image: image,
   imagePullPolicy: ImagePullPolicy.IF_NOT_PRESENT,
-  command: ["install", "-d", "-o", "10000", "-g", "10000", "/opt/data", "/opt/data/skills"],
+  command: [
+    "sh",
+    "-ec",
+    // The skill's subPath mount would otherwise make the kubelet create skills/
+    // as root, and Hermes could neither unpack its bundled skills nor write
+    // its own.
+    `install -d -o 10000 -g 10000 /opt/data /opt/data/skills
+install -m 0755 ${tools.map((tool) => `/images/${tool.name}/${tool.path}`).join(" ")} /tools/`,
+  ],
   securityContext: {
     ...DEFAULT_SECURITY_CONTEXT,
     user: 0,
@@ -214,33 +231,33 @@ hermes.Deployment.addInitContainer({
       add: [Capability.CHOWN, Capability.DAC_OVERRIDE, Capability.FOWNER],
     },
   },
-  volumeMounts: [{ path: "/opt/data", volume: dataVol }],
+  volumeMounts: [
+    { path: "/opt/data", volume: dataVol },
+    { path: "/tools", volume: toolsVol },
+  ],
   resources: {
     cpu: { request: Cpu.millis(10) },
-    memory: { request: Size.mebibytes(16), limit: Size.mebibytes(64) },
+    memory: { request: Size.mebibytes(16), limit: Size.mebibytes(128) },
   },
 });
+for (const tool of tools) {
+  hermes.Deployment.containers[0].mount(`/usr/local/bin/${tool.name}`, toolsVol, {
+    subPath: tool.name,
+    readOnly: true,
+  });
+}
 
-// Binaries Hermes' image doesn't ship, mounted from their own images. cdk8s-plus
-// has no image volumes.
-const tools = [
-  {
-    name: "kubectl",
-    image: `docker.io/rancher/kubectl:${KUBECTL_IMAGE_VERSION}`,
-    path: "bin/kubectl",
-  },
-  { name: "jq", image: `ghcr.io/jqlang/jq:${jqVersion}`, path: "jq" },
-];
+// cdk8s-plus has no image volumes. They're mounted whole, and only for the
+// copy, because containerd rejects a subPath that names a file.
 ApiObject.of(hermes.Deployment).addJsonPatch(
   ...tools.flatMap((tool) => [
     JsonPatch.add("/spec/template/spec/volumes/-", {
-      name: tool.name,
+      name: `${tool.name}-image`,
       image: { reference: tool.image, pullPolicy: "IfNotPresent" },
     }),
-    JsonPatch.add("/spec/template/spec/containers/0/volumeMounts/-", {
-      name: tool.name,
-      mountPath: `/usr/local/bin/${tool.name}`,
-      subPath: tool.path,
+    JsonPatch.add("/spec/template/spec/initContainers/0/volumeMounts/-", {
+      name: `${tool.name}-image`,
+      mountPath: `/images/${tool.name}`,
       readOnly: true,
     }),
   ]),

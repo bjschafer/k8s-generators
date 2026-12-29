@@ -120,11 +120,11 @@ spec:
               name: configmap-hermes-config
               subPath: kubeconfig
             - mountPath: /usr/local/bin/kubectl
-              name: kubectl
+              name: tools
               readOnly: true
-              subPath: bin/kubectl
+              subPath: kubectl
             - mountPath: /usr/local/bin/jq
-              name: jq
+              name: tools
               readOnly: true
               subPath: jq
       dnsPolicy: ClusterFirst
@@ -132,20 +132,17 @@ spec:
       hostNetwork: false
       initContainers:
         - command:
-            - install
-            - -d
-            - -o
-            - "10000"
-            - -g
-            - "10000"
-            - /opt/data
-            - /opt/data/skills
+            - sh
+            - -ec
+            - |-
+              install -d -o 10000 -g 10000 /opt/data /opt/data/skills
+              install -m 0755 /images/kubectl/bin/kubectl /images/jq/jq /tools/
           image: docker.io/nousresearch/hermes-agent
           imagePullPolicy: IfNotPresent
-          name: volume-dirs
+          name: setup
           resources:
             limits:
-              memory: 64Mi
+              memory: 128Mi
             requests:
               cpu: 10m
               memory: 16Mi
@@ -168,6 +165,14 @@ spec:
           volumeMounts:
             - mountPath: /opt/data
               name: pvc-data
+            - mountPath: /tools
+              name: tools
+            - mountPath: /images/kubectl
+              name: kubectl-image
+              readOnly: true
+            - mountPath: /images/jq
+              name: jq-image
+              readOnly: true
       restartPolicy: Always
       securityContext:
         fsGroupChangePolicy: Always
@@ -187,11 +192,13 @@ spec:
         - configMap:
             name: hermes-config
           name: configmap-hermes-config
+        - emptyDir: {}
+          name: tools
         - image:
             pullPolicy: IfNotPresent
             reference: docker.io/rancher/kubectl:v1.36.2
-          name: kubectl
+          name: kubectl-image
         - image:
             pullPolicy: IfNotPresent
             reference: ghcr.io/jqlang/jq:1.8.2
-          name: jq
+          name: jq-image
