@@ -61,7 +61,8 @@ nfsVols.Add("nfs-media-videos-tvshows", {
   },
 });
 
-// Networks that may open the *arrs, since they do so without logging in. The
+// Networks that may open the apps here that don't ask for a login: the *arrs
+// (see lanWithoutLogin) and SABnzbd, which has none configured. The
 // DMZ can reach Traefik on 443, so "any private address" is too wide. Same list
 // as the "Is Internal" policy in tf/authentik, plus pods. WARP clients arrive
 // from a cloudflared connector (a pod, a node or infra2), so they're covered.
@@ -81,6 +82,7 @@ const arrLanOnly = new Middleware(new Chart(app, "arr-lan-only"), "middleware", 
     },
   },
 });
+const arrLanOnlyRef = `${namespace}-${arrLanOnly.name}@kubernetescrd`;
 
 /**
  * Skip the *arr's own login on the LAN, and refuse everyone else.
@@ -94,7 +96,7 @@ const lanWithoutLogin = (name: string): Pick<MediaAppProps, "extraEnv" | "ingres
   extraEnv: {
     [`${name.toUpperCase()}__SERVER__TRUSTEDNETWORKS`]: EnvValue.fromValue(POD_NETWORK),
   },
-  ingressMiddleware: `${namespace}-${arrLanOnly.name}@kubernetescrd`,
+  ingressMiddleware: arrLanOnlyRef,
 });
 
 const mediaApps: Omit<MediaAppProps, "namespace" | "ingressSecret" | "resources">[] = [
@@ -165,6 +167,7 @@ const mediaApps: Omit<MediaAppProps, "namespace" | "ingressSecret" | "resources"
     name: "sabnzbd",
     port: 8080,
     image: "ghcr.io/linuxserver/sabnzbd:latest",
+    ingressMiddleware: arrLanOnlyRef,
     nfsMounts: [
       {
         mountPoint: "/downloads",
