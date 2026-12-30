@@ -128,6 +128,17 @@
 			}
 		}
 
+		# One still image. The query is fixed because the same path with another
+		# one serves the endless live stream.
+		@tridentCamera {
+			method GET
+			path /trident/camera
+		}
+		handle @tridentCamera {
+			rewrite * /webcam/?action=snapshot
+			import upstream trident.cmdcentral.xyz:8080
+		}
+
 		import klipper trident
 		import klipper pandora
 

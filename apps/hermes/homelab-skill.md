@@ -71,6 +71,14 @@ curl -sS "$HOMELAB/hass/api/history/period?filter_entity_id=<entity_id>&minimal_
   ```
 
   A connection error usually just means the printer is switched off.
+
+  Trident has a camera. To look at it, save a still and open the file with `vision_analyze`; add `MEDIA:/tmp/trident.jpg` to the reply to send him the picture:
+
+  ```sh
+  curl -sS --fail "$HOMELAB/trident/camera" -o /tmp/trident.jpg
+  ```
+
+  Say what's actually visible. If the print isn't in frame or the image is too blurry to judge, say that instead of guessing.
 - The Bambu printers (H2D and P3C) are in Bambuddy: `/bambuddy/api/v1/printers/`, `/bambuddy/api/v1/printers/<id>/status`, `/bambuddy/api/v1/archives/slim`, `/bambuddy/api/v1/queue/`.
 
   `hms_errors` in the raw status includes internal codes that neither the printer nor Bambuddy shows. Only report the ones this keeps, and don't mention or look up the rest:
