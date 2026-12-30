@@ -1,6 +1,6 @@
 ---
 name: everyday
-description: Making changes Braxton asks for around the house. Use to request a movie or show, change a print request's status, register a new filament spool, turn a light on or off, pause or cancel a print, change the thermostat, or update a device's status or location in NetBox.
+description: Making changes Braxton asks for around the house. Use to request a movie or show, change a print request's status, register a new filament spool or change a spool's location or remaining weight, turn a light on or off, pause or cancel a print, change the thermostat, or update a device's status or location in NetBox.
 ---
 
 # Everyday changes
@@ -20,7 +20,8 @@ jq -n '{media_type: "movie", tmdb_id: 603}' |
 
 - `seerr_request`: `media_type` (`movie` or `tv`), `tmdb_id`, and for tv `seasons` (`"all"` or `[1,2]`). Find the id with `$HOMELAB/seerr/api/v1/search?query=` (URL-encode the query). Requests are normally approved at once and start downloading. No 4K.
 - `print_request_status`: `id`, `status` (`requested`, `needs_info`, `printing`, `ready`, `delivered`, `cancelled`). His own requests go to `delivered` when set to `ready`.
-- `spool_add`: `filament_id`, plus `initial_weight`, `remaining_weight` (grams), `location`, `lot_nr`, `comment` only if he gave them. Find the filament in `$HOMELAB/spoolman/api/v1/filament`; you can't create one, or edit or delete spools. It is not idempotent: every call adds another spool.
+- `spool_add`: `filament_id`, plus `initial_weight`, `remaining_weight` (grams), `location`, `lot_nr`, `comment` only if he gave them. Find the filament in `$HOMELAB/spoolman/api/v1/filament`; you can't create one. It is not idempotent: every call adds another spool.
+- `spool_update`: `spool_id`, plus `remaining_weight` (grams of filament left, not counting the empty spool), `location` or both. Read `$HOMELAB/spoolman/api/v1/spool/<id>` first; for a new location, reuse the spelling from `$HOMELAB/spoolman/api/v1/location` if it's listed. Tell him the old and new values. Nothing else on a spool can be changed, and there is no archive or delete.
 - `light_set`: `entity_id` (`light.*`, from `$HOMELAB/hass/api/states`), `on` (`true` or `false`). No brightness or color.
 
 ## Needs his approval

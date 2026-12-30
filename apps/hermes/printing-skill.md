@@ -5,7 +5,7 @@ description: Braxton's 3D printers, filament and print queue. Use for anything a
 
 # 3D printing
 
-The homelab gateway at `$HOMELAB` adds credentials. Use only the listed operations. On 403 stop, on 401 report the failed integration. Never ask for tokens. Use `library` to find existing Manyfold models, `everyday` to register a spool, change request status or request print controls, and `watches` for completion notifications.
+The homelab gateway at `$HOMELAB` adds credentials. Use only the listed operations. On 403 stop, on 401 report the failed integration. Never ask for tokens. Use `library` to find existing Manyfold models, `everyday` to register or update a spool, change request status or request print controls, and `watches` for completion notifications.
 
 Cut responses down with `jq` before reading them. Don't use `python3 -c` or heredocs: they need approval, and alert and scheduled runs have nobody to give it.
 

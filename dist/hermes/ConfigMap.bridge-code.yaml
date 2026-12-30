@@ -567,15 +567,36 @@ data:
         for key in ("location", "lot_nr", "comment"):
             if key in args:
                 body[key] = _text(args[key], key, 64 if key != "comment" else 1024)
-        result = request(f"{SPOOLMAN}/spool", method="POST", data=body)
-        filament = result.get("filament", {})
+        return _spool(request(f"{SPOOLMAN}/spool", method="POST", data=body))
+
+
+    def spool_update(args):
+        _keys(args, ("spool_id",), ("remaining_weight", "location"))
+        url = f'{SPOOLMAN}/spool/{_int(args["spool_id"], "spool_id")}'
+        body = {}
+        if "remaining_weight" in args:
+            body["remaining_weight"] = _number(args["remaining_weight"], "remaining_weight", 0, 10000)
+        if "location" in args:
+            body["location"] = _text(args["location"], "location", 64)
+        need(body, "Give remaining_weight, location or both")
+        before = request(url)
+        if "remaining_weight" in body:
+            # Spoolman stores the used weight, so it would silently turn a larger
+            # value into a full spool.
+            full = before.get("initial_weight", before["filament"].get("weight"))
+            need(full is None or body["remaining_weight"] <= full, "remaining_weight exceeds the spool's full weight")
+        return {"before": _spool(before), "after": _spool(request(url, method="PATCH", data=body))}
+
+
+    def _spool(spool):
+        filament = spool.get("filament", {})
         return {
-            "id": result["id"],
+            "id": spool["id"],
             "filament": filament.get("name"),
             "vendor": filament.get("vendor", {}).get("name"),
             "material": filament.get("material"),
-            "remaining_weight": result.get("remaining_weight"),
-            "location": result.get("location"),
+            "remaining_weight": spool.get("remaining_weight"),
+            "location": spool.get("location"),
         }
 
 
@@ -763,6 +784,7 @@ data:
         "seerr_request": seerr_request,
         "print_request_status": print_request_status,
         "spool_add": spool_add,
+        "spool_update": spool_update,
         "light_set": light_set,
     }
 
