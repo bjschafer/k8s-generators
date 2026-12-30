@@ -247,7 +247,7 @@ def _fold(line):
     return "\r\n".join(parts)
 
 
-def _put_event(args, password_name, description_limit, attendees):
+def _put_event(args, password_name, description_limit, attendees, *, shared=False):
     title = _text(args, "title", 200)
     times = _times(args)
     details = [f"SUMMARY:{_escape(title)}"]
@@ -266,12 +266,14 @@ def _put_event(args, password_name, description_limit, attendees):
             for attendee in attendees
         ]
 
-    calendar = env("FASTMAIL_CALENDAR_URL")
+    calendar_key = "FASTMAIL_SHARED_CALENDAR_URL" if shared else "FASTMAIL_CALENDAR_URL"
+    calendar = env(calendar_key)
     if not re.fullmatch(re.escape(CALDAV_PREFIX) + r"[^?#]+/", calendar) or "/../" in calendar:
-        raise ApiError(503, "FASTMAIL_CALENDAR_URL must be a Fastmail calendar URL ending in /")
+        raise ApiError(503, f"{calendar_key} must be a Fastmail calendar URL ending in /")
 
     # Derived from the arguments, so a retry can't add or invite twice.
-    uid = "hermes-" + hashlib.sha256(json.dumps(args, sort_keys=True).encode()).hexdigest()[:40]
+    payload = json.dumps(args, sort_keys=True).encode()
+    uid = "hermes-" + hashlib.sha256(b"shared:" + payload if shared else payload).hexdigest()[:40]
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -317,11 +319,20 @@ def create_invite_event(args):
     return {**result, "attendees": attendees}
 
 
+def create_shared_event(args):
+    _keys(args, ("title", "start", "end"), ("location", "description", "attendees"))
+    attendees = _addresses(args, "attendees")
+    password = "FASTMAIL_INVITE_CALDAV_PASSWORD" if attendees else "FASTMAIL_CALDAV_PASSWORD"
+    result = _put_event(args, password, MAX_INVITE_DESCRIPTION, attendees, shared=True)
+    return {**result, "calendar": "Shared", "attendees": attendees}
+
+
 ACTIONS = {
     "create_email_draft": create_email_draft,
     "create_private_event": create_private_event,
 }
 PRIVILEGED = {
+    "create_shared_event": create_shared_event,
     "send_email": send_email,
     "create_invite_event": create_invite_event,
 }

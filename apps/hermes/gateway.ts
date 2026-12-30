@@ -245,6 +245,7 @@ export class Gateway extends Chart {
         "FASTMAIL_DRAFT_TOKEN",
         "FASTMAIL_SEND_TOKEN",
         "FASTMAIL_CALENDAR_URL",
+        "FASTMAIL_SHARED_CALENDAR_URL",
         "FASTMAIL_CALDAV_PASSWORD",
         "FASTMAIL_INVITE_CALDAV_PASSWORD",
         "PAPERLESS_TOKEN",

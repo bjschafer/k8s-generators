@@ -140,3 +140,27 @@ class Bridge(unittest.TestCase):
             everyday.plan_meal({'id':1, 'date':'2026-12-31', 'meal':'lunch'})
             self.assertEqual(req.call_args.kwargs['data'],
                              {**old, 'date':'2026-12-31', 'endDate':'2027-01-01', 'entryType':'lunch'})
+
+    def test_shared_calendar_requires_approval_and_has_distinct_uid(self):
+        import mail
+        args = dict(title='Dinner', start='2030-01-02', end='2030-01-02')
+        private = mail.CALDAV_PREFIX + 'personal/'
+        shared = mail.CALDAV_PREFIX + 'family/'
+        self.assertNotIn('create_shared_event', mail.ACTIONS)
+        with patch.dict(os.environ, FASTMAIL_ADDRESS='test@example.org', FASTMAIL_CALDAV_PASSWORD='events',
+                        FASTMAIL_INVITE_CALDAV_PASSWORD='invites', FASTMAIL_CALENDAR_URL=private,
+                        FASTMAIL_SHARED_CALENDAR_URL=shared), patch.object(mail, 'request') as put:
+            with self.assertRaises(ApiError):
+                mail.create_private_event({**args, 'calendar': 'Shared'})
+            put.assert_not_called()
+            first = mail.create_private_event(args)
+            self.assertEqual(put.call_args.args[0], private + first['uid'] + '.ics')
+            create = mail.PRIVILEGED['create_shared_event']
+            second = create(args)
+            self.assertNotEqual(first['uid'], second['uid'])
+            self.assertEqual(put.call_args.args[0], shared + second['uid'] + '.ics')
+            self.assertNotIn(b'ATTENDEE', put.call_args.kwargs['data'])
+            invited = create({**args, 'attendees': ['person@example.org']})
+            self.assertEqual(put.call_args.args[0], shared + invited['uid'] + '.ics')
+            unfolded = put.call_args.kwargs['data'].replace(b'\r\n ', b'')
+            self.assertIn(b'mailto:person@example.org', unfolded)

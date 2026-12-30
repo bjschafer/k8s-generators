@@ -240,6 +240,11 @@ spec:
                 secretKeyRef:
                   key: FASTMAIL_CALENDAR_URL
                   name: bridge
+            - name: FASTMAIL_SHARED_CALENDAR_URL
+              valueFrom:
+                secretKeyRef:
+                  key: FASTMAIL_SHARED_CALENDAR_URL
+                  name: bridge
             - name: FASTMAIL_CALDAV_PASSWORD
               valueFrom:
                 secretKeyRef:

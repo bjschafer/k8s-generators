@@ -240,6 +240,7 @@ data:
     | `create_private_event` | adds an event with nobody invited |
     | `send_email` | sends mail, after approval |
     | `create_invite_event` | adds an event and emails invitations, after approval |
+    | `create_shared_event` | adds to Shared after approval, inviting only explicit `attendees` |
 
     Build the body with `jq`, never by hand, and don't use `python3 -c` or heredocs:
 
@@ -257,12 +258,13 @@ data:
 
     - Email: `subject` and `body`, plus `to`, `cc`, `bcc` (lists of bare addresses, 20 recipients in total). `send_email` needs `to`; a draft doesn't.
     - Events: `title`, `start`, `end`, optionally `location` and `description`. `create_invite_event` also needs `attendees` (list of bare addresses).
+    - Default to Calendar (`create_private_event` or `create_invite_event`). Only if Braxton explicitly names the shared calendar, use `create_shared_event` instead, even without invitations. Omit `attendees` unless he asks to invite people. Never pass a calendar URL or fall back to another calendar.
     - Times carry the America/Chicago offset for that date (`-06:00`, or `-05:00` in daylight time). For all-day events give `YYYY-MM-DD` for both, with `end` as the last day.
     - Look addresses up with the Fastmail tools. If more than one could be meant, ask.
 
     ## Approval
 
-    `send_email` and `create_invite_event` use the same request shape, but answer `{"status": "pending", "id": ...}`: nothing has happened yet. Say it's waiting for his approval, not that it was sent, and see the `approval` skill. The approval message must fit in Telegram, so keep a sent body under about 3000 characters (less with many recipients, emoji or non-Latin text) and an invitation description under 1500.
+    `send_email`, `create_invite_event` and `create_shared_event` answer `{"status": "pending", "id": ...}`: nothing has happened yet. Say it's waiting for his approval, not that it was sent or saved, and see the `approval` skill. The approval message must fit in Telegram, so keep a sent body under about 3000 characters and a shared event or invitation description under 1500.
 
     ## Limits
 
