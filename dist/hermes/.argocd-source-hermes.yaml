@@ -1,0 +1,4 @@
+kustomize:
+  images:
+  - docker.io/nousresearch/hermes-agent:v1.1.2
+  - docker.io/caddy:2.11.9
