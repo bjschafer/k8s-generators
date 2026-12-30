@@ -151,10 +151,23 @@ data:
 
     		@bambuddy {
     			method GET HEAD
-    			path /bambuddy/api/v1/printers/ /bambuddy/api/v1/printers/*/status /bambuddy/api/v1/archives/ /bambuddy/api/v1/archives/slim /bambuddy/api/v1/queue/
+    			path /bambuddy/api/v1/printers/ /bambuddy/api/v1/printers/*/status /bambuddy/api/v1/printers/*/camera/snapshot /bambuddy/api/v1/archives/ /bambuddy/api/v1/archives/slim /bambuddy/api/v1/queue/
     		}
     		handle @bambuddy {
     			uri strip_prefix /bambuddy
+    			import upstream bambuddy.bambuddy.svc.cluster.local:8000 {
+    				header_up X-API-Key {$BAMBUDDY_API_KEY}
+    			}
+    		}
+
+    		# The errors it has sent notifications for. The query is fixed because the
+    		# same log holds every other notification too.
+    		@bambuddyErrors {
+    			method GET
+    			path /bambuddy/errors
+    		}
+    		handle @bambuddyErrors {
+    			rewrite * /api/v1/notifications/logs?event_type=printer_error&limit=10
     			import upstream bambuddy.bambuddy.svc.cluster.local:8000 {
     				header_up X-API-Key {$BAMBUDDY_API_KEY}
     			}

@@ -11,6 +11,11 @@ Cut responses down with `jq` before reading them. Don't use `python3 -c` or here
 
 ## Printers
 
+"Is it printing", "how's it going" and "did it stop complaining" all want the same thing: what the printer is doing right now, with a picture. Get the status, the picture and, if he mentions a complaint, the recent errors. Then answer. Don't go through logs, old chats, error catalogs or the web unless he asks why something happened.
+
+- Lead with yes or no, then the layer, percent, time left and finish time, and what the picture shows. Attach the picture whenever the printer has a camera. If it fails, say so and answer without it.
+- He won't quote an error word for word. "Ghosts" was "Foreign objects detected on heatbed". Match it by meaning and time. If nothing fits, say so and still tell him what the printer is doing.
+
 - `trident` (Voron Trident) and `pandora` (V0) run Klipper with Moonraker:
 
   ```sh
@@ -34,6 +39,17 @@ Cut responses down with `jq` before reading them. Don't use `python3 -c` or here
   ```sh
   curl -sS "$HOMELAB/bambuddy/api/v1/printers/<id>/status" | jq '[.hms_errors[] | select(.severity >= 1 and ((.actions | length) > 0 or (.description != null and .severity != 3)))]'
   ```
+
+  Status, picture and recent errors in one go (the H2D is id 1, the P3C is 34):
+
+  ```sh
+  id=1
+  curl -sS "$HOMELAB/bambuddy/api/v1/printers/$id/status" | jq '{name, connected, state, subtask_name, stg_cur_name, layer_num, total_layers, progress, minutes_left: .remaining_time, finishes: (now + .remaining_time * 60 | strflocaltime("%a %H:%M"))}'
+  curl -sS --fail -o "/opt/data/cache/scratch/bambu-$id.jpg" "$HOMELAB/bambuddy/api/v1/printers/$id/camera/snapshot"
+  curl -sS "$HOMELAB/bambuddy/errors" | jq -r --argjson id "$id" '.[] | select(.printer_id == $id) | [(.created_at[:19] + "Z" | fromdate | strflocaltime("%a %H:%M")), .message] | @tsv'
+  ```
+
+  Open the picture with `vision_analyze` and add `MEDIA:/opt/data/cache/scratch/bambu-1.jpg` (or `-34`) to the reply. It's already the right way up. The errors cover the last week, including ones that have been cleared: if the state is `RUNNING`, it got past them.
 
 ## Filament
 
