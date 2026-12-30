@@ -5,10 +5,6 @@
  * and run json-schema-to-typescript to regenerate this file.
  */
 
-/**
- * This interface was referenced by `Libraries`'s JSON-Schema definition
- * via the `patternProperty` "^schedule_.*$".
- */
 export type Schedule = string | [string, ...string[]];
 export type ExternalPathWithTemplateVariables = {
   file?: string;
@@ -29,85 +25,458 @@ export type ExternalPathWithTemplateVariables = {
   template_variables: {
     [k: string]: unknown;
   };
-} & ExternalPathWithTemplateVariables1;
-export type ExternalPathWithTemplateVariables1 =
+} & (
   | {
       file: string;
+      folder?: never;
+      git?: never;
+      repo?: never;
+      url?: never;
     }
   | {
       folder: string;
+      file?: never;
+      git?: never;
+      repo?: never;
+      url?: never;
     }
   | {
       url: string;
+      file?: never;
+      folder?: never;
+      git?: never;
+      repo?: never;
     }
   | {
       git: string;
+      file?: never;
+      folder?: never;
+      repo?: never;
+      url?: never;
     }
   | {
       repo: string;
-    };
+      file?: never;
+      folder?: never;
+      git?: never;
+      url?: never;
+    }
+);
 export type MetadataFiles = (
-  string | FilePath | FolderPath | UrlPath | GitPath | RepoPath | ExternalPathWithTemplateVariables
+  | string
+  | (FilePath & {
+      folder?: never;
+      git?: never;
+      repo?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (FolderPath & {
+      file?: never;
+      git?: never;
+      repo?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (UrlPath & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      repo?: never;
+      template_variables?: never;
+    })
+  | (GitPath & {
+      file?: never;
+      folder?: never;
+      repo?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (RepoPath & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | ExternalPathWithTemplateVariables
 )[];
 export type CollectionFiles = (
   | string
-  | LegacyDefaultCollectionPath
-  | KometaDefaultCollectionPath
-  | FilePath
-  | FilePathCollectionWithTemplateVariables
-  | FolderPath
-  | UrlPath
-  | UrlPathCollectionWithTemplateVariables
-  | GitPath
-  | GitPathCollectionWithTemplateVariables
-  | RepoPath
-  | RepoPathCollectionWithTemplateVariables
-  | ExternalPathWithTemplateVariables
+  /**
+   * @deprecated
+   */
+  | (LegacyDefaultCollectionPath & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (KometaDefaultCollectionPath & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (FilePath & {
+      default?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (FilePathCollectionWithTemplateVariables & {
+      default?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (FolderPath & {
+      default?: never;
+      file?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (UrlPath & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      template_variables?: never;
+    })
+  | (UrlPathCollectionWithTemplateVariables & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+    })
+  | (GitPath & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      pmm?: never;
+      repo?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (GitPathCollectionWithTemplateVariables & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (RepoPath & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (RepoPathCollectionWithTemplateVariables & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      url?: never;
+    })
+  | (ExternalPathWithTemplateVariables & {
+      default?: never;
+      pmm?: never;
+    })
 )[];
 export type OverlayFiles = (
   | string
-  | LegacyDefaultOverlayPath
-  | KometaDefaultOverlayPath
-  | FilePath
-  | FilePathOverlayWithTemplateVariables
-  | FolderPath
-  | UrlPath
-  | UrlPathOverlayWithTemplateVariables
-  | GitPath
-  | GitPathOverlayWithTemplateVariables
-  | RepoPath
-  | RepoPathOverlayWithTemplateVariables
-  | ExternalPathWithTemplateVariables
+  /**
+   * @deprecated
+   */
+  | (LegacyDefaultOverlayPath & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (KometaDefaultOverlayPath & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (FilePath & {
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (FilePathOverlayWithTemplateVariables & {
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (FolderPath & {
+      file?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (UrlPath & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      template_variables?: never;
+    })
+  | (UrlPathOverlayWithTemplateVariables & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+    })
+  | (GitPath & {
+      file?: never;
+      folder?: never;
+      pmm?: never;
+      repo?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (GitPathOverlayWithTemplateVariables & {
+      file?: never;
+      folder?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (RepoPath & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (RepoPathOverlayWithTemplateVariables & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      url?: never;
+    })
+  | (ExternalPathWithTemplateVariables & {
+      pmm?: never;
+    })
 )[];
 /**
+ * @deprecated
  */
 export type MetadataPath = (
-  | LegacyDefaultCollectionPath
-  | KometaDefaultCollectionPath
-  | FilePath
-  | FilePathCollectionWithTemplateVariables
-  | FolderPath
-  | UrlPath
-  | UrlPathCollectionWithTemplateVariables
-  | GitPath
-  | GitPathCollectionWithTemplateVariables
-  | RepoPath
-  | RepoPathCollectionWithTemplateVariables
+  /**
+   * @deprecated
+   */
+  | (LegacyDefaultCollectionPath & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (KometaDefaultCollectionPath & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (FilePath & {
+      default?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (FilePathCollectionWithTemplateVariables & {
+      default?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (FolderPath & {
+      default?: never;
+      file?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (UrlPath & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+    })
+  | (UrlPathCollectionWithTemplateVariables & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+    })
+  | (GitPath & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (GitPathCollectionWithTemplateVariables & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (RepoPath & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      url?: never;
+    })
+  | (RepoPathCollectionWithTemplateVariables & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      url?: never;
+    })
 )[];
 /**
+ * @deprecated
  */
 export type OverlayPath = (
-  | LegacyDefaultOverlayPath
-  | KometaDefaultOverlayPath
-  | FilePath
-  | FilePathOverlayWithTemplateVariables
-  | FolderPath
-  | UrlPath
-  | UrlPathOverlayWithTemplateVariables
-  | GitPath
-  | GitPathOverlayWithTemplateVariables
-  | RepoPath
-  | RepoPathOverlayWithTemplateVariables
+  /**
+   * @deprecated
+   */
+  | (LegacyDefaultOverlayPath & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (KometaDefaultOverlayPath & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (FilePath & {
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (FilePathOverlayWithTemplateVariables & {
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (FolderPath & {
+      file?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (UrlPath & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+    })
+  | (UrlPathOverlayWithTemplateVariables & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+    })
+  | (GitPath & {
+      file?: never;
+      folder?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (GitPathOverlayWithTemplateVariables & {
+      file?: never;
+      folder?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (RepoPath & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      url?: never;
+    })
+  | (RepoPathOverlayWithTemplateVariables & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      url?: never;
+    })
 )[];
 export type Operations =
   | Operations1
@@ -150,24 +519,201 @@ export type MassMetadataImage =
       ignore_locked?: boolean;
       ignore_overlays?: boolean;
     };
+export type Radarr = (
+  | {
+      add_existing?: never;
+    }
+  | {
+      radarr_path: string | null;
+      plex_path: string | null;
+    }
+) & {
+  url?: string | null;
+  token?: string | null;
+  add_missing?: boolean;
+  add_existing?: boolean;
+  ignore_cache?: boolean;
+  upgrade_existing?: boolean;
+  search?: boolean;
+  root_folder_path?: string | null;
+  monitor?: boolean;
+  monitor_existing?: boolean;
+  quality_profile?: string | null;
+  availability?: "announced" | "cinemas" | "released" | "db";
+  tag?: string | null;
+  radarr_path?: string | null;
+  plex_path?: string | null;
+};
+export type SonarrApiLib = (
+  | {
+      add_existing?: never;
+    }
+  | {
+      sonarr_path: string | null;
+      plex_path: string | null;
+    }
+) & {
+  url?: string | null;
+  token?: string | null;
+  add_missing?: boolean;
+  add_existing?: boolean;
+  ignore_cache?: boolean;
+  upgrade_existing?: boolean;
+  season_folder?: boolean;
+  search?: boolean;
+  cutoff_search?: boolean;
+  root_folder_path?: string | null;
+  monitor?: "all" | "future" | "missing" | "existing" | "pilot" | "first" | "latest" | "none";
+  /**
+   * Ensures all existing shows in collections match your monitor setting.
+   */
+  monitor_existing?: boolean;
+  quality_profile?: string | null;
+  language_profile?: string;
+  series_type?: "standard" | "daily" | "anime";
+  tag?: string | null;
+  sonarr_path?: string | null;
+  plex_path?: string | null;
+};
+export type SonarrApi = (
+  | {
+      add_existing?: never;
+    }
+  | {
+      sonarr_path: string | null;
+      plex_path: string | null;
+    }
+) & {
+  url?: string | null;
+  token?: string | null;
+  add_missing?: boolean;
+  add_existing?: boolean;
+  ignore_cache?: boolean;
+  upgrade_existing?: boolean;
+  season_folder?: boolean;
+  search?: boolean;
+  cutoff_search?: boolean;
+  root_folder_path?: string | null;
+  monitor?: "all" | "future" | "missing" | "existing" | "pilot" | "first" | "latest" | "none";
+  /**
+   * Ensures all existing shows in collections match your monitor setting.
+   * Use the sonarr_monitor_existing Sonarr Setting in the collection definition to match the monitor setting per collection.
+   */
+  monitor_existing?: boolean;
+  quality_profile?: string | null;
+  language_profile?: string;
+  series_type?: "standard" | "daily" | "anime";
+  tag?: string | null;
+  cutoff?: string;
+  plex_path?: string | null;
+  sonarr_path?: string | null;
+};
 export type PlaylistFiles = (
-  | LegacyDefaultPlaylistPath
-  | KometaDefaultPlaylistPath
-  | FilePath
-  | FilePathPlaylistWithTemplateVariables
-  | FolderPath
-  | UrlPath
-  | UrlPathPlaylistWithTemplateVariables
-  | GitPath
-  | GitPathPlaylistWithTemplateVariables
-  | RepoPath
-  | RepoPathPlaylistWithTemplateVariables
-  | ExternalPathWithTemplateVariables
+  /**
+   * @deprecated
+   */
+  | (LegacyDefaultPlaylistPath & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (KometaDefaultPlaylistPath & {
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (FilePath & {
+      default?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (FilePathPlaylistWithTemplateVariables & {
+      default?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (FolderPath & {
+      default?: never;
+      file?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (UrlPath & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+      template_variables?: never;
+    })
+  | (UrlPathPlaylistWithTemplateVariables & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      repo?: never;
+    })
+  | (GitPath & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      pmm?: never;
+      repo?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (GitPathPlaylistWithTemplateVariables & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      pmm?: never;
+      repo?: never;
+      url?: never;
+    })
+  | (RepoPath & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      template_variables?: never;
+      url?: never;
+    })
+  | (RepoPathPlaylistWithTemplateVariables & {
+      default?: never;
+      file?: never;
+      folder?: never;
+      git?: never;
+      pmm?: never;
+      url?: never;
+    })
+  | (ExternalPathWithTemplateVariables & {
+      default?: never;
+      pmm?: never;
+    })
 )[];
 
 export interface KometaConfigSchema {
   libraries?: Libraries;
-  plex: Plex1;
+  plex: PlexServer;
   tmdb: Tmdb;
   tautulli?: Tautulli;
   tracearr?: Tracearr;
@@ -178,9 +724,9 @@ export interface KometaConfigSchema {
   gotify?: Gotify;
   ntfy?: Ntfy;
   anidb?: Anidb;
-  sonarr?: Sonarr1;
-  seerr?: Seerr1;
-  radarr?: Radarr1;
+  sonarr?: SonarrApi;
+  seerr?: SeerrApi;
+  radarr?: Radarr;
   lidarr?: Lidarr;
   lastfm?: Lastfm;
   ytmusic?: Ytmusic;
@@ -198,6 +744,7 @@ export interface KometaConfigSchema {
   [k: string]: unknown;
 }
 export interface Libraries {
+  [k: `schedule_${string}`]: Schedule;
   /**
    * This interface was referenced by `Libraries`'s JSON-Schema definition
    * via the `patternProperty` "^(?!plex|tmdb|tautulli|webhooks|omdb|mdblist|notifiarr|gotify|ntfy|anidb|radarr|sonarr|seerr|lidarr|lastfm|ytmusic|trakt|yamtrack|flicklist|serializd|floppy|mal).+$".
@@ -241,14 +788,14 @@ export interface Libraries {
          */
         report_path?: string;
         settings?: Settings;
-        plex?: Plex;
+        plex?: PlexServerLib;
         radarr?: Radarr;
-        sonarr?: Sonarr;
-        seerr?: Seerr;
+        sonarr?: SonarrApiLib;
+        seerr?: SeerrApiLib;
         lidarr?: Lidarr;
         tautulli?: Tautulli;
         tracearr?: Tracearr;
-        template_variables?: TemplateVariables2;
+        template_variables?: TemplateVariablesLibrary;
         /**
          * Used to schedule when a library is run using the schedule options, or to select an item scope with full, added(duration), diff, index(range), or items(ids) modes. Added durations accept a positive integer followed by m, h, or d; no unit means days.
          */
@@ -417,12 +964,12 @@ export interface LegacyDefaultCollectionPath {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables;
+  template_variables?: TemplateVariablesCollections;
 }
 /**
  * Template variables shared across all collection defaults files. Per-key variants (use_<<key>>, name_<<key>>, etc.) are accepted via patternProperties.
  */
-export interface TemplateVariables {
+export interface TemplateVariablesCollections {
   /**
    * Data object used by dynamic collection defaults (e.g. year ranges).
    */
@@ -714,206 +1261,206 @@ export interface TemplateVariables {
   /**
    * Disable a specific collection by key. Set to false to turn off.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^use_(?!all$).+$".
    *
    * Override the name of a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^name_.+$".
    *
    * Override the summary of a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^summary_.+$".
    *
    * Override the sort order of a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^order_.+$".
    *
    * Set the schedule for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^schedule_.+$".
    *
    * Override minimum_items for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^minimum_items_.+$".
    *
    * Override hub_priority for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^hub_priority_.+$".
    *
    * Override the poster URL for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^url_poster_.+$".
    *
    * Override the poster filepath for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^file_poster_.+$".
    *
    * Override the background URL for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^url_background_.+$".
    *
    * Override the background filepath for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^file_background_.+$".
    *
    * Override Home Tab visibility for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^visible_home_.+$".
    *
    * Override Library Tab visibility for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^visible_library_.+$".
    *
    * Override Shared Home visibility for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^visible_shared_.+$".
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^seerr_add_missing_.+$".
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^seerr_instance_.+$".
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^seerr_add_existing_.+$".
    *
    * Override Radarr add_missing for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^radarr_add_missing_.+$".
    *
    * Override Radarr root_folder_path for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^radarr_folder_.+$".
    *
    * Override Radarr monitor_existing for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^radarr_monitor_existing_.+$".
    *
    * Override Radarr search for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^radarr_search_.+$".
    *
    * Override Radarr tag for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^radarr_tag_.+$".
    *
    * Override Radarr upgrade_existing for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^radarr_upgrade_existing_.+$".
    *
    * Override Sonarr add_missing for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^sonarr_add_missing_.+$".
    *
    * Override Sonarr root_folder_path for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^sonarr_folder_.+$".
    *
    * Override Sonarr monitor_existing for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^sonarr_monitor_existing_.+$".
    *
    * Override Sonarr search for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^sonarr_search_.+$".
    *
    * Override Sonarr tag for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^sonarr_tag_.+$".
    *
    * Override Sonarr upgrade_existing for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^sonarr_upgrade_existing_.+$".
    *
    * Override item_radarr_tag for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^item_radarr_tag_.+$".
    *
    * Override item_sonarr_tag for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^item_sonarr_tag_.+$".
    *
    * Override limit for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^limit_.+$".
    *
    * Override the mdblist_list URL for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^mdblist_list_.+$".
    *
    * Override the trakt_list URL for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^trakt_list_.+$".
    *
    * Override the imdb_list for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^imdb_list_.+$".
    *
    * Override the letterboxd_list URL for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^letterboxd_list_.+$".
    *
    * Override the Collection Order for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^collection_order_.+$".
    *
    * Override the Sync Mode for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^sync_mode_.+$".
    *
    * Override how far back the filter looks for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^in_the_last_.+$".
    *
    * Override the Smart Filter Sort for a specific collection by key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^sort_by_.+$".
    *
    * Overrides the TMDb Watch Provider used for the specified key.
    *
-   * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
    * via the `patternProperty` "^discover_with_.+$".
    */
   [k: string]:
     | boolean
-    | string
+    | (string & {})
     | number
     | Schedule
     | "standard"
@@ -987,10 +1534,10 @@ export interface TemplateVariables {
     | undefined;
 }
 /**
- * This interface was referenced by `TemplateVariables`'s JSON-Schema definition
+ * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
  * via the `patternProperty` "^seerr_overrides_.+$".
  *
- * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+ * This interface was referenced by `TemplateVariablesCollections`'s JSON-Schema definition
  * via the `patternProperty` "^seerr_overrides_.+$".
  */
 export interface SeerrOverrides {
@@ -1089,7 +1636,7 @@ export interface FilePathCollectionWithTemplateVariables {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables;
+  template_variables?: TemplateVariablesCollections;
 }
 export interface UrlPathCollectionWithTemplateVariables {
   url: string;
@@ -1103,7 +1650,7 @@ export interface UrlPathCollectionWithTemplateVariables {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables;
+  template_variables?: TemplateVariablesCollections;
 }
 export interface GitPathCollectionWithTemplateVariables {
   git: string;
@@ -1117,7 +1664,7 @@ export interface GitPathCollectionWithTemplateVariables {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables;
+  template_variables?: TemplateVariablesCollections;
 }
 export interface RepoPathCollectionWithTemplateVariables {
   repo: string;
@@ -1131,7 +1678,7 @@ export interface RepoPathCollectionWithTemplateVariables {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables;
+  template_variables?: TemplateVariablesCollections;
 }
 export interface LegacyDefaultOverlayPath {
   pmm:
@@ -1174,9 +1721,9 @@ export interface LegacyDefaultOverlayPath {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables1;
+  template_variables?: TemplateVariablesOverlays;
 }
-export interface TemplateVariables1 {
+export interface TemplateVariablesOverlays {
   addon_offset?: number;
   addon_position?: "left" | "top" | "bottom" | "right";
   back_align?: "left" | "right" | "center" | "top" | "bottom";
@@ -1576,99 +2123,169 @@ export interface TemplateVariables1 {
   rating3_addon_position?: string;
   rating3_extra?: string;
   rating3_style?: string;
+  [k: `country_${string}`]: string;
+  [k: `file_${string}`]: string;
+  [k: `git_${string}`]: string;
+  [k: `limit_${string}`]: number;
+  [k: `location_${string}`]:
+    | "world"
+    | "albania"
+    | "argentina"
+    | "armenia"
+    | "australia"
+    | "austria"
+    | "azerbaijan"
+    | "bahamas"
+    | "bahrain"
+    | "bangladesh"
+    | "belarus"
+    | "belgium"
+    | "belize"
+    | "benin"
+    | "bolivia"
+    | "bosnia_and_herzegovina"
+    | "botswana"
+    | "brazil"
+    | "bulgaria"
+    | "burkina_faso"
+    | "cambodia"
+    | "canada"
+    | "chile"
+    | "colombia"
+    | "costa_rica"
+    | "croatia"
+    | "cyprus"
+    | "czech_republic"
+    | "denmark"
+    | "dominican_republic"
+    | "ecuador"
+    | "egypt"
+    | "estonia"
+    | "finland"
+    | "france"
+    | "gabon"
+    | "germany"
+    | "ghana"
+    | "greece"
+    | "guatemala"
+    | "guinea_bissau"
+    | "haiti"
+    | "honduras"
+    | "hong_kong"
+    | "hungary"
+    | "iceland"
+    | "india"
+    | "indonesia"
+    | "ireland"
+    | "israel"
+    | "italy"
+    | "ivory_coast"
+    | "jamaica"
+    | "japan"
+    | "jordan"
+    | "kazakhstan"
+    | "kenya"
+    | "kuwait"
+    | "kyrgyzstan"
+    | "laos"
+    | "latvia"
+    | "lebanon"
+    | "lithuania"
+    | "luxembourg"
+    | "malaysia"
+    | "maldives"
+    | "mali"
+    | "malta"
+    | "mexico"
+    | "moldova"
+    | "mongolia"
+    | "montenegro"
+    | "morocco"
+    | "mozambique"
+    | "namibia"
+    | "netherlands"
+    | "new_zealand"
+    | "nicaragua"
+    | "niger"
+    | "nigeria"
+    | "north_macedonia"
+    | "norway"
+    | "oman"
+    | "pakistan"
+    | "panama"
+    | "papua_new_guinea"
+    | "paraguay"
+    | "peru"
+    | "philippines"
+    | "poland"
+    | "portugal"
+    | "qatar"
+    | "romania"
+    | "russia"
+    | "rwanda"
+    | "salvador"
+    | "saudi_arabia"
+    | "senegal"
+    | "serbia"
+    | "singapore"
+    | "slovakia"
+    | "slovenia"
+    | "south_africa"
+    | "south_korea"
+    | "spain"
+    | "sri_lanka"
+    | "sweden"
+    | "switzerland"
+    | "taiwan"
+    | "tajikistan"
+    | "tanzania"
+    | "thailand"
+    | "togo"
+    | "trinidad_and_tobago"
+    | "turkey"
+    | "turkmenistan"
+    | "uganda"
+    | "ukraine"
+    | "united_arab_emirates"
+    | "united_kingdom"
+    | "united_states"
+    | "uruguay"
+    | "uzbekistan"
+    | "venezuela"
+    | "vietnam"
+    | "zambia"
+    | "zimbabwe";
+  [k: `regex_${string}`]: string;
+  [k: `repo_${string}`]: string;
+  [k: `text_${string}`]: string;
+  [k: `time_window_${string}`]:
+    "today" | "yesterday" | "this_week" | "last_week" | "this_month" | "last_month" | "this_year" | "last_year";
+  [k: `url_${string}`]: string;
+  [k: `use_${string}`]: boolean | undefined;
+  [k: `weight_${string}`]: number;
+  [k: `font_color_${string}`]: string;
+  [k: `font_size_${string}`]: number;
+  [k: `font_style_${string}`]: "Any" | "Italic" | "Normal" | "Oblique";
+  [k: `horizontal_align_${string}`]: "left" | "center" | "right";
+  [k: `horizontal_offset_${string}`]: string | number;
+  [k: `vertical_align_${string}`]: "top" | "center" | "bottom";
+  [k: `vertical_offset_${string}`]: string | number;
+  [k: `stroke_color_${string}`]: string;
+  [k: `stroke_width_${string}`]: number;
+  [k: `back_align_${string}`]: "left" | "right" | "center" | "top" | "bottom";
+  [k: `back_color_${string}`]: string;
+  [k: `back_height_${string}`]: number;
+  [k: `back_line_color_${string}`]: string;
+  [k: `back_line_width_${string}`]: number;
+  [k: `back_padding_${string}`]: number;
+  [k: `back_radius_${string}`]: number;
+  [k: `back_width_${string}`]: number;
   /**
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^country_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^file_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^git_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^limit_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^location_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesOverlays`'s JSON-Schema definition
    * via the `patternProperty` "^rating\d+_(?!(font_|stroke_|horizontal_offset$|vertical_offset$)).*$".
    *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^regex_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^repo_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^text_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^time_window_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^url_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^use_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^weight_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesOverlays`'s JSON-Schema definition
    * via the `patternProperty` "^font_(?!size).*".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^font_color_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^font_size_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^font_style_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^horizontal_align_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^horizontal_offset_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^vertical_align_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^vertical_offset_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^stroke_color_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^stroke_width_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^back_align_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^back_color_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^back_height_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^back_line_color_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^back_line_width_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^back_padding_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^back_radius_.*$".
-   *
-   * This interface was referenced by `TemplateVariables1`'s JSON-Schema definition
-   * via the `patternProperty` "^back_width_.*$".
    */
   [k: string]: unknown;
 }
@@ -1713,7 +2330,7 @@ export interface KometaDefaultOverlayPath {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables1;
+  template_variables?: TemplateVariablesOverlays;
 }
 export interface FilePathOverlayWithTemplateVariables {
   file: string;
@@ -1727,7 +2344,7 @@ export interface FilePathOverlayWithTemplateVariables {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables1;
+  template_variables?: TemplateVariablesOverlays;
 }
 export interface UrlPathOverlayWithTemplateVariables {
   url: string;
@@ -1741,7 +2358,7 @@ export interface UrlPathOverlayWithTemplateVariables {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables1;
+  template_variables?: TemplateVariablesOverlays;
 }
 export interface GitPathOverlayWithTemplateVariables {
   git: string;
@@ -1755,7 +2372,7 @@ export interface GitPathOverlayWithTemplateVariables {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables1;
+  template_variables?: TemplateVariablesOverlays;
 }
 export interface RepoPathOverlayWithTemplateVariables {
   repo: string;
@@ -1769,7 +2386,7 @@ export interface RepoPathOverlayWithTemplateVariables {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables1;
+  template_variables?: TemplateVariablesOverlays;
 }
 export interface Operations1 {
   /**
@@ -1880,7 +2497,7 @@ export interface Operations1 {
         | string[]
       )[];
   mass_content_rating_update?:
-    | ((
+    | (
         | "mdb"
         | "mdb_commonsense"
         | "mdb_commonsense0"
@@ -1892,10 +2509,9 @@ export interface Operations1 {
         | "unlock"
         | "remove"
         | "reset"
-        | string
-      ) &
-        string)
-    | ((
+        | (string & {})
+      )
+    | (
         | "mdb"
         | "mdb_commonsense"
         | "mdb_commonsense0"
@@ -1907,11 +2523,10 @@ export interface Operations1 {
         | "unlock"
         | "remove"
         | "reset"
-        | string
-      ) &
-        string)[];
+        | (string & {})
+      )[];
   mass_original_title_update?:
-    | ((
+    | (
         | "anidb"
         | "anidb_official"
         | "mal"
@@ -1921,10 +2536,9 @@ export interface Operations1 {
         | "unlock"
         | "remove"
         | "reset"
-        | string
-      ) &
-        string)
-    | ((
+        | (string & {})
+      )
+    | (
         | "anidb"
         | "anidb_official"
         | "mal"
@@ -1934,9 +2548,8 @@ export interface Operations1 {
         | "unlock"
         | "remove"
         | "reset"
-        | string
-      ) &
-        string)[];
+        | (string & {})
+      )[];
   mass_studio_update?:
     | "anidb"
     | "mal"
@@ -1945,7 +2558,7 @@ export interface Operations1 {
     | "unlock"
     | "remove"
     | "reset"
-    | ("anidb" | "mal" | "tmdb" | "lock" | "unlock" | "remove" | "reset" | string)[];
+    | ("anidb" | "mal" | "tmdb" | "lock" | "unlock" | "remove" | "reset" | (string & {}))[];
   mass_originally_available_update?:
     | "tmdb"
     | "tmdb_premiere"
@@ -1964,7 +2577,7 @@ export interface Operations1 {
     | "unlock"
     | "remove"
     | "reset"
-    | string
+    | (string & {})
     | (
         | "tmdb"
         | "tmdb_premiere"
@@ -1983,7 +2596,7 @@ export interface Operations1 {
         | "unlock"
         | "remove"
         | "reset"
-        | string
+        | (string & {})
       )[];
   mass_added_at_update?:
     | "tmdb"
@@ -2003,7 +2616,7 @@ export interface Operations1 {
     | "unlock"
     | "remove"
     | "reset"
-    | string
+    | (string & {})
     | (
         | "tmdb"
         | "tmdb_premiere"
@@ -2022,7 +2635,7 @@ export interface Operations1 {
         | "unlock"
         | "remove"
         | "reset"
-        | string
+        | (string & {})
       )[];
   mass_audience_rating_update?:
     | number
@@ -2586,17 +3199,9 @@ export interface Operations1 {
     [k: string]: unknown;
   };
   genre_mapper?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^.*$".
-     */
     [k: string]: string | null;
   };
   content_rating_mapper?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^.*$".
-     */
     [k: string]: string | null;
   };
   metadata_backup?: {
@@ -2608,10 +3213,6 @@ export interface Operations1 {
   };
 }
 export interface MetadataMapping {
-  /**
-   * This interface was referenced by `MetadataMapping`'s JSON-Schema definition
-   * via the `patternProperty` "^.*$".
-   */
   [k: string]: string | number | null;
 }
 export interface Settings {
@@ -3041,7 +3642,7 @@ export interface Settings {
    * Set the default playlist sync_to_users.
    * To Sync a playlist to only yourself, leave playlist_sync_to_users blank/null. Therefore, leaving it blank, 'all', a list of users, or a comma-separated string of users is accepted
    */
-  playlist_sync_to_users?: "all" | [string, ...string[]] | string | null;
+  playlist_sync_to_users?: "all" | [string, ...string[]] | (string & {}) | null;
   /**
    * Set the default playlist exclude_users.
    * Provide a null value, a list of users, or a comma-separated string of users to be excluded in the playlist.
@@ -3073,7 +3674,7 @@ export interface Settings {
 /**
  * Describes the Plex server where this library is found.
  */
-export interface Plex {
+export interface PlexServerLib {
   /**
    * URL at which Kometa can connect to this plex server.  NOT app.plex.tv
    */
@@ -3107,47 +3708,7 @@ export interface Plex {
    */
   verify_ssl?: boolean | null;
 }
-export interface Radarr {
-  url?: string | null;
-  token?: string | null;
-  add_missing?: boolean;
-  add_existing?: boolean;
-  ignore_cache?: boolean;
-  upgrade_existing?: boolean;
-  search?: boolean;
-  root_folder_path?: string | null;
-  monitor?: boolean;
-  monitor_existing?: boolean;
-  quality_profile?: string | null;
-  availability?: "announced" | "cinemas" | "released" | "db";
-  tag?: string | null;
-  radarr_path?: string | null;
-  plex_path?: string | null;
-}
-export interface Sonarr {
-  url?: string | null;
-  token?: string | null;
-  add_missing?: boolean;
-  add_existing?: boolean;
-  ignore_cache?: boolean;
-  upgrade_existing?: boolean;
-  season_folder?: boolean;
-  search?: boolean;
-  cutoff_search?: boolean;
-  root_folder_path?: string | null;
-  monitor?: "all" | "future" | "missing" | "existing" | "pilot" | "first" | "latest" | "none";
-  /**
-   * Ensures all existing shows in collections match your monitor setting.
-   */
-  monitor_existing?: boolean;
-  quality_profile?: string | null;
-  language_profile?: string;
-  series_type?: "standard" | "daily" | "anime";
-  tag?: string | null;
-  sonarr_path?: string | null;
-  plex_path?: string | null;
-}
-export interface Seerr {
+export interface SeerrApiLib {
   url?: string;
   apikey?: string;
 }
@@ -3177,7 +3738,7 @@ export interface Tracearr {
   server_id?: string | null;
   url?: string | null;
 }
-export interface TemplateVariables2 {
+export interface TemplateVariablesLibrary {
   /**
    * Multiple styles are available for Separators, to match Plex's 'categories' feature.
    */
@@ -3223,7 +3784,7 @@ export interface TemplateVariables2 {
  * Describes the primary Plex server to which Kometa can connect.
  * This attribute is REQUIRED.  It can be overridden at the library level.
  */
-export interface Plex1 {
+export interface PlexServer {
   /**
    * URL at which Kometa can connect to your plex server. NOT app.plex.tv
    */
@@ -3959,51 +4520,9 @@ export interface Anidb {
    */
   enable_mature?: boolean;
 }
-export interface Sonarr1 {
-  url?: string | null;
-  token?: string | null;
-  add_missing?: boolean;
-  add_existing?: boolean;
-  ignore_cache?: boolean;
-  upgrade_existing?: boolean;
-  season_folder?: boolean;
-  search?: boolean;
-  cutoff_search?: boolean;
-  root_folder_path?: string | null;
-  monitor?: "all" | "future" | "missing" | "existing" | "pilot" | "first" | "latest" | "none";
-  /**
-   * Ensures all existing shows in collections match your monitor setting.
-   * Use the sonarr_monitor_existing Sonarr Setting in the collection definition to match the monitor setting per collection.
-   */
-  monitor_existing?: boolean;
-  quality_profile?: string | null;
-  language_profile?: string;
-  series_type?: "standard" | "daily" | "anime";
-  tag?: string | null;
-  cutoff?: string;
-  plex_path?: string | null;
-  sonarr_path?: string | null;
-}
-export interface Seerr1 {
+export interface SeerrApi {
   url: string;
   apikey: string;
-}
-export interface Radarr1 {
-  url?: string | null;
-  token?: string | null;
-  add_missing?: boolean;
-  add_existing?: boolean;
-  ignore_cache?: boolean;
-  upgrade_existing?: boolean;
-  search?: boolean;
-  root_folder_path?: string | null;
-  monitor?: boolean;
-  monitor_existing?: boolean;
-  quality_profile?: string | null;
-  availability?: "announced" | "cinemas" | "released" | "db";
-  tag?: string | null;
-  radarr_path?: string | null;
-  plex_path?: string | null;
 }
 export interface Lastfm {
   apikey?: string | null;
@@ -4063,12 +4582,12 @@ export interface LegacyDefaultPlaylistPath {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables3;
+  template_variables?: TemplateVariablesPlaylists;
 }
 /**
  * Template variables for playlist defaults files.
  */
-export interface TemplateVariables3 {
+export interface TemplateVariablesPlaylists {
   /**
    * Image style used by defaults that support multiple poster styles.
    */
@@ -4143,94 +4662,143 @@ export interface TemplateVariables3 {
   /**
    * Disable a specific playlist by key.
    *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^use_.+$".
-   *
+   */
+  [k: `use_${string}`]: boolean;
+  /**
    * Override the name of a specific playlist by key.
    *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^name_.+$".
-   *
+   */
+  [k: `name_${string}`]: string;
+  /**
    * Override the summary of a specific playlist by key.
    *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^summary_.+$".
-   *
+   */
+  [k: `summary_${string}`]: string;
+  /**
    * Set the schedule for a specific playlist by key.
    *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^schedule_.+$".
-   *
+   */
+  [k: `schedule_${string}`]: string;
+  /**
    * Override the poster URL for a specific playlist by key.
    *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^url_poster_.+$".
-   *
+   */
+  [k: `url_poster_${string}`]: string;
+  /**
    * Override the poster filepath for a specific playlist by key.
    *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^file_poster_.+$".
-   *
+   */
+  [k: `file_poster_${string}`]: string;
+  /**
    * Override limit for a specific playlist by key.
    *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^limit_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `limit_${string}`]: number;
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^delete_playlist_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `delete_playlist_${string}`]: boolean;
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^exclude_user_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `exclude_user_${string}`]: string | unknown[];
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^exclude_users_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `exclude_users_${string}`]: string | unknown[];
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^imdb_list_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `imdb_list_${string}`]: unknown;
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^item_radarr_tag_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `item_radarr_tag_${string}`]: string | unknown[];
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^item_sonarr_tag_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `item_sonarr_tag_${string}`]: string | unknown[];
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^mdblist_list_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `mdblist_list_${string}`]: unknown;
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^seerr_add_missing_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `seerr_add_missing_${string}`]: boolean;
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^seerr_instance_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `seerr_instance_${string}`]: "standard" | "4k" | "both";
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^seerr_add_existing_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `seerr_add_existing_${string}`]: boolean;
+  [k: `seerr_overrides_${string}`]: SeerrOverrides;
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^radarr_add_missing_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `radarr_add_missing_${string}`]: boolean;
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^radarr_folder_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `radarr_folder_${string}`]: string;
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^radarr_tag_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `radarr_tag_${string}`]: string | unknown[];
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^sonarr_add_missing_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `sonarr_add_missing_${string}`]: boolean;
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^sonarr_folder_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `sonarr_folder_${string}`]: string;
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^sonarr_tag_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `sonarr_tag_${string}`]: string | unknown[];
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^sync_to_users_.+$".
-   *
-   * This interface was referenced by `TemplateVariables3`'s JSON-Schema definition
+   */
+  [k: `sync_to_users_${string}`]: string | unknown[];
+  /**
+   * This interface was referenced by `TemplateVariablesPlaylists`'s JSON-Schema definition
    * via the `patternProperty` "^trakt_list_.+$".
    */
-  [k: string]: unknown;
+  [k: `trakt_list_${string}`]: unknown;
 }
 export interface KometaDefaultPlaylistPath {
   default: "playlist";
@@ -4244,7 +4812,7 @@ export interface KometaDefaultPlaylistPath {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables3;
+  template_variables?: TemplateVariablesPlaylists;
 }
 export interface FilePathPlaylistWithTemplateVariables {
   file: string;
@@ -4258,7 +4826,7 @@ export interface FilePathPlaylistWithTemplateVariables {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables3;
+  template_variables?: TemplateVariablesPlaylists;
 }
 export interface UrlPathPlaylistWithTemplateVariables {
   url: string;
@@ -4272,7 +4840,7 @@ export interface UrlPathPlaylistWithTemplateVariables {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables3;
+  template_variables?: TemplateVariablesPlaylists;
 }
 export interface GitPathPlaylistWithTemplateVariables {
   git: string;
@@ -4286,7 +4854,7 @@ export interface GitPathPlaylistWithTemplateVariables {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables3;
+  template_variables?: TemplateVariablesPlaylists;
 }
 export interface RepoPathPlaylistWithTemplateVariables {
   repo: string;
@@ -4300,7 +4868,7 @@ export interface RepoPathPlaylistWithTemplateVariables {
       }
     | string
     | string[];
-  template_variables?: TemplateVariables3;
+  template_variables?: TemplateVariablesPlaylists;
 }
 export interface Simkl {
   /**
