@@ -778,12 +778,10 @@ data:
   library_api.py: |
     """Searches over the document, inventory, model and bookmark apps.
 
-    The only write is saving a bookmark. Paperless is limited twice: its token
-    belongs to a user who can only view, and every document returned carries the
-    `Hermes` tag, checked here because Paperless ignores filters it doesn't know.
+    The only write is saving a bookmark. Recheck ownership and exclusions on
+    every read, even between Paperless permission updates.
     """
 
-    import html
     import ipaddress
     import re
     import socket
@@ -800,8 +798,8 @@ data:
     MANYFOLD_TYPE = "application/vnd.manyfold.v0+json"
     LINKWARDEN = "http://bookmarks.bookmarks.svc.cluster.local:3000/api/v1"
 
-    PAPERLESS_TAG = "Hermes"
-    EXCERPT_CHARS = 4000
+    PAPERLESS_OWNER = 2  # bschafer
+    EXCERPT_CHARS = 1200
     # Linkwarden fetches what it saves, from inside the cluster.
     PRIVATE_SUFFIXES = (
         ".localhost",
@@ -866,38 +864,42 @@ data:
         return request(f"{PAPERLESS}/{path}/?{urlencode(params)}", headers=headers)
 
 
-    def _paperless_tag():
-        tags = _paperless("tags", {"name__iexact": PAPERLESS_TAG})["results"]
-        if len(tags) != 1 or tags[0].get("name") != PAPERLESS_TAG:
-            raise ApiError(503, f"Paperless needs exactly one tag named {PAPERLESS_TAG} that the token's user can view")
-        # Any other matching algorithm lets Paperless put the tag on documents itself.
-        if tags[0]["matching_algorithm"] != 0:
-            raise ApiError(503, f"Set the matching algorithm of the Paperless tag {PAPERLESS_TAG} to None")
+    def _private_tag():
+        tags = _paperless("tags", {"name__iexact": "Private"})["results"]
+        if len(tags) != 1 or tags[0]["name"].casefold() != "private" or tags[0]["owner"] != PAPERLESS_OWNER:
+            raise ApiError(503, "Paperless needs the owner's Private tag visible to Hermes")
         return tags[0]["id"]
 
 
-    def _paperless_documents(tag, params):
-        result = _paperless("documents", {"tags__id__all": tag, **params})
-        return [doc for doc in result["results"] if tag in doc["tags"]], bool(result.get("next"))
+    def _paperless_documents(private, params):
+        result = _paperless("documents", {"owner__id": PAPERLESS_OWNER, "tags__id__none": private, **params})
+        visible = [doc for doc in result["results"]
+                   if doc.get("owner") == PAPERLESS_OWNER and private not in doc["tags"]]
+        return visible, bool(result.get("next"))
+
+
+    def _document_info(doc):
+        return {"id": doc["id"], "title": doc["title"], "created": doc.get("created"),
+                "url": f"https://paperless.cmdcentral.xyz/documents/{doc['id']}/details"}
 
 
     def paperless_search(args):
         query, limit = _search_args(args)
-        documents, more = _paperless_documents(
-            _paperless_tag(), {"text": query, "page_size": limit, "fields": "id,title,created,tags"}
-        )
-        found = []
-        for doc in documents:
-            highlight = (doc.get("__search_hit__") or {}).get("highlights") or ""
-            found.append(
-                {
-                    "id": doc["id"],
-                    "title": doc["title"],
-                    "created": doc.get("created"),
-                    "snippet": _clip(html.unescape(re.sub(r"<[^>]*>", "", highlight))),
-                }
-            )
-        return {"documents": found, "more": more}
+        # The web worker's full-text index can lag behind permission changes.
+        # Search the live rows, ranking title matches before OCR matches.
+        private = _private_tag()
+        found = {}
+        more = False
+        for field in ("title__icontains", "content__icontains"):
+            documents, next_page = _paperless_documents(private, {
+                field: query, "page_size": limit + 1, "fields": "id,title,created,owner,tags"
+            })
+            for doc in documents:
+                found[doc["id"]] = _document_info(doc)
+            more |= next_page
+            if len(found) > limit:
+                break
+        return {"documents": list(found.values())[:limit], "more": more or len(found) > limit}
 
 
     def paperless_excerpt(args):
@@ -905,17 +907,16 @@ data:
         document_id = _int(args["id"], "id")
         offset = _int(args.get("offset", 0), "offset", 0, 10_000_000)
         documents, _ = _paperless_documents(
-            _paperless_tag(), {"id__in": document_id, "fields": "id,title,created,tags,content"}
+            _private_tag(),
+            {"id__in": document_id, "fields": "id,title,created,owner,tags,content"}
         )
         doc = next((doc for doc in documents if doc["id"] == document_id), None)
         if doc is None:
-            raise ApiError(404, f"No document with that id is tagged {PAPERLESS_TAG} and visible")
+            raise ApiError(404, "No visible document with that id")
         content = doc.get("content") or ""
         end = offset + EXCERPT_CHARS
         return {
-            "id": document_id,
-            "title": doc["title"],
-            "created": doc.get("created"),
+            **_document_info(doc),
             "excerpt": content[offset:end],
             "next_offset": end if end < len(content) else None,
             "length": len(content),

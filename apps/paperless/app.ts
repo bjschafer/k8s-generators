@@ -1,7 +1,8 @@
-import { App, Chart, Duration, Size } from "cdk8s";
+import { App, Chart, Cron, Duration, Size } from "cdk8s";
 import {
   ConfigMap,
   Cpu,
+  CronJob,
   EnvFrom,
   EnvValue,
   PersistentVolumeAccessMode,
@@ -12,6 +13,8 @@ import {
   ServiceType,
   Volume,
 } from "cdk8s-plus-34";
+import { readFileSync } from "fs";
+import { join } from "path";
 import {
   ExternalSecret,
   ExternalSecretSpecDataFromSourceRefGeneratorRefKind,
@@ -27,6 +30,7 @@ import {
   NONROOT_SECURITY_CONTEXT,
   NONROOT_SECURITY_CONTEXT_UID,
   RELOADER_ENABLED,
+  TZ,
 } from "../../lib/consts";
 import { NewKustomize } from "../../lib/kustomize";
 import { OpenBaoSecret } from "../../lib/secrets";
@@ -301,11 +305,53 @@ class Paperless extends Chart {
     const dbCredsSecret = paperlessDbCreds.secret;
     const oidcSecret = paperlessOidc.secret;
 
+    const image = "ghcr.io/paperless-ngx/paperless-ngx:latest";
+    // Paperless workflows can't filter on owner. Keep permission changes in
+    // Paperless, not in the read-only gateway, which checks each result too.
+    new CronJob(this, "hermes-access", {
+      metadata: { name: "hermes-access", namespace },
+      schedule: Cron.schedule({ minute: "*/5" }),
+      timeZone: TZ,
+      activeDeadline: Duration.minutes(2),
+      containers: [
+        {
+          name: "permissions",
+          image,
+          securityContext: NONROOT_SECURITY_CONTEXT_UID(1000, 1000),
+          command: [
+            "python3",
+            "manage.py",
+            "shell",
+            "-c",
+            readFileSync(join(__dirname, "hermes.py"), "utf8"),
+          ],
+          envFrom: [
+            new EnvFrom(undefined, undefined, dbCredsSecret),
+            new EnvFrom(undefined, undefined, paperlessSecretKey),
+          ],
+          envVariables: {
+            PAPERLESS_DBHOST: EnvValue.fromValue("prod.postgres.svc.cluster.local"),
+            PAPERLESS_DBNAME: EnvValue.fromValue(namespace),
+            PAPERLESS_DBUSER: EnvValue.fromValue(namespace),
+            PAPERLESS_DATA_DIR: EnvValue.fromValue("/tmp"),
+            VALKEY_PASSWORD: valkey.passwordEnv,
+            PAPERLESS_REDIS: EnvValue.fromValue(
+              `redis://:$(VALKEY_PASSWORD)@${valkey.Service.name}:6379`,
+            ),
+          },
+          resources: {
+            cpu: { request: Cpu.millis(50) },
+            memory: { request: Size.mebibytes(192), limit: Size.mebibytes(512) },
+          },
+        },
+      ],
+    });
+
     // Main Paperless deployment
     const paperless = new AppPlus(app, "paperless-web", {
       name: "paperless",
       namespace: namespace,
-      image: "ghcr.io/paperless-ngx/paperless-ngx:latest",
+      image,
       labels: {
         app: "paperless",
         component: "web",

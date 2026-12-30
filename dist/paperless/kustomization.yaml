@@ -1,5 +1,6 @@
 resources:
   - ConfigMap.paperless-web-config.yaml
+  - CronJob.hermes-access.yaml
   - Deployment.ftpserver.yaml
   - Deployment.gotenberg.yaml
   - Deployment.paperless.yaml

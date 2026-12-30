@@ -1,0 +1,110 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hermes-access
+  namespace: paperless
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 120
+      template:
+        metadata:
+          labels:
+            cdk8s.io/metadata.addr: paperless-hermes-access-c8c16beb
+        spec:
+          automountServiceAccountToken: false
+          containers:
+            - command:
+                - python3
+                - manage.py
+                - shell
+                - -c
+                - |
+                  """Run in Paperless's Django shell. Only manage Hermes' direct document reads."""
+                  from django.contrib.auth import get_user_model
+                  from django.contrib.auth.models import Permission
+                  from django.db import transaction
+                  from documents.models import Document, Tag
+                  from documents.tasks import index_document
+                  from guardian.models import UserObjectPermission
+
+                  with transaction.atomic():
+                      users = get_user_model().objects
+                      reader = users.get(username='hermes', is_active=True, is_superuser=False)
+                      owner = users.get(username='bschafer')
+                      permission = Permission.objects.get(content_type__app_label='documents', codename='view_document')
+                      grants = UserObjectPermission.objects.filter(user=reader, permission=permission)
+                      current = set(grants.values_list('object_pk', flat=True))
+                      private = Tag.objects.filter(owner=owner, name__iexact='Private')
+                      wanted = set()
+                      if private.count() == 1 and reader.has_perm('documents.view_tag', private.get()):
+                          docs = Document.objects.filter(owner=owner).exclude(tags__in=private)
+                          wanted = {str(pk) for pk in docs.values_list('pk', flat=True)}
+                      grants.filter(object_pk__in=current - wanted).delete()
+                      UserObjectPermission.objects.bulk_create([
+                          UserObjectPermission(user=reader, permission=permission, content_type_id=permission.content_type_id, object_pk=pk)
+                          for pk in wanted - current
+                      ], ignore_conflicts=True)
+                  print(f'Granted {len(wanted - current)}, revoked {len(current - wanted)}')
+
+                  # The full-text index stores viewer IDs. Only the web worker has its volume.
+                  for pk in current ^ wanted:
+                      index_document.delay(int(pk))
+              env:
+                - name: PAPERLESS_DBHOST
+                  value: prod.postgres.svc.cluster.local
+                - name: PAPERLESS_DBNAME
+                  value: paperless
+                - name: PAPERLESS_DBUSER
+                  value: paperless
+                - name: PAPERLESS_DATA_DIR
+                  value: /tmp
+                - name: VALKEY_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: VALKEY_PASSWORD
+                      name: broker-valkey-auth
+                - name: PAPERLESS_REDIS
+                  value: redis://:$(VALKEY_PASSWORD)@broker-valkey-master:6379
+              envFrom:
+                - secretRef:
+                    name: paperless-db-creds
+                - secretRef:
+                    name: paperless-secret-key
+              image: ghcr.io/paperless-ngx/paperless-ngx:latest
+              imagePullPolicy: Always
+              name: permissions
+              resources:
+                limits:
+                  memory: 512Mi
+                requests:
+                  cpu: 50m
+                  memory: 192Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                privileged: false
+                readOnlyRootFilesystem: false
+                runAsGroup: 1000
+                runAsNonRoot: true
+                runAsUser: 1000
+                seccompProfile:
+                  type: RuntimeDefault
+          dnsPolicy: ClusterFirst
+          hostNetwork: false
+          restartPolicy: Never
+          securityContext:
+            fsGroupChangePolicy: Always
+            runAsNonRoot: true
+          setHostnameAsFQDN: false
+          shareProcessNamespace: false
+          terminationGracePeriodSeconds: 30
+  schedule: "*/5 * * * *"
+  startingDeadlineSeconds: 10
+  successfulJobsHistoryLimit: 3
+  suspend: false
+  timeZone: America/Chicago

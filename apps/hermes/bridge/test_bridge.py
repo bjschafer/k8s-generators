@@ -91,14 +91,27 @@ class Bridge(unittest.TestCase):
             send.assert_not_called()
             self.assertEqual(watches.watch_list({})['watches'][0]['status'], 'done')
 
-    def test_exclude_unshared_documents_even_if_api_ignores_filter(self):
-        with patch.object(library_api, '_paperless', side_effect=[
-            {'results':[{'id':1, 'name':'Hermes', 'matching_algorithm':0}]},
-            {'results':[{'id':2, 'tags':[], 'content':'private'}]},
-        ]):
+    def test_exclusions_hold_even_if_paperless_ignores_filters(self):
+        owner = library_api.PAPERLESS_OWNER
+        tags = {'results': [{'id': 7, 'name': 'Private', 'owner': owner}]}
+        docs = {'results': [
+            dict(id=1, owner=owner, tags=[], title='Receipt', content='Visible'),
+            dict(id=2, owner=owner, tags=[4, 7], title='Secret'),
+            dict(id=3, owner=owner + 1, tags=[], title='Other'),
+            dict(id=4, owner=None, tags=[], title='Unowned'),
+        ]}
+        with patch.object(library_api, '_paperless', side_effect=[tags, docs, docs] + [tags, docs] * 4):
+            hits = library_api.paperless_search({'query': 'receipt'})['documents']
+            self.assertEqual([hit['id'] for hit in hits], [1])
+            self.assertEqual(library_api.paperless_excerpt({'id': 1})['excerpt'], 'Visible')
+            for pk in (2, 3, 4):
+                with self.assertRaises(ApiError) as raised:
+                    library_api.paperless_excerpt({'id': pk})
+                self.assertEqual(raised.exception.status, 404)
+        with patch.object(library_api, '_paperless', return_value={'results': []}):
             with self.assertRaises(ApiError) as raised:
-                server.dispatch('/do/paperless_excerpt', b'{"id":2}')
-            self.assertEqual(raised.exception.status, 404)
+                library_api.paperless_search({'query': 'receipt'})
+            self.assertEqual(raised.exception.status, 503)
 
     def test_vault_scope_and_append_only_capture(self):
         spec = importlib.util.spec_from_file_location('vault', Path(__file__).parents[1] / 'obsidian/server.py')
