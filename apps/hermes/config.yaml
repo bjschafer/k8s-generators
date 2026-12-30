@@ -5,6 +5,9 @@ model:
   provider: workers-ai
   base_url: http://gateway:8081/v1
   default: "@cf/deepseek-ai/deepseek-v4.1-flash-1214"
+  # Lets the model see images itself. Otherwise Hermes asks for a written
+  # description in a separate call, which took from 30 seconds to a timeout.
+  supports_vision: true
 
 providers:
   workers-ai:

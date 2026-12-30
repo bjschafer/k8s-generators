@@ -36,6 +36,9 @@ data:
       provider: workers-ai
       base_url: http://gateway:8081/v1
       default: "@cf/deepseek-ai/deepseek-v4.1-flash-1214"
+      # Lets the model see images itself. Otherwise Hermes asks for a written
+      # description in a separate call, which took from 30 seconds to a timeout.
+      supports_vision: true
 
     providers:
       workers-ai:
@@ -247,10 +250,10 @@ data:
 
       A connection error usually just means the printer is switched off.
 
-      Trident has a camera. To look at it, save a still and open the file with `vision_analyze`; add `MEDIA:/tmp/trident.jpg` to the reply to send him the picture:
+      Trident has a camera, mounted upside down. To look at it, save a flipped still and open the file with `vision_analyze`; add `MEDIA:/opt/data/cache/scratch/trident.jpg` to the reply to send him the picture:
 
       ```sh
-      curl -sS --fail "$HOMELAB/trident/camera" -o /tmp/trident.jpg
+      curl -sS --fail "$HOMELAB/trident/camera" | ffmpeg -y -loglevel error -i - -vf hflip,vflip /opt/data/cache/scratch/trident.jpg
       ```
 
       Say what's actually visible. If the print isn't in frame or the image is too blurry to judge, say that instead of guessing.
