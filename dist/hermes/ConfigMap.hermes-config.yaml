@@ -147,6 +147,10 @@ data:
     memory:
       provider: hindsight
 
+    # Deletes ended sessions idle for 90 days (the default) and vacuums state.db.
+    sessions:
+      auto_prune: true
+
     timezone: America/Chicago
 
     security:
