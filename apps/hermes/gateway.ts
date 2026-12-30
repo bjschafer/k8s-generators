@@ -26,7 +26,7 @@ import { GeneratedSecret, OpenBaoSecret } from "../../lib/secrets";
 import { StorageClass } from "../../lib/volume";
 
 // renovate: datasource=docker depName=python
-const bridgeVersion = "3.14-slim";
+const bridgeVersion = "3.15-slim";
 
 export const GATEWAY_IMAGE = "docker.io/library/caddy";
 export const GATEWAY_NAME = "gateway";
