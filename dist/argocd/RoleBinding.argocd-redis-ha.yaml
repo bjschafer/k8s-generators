@@ -3,7 +3,7 @@ kind: RoleBinding
 metadata:
   labels:
     app: redis-ha
-    chart: redis-ha-4.38.0
+    chart: redis-ha-4.48.0
     heritage: Helm
     release: argocd
   name: argocd-redis-ha

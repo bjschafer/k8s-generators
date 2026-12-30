@@ -3,7 +3,7 @@ kind: Role
 metadata:
   labels:
     app: redis-ha
-    chart: redis-ha-4.38.0
+    chart: redis-ha-4.48.0
     component: haproxy
     heritage: Helm
     release: argocd
@@ -14,5 +14,11 @@ rules:
       - ""
     resources:
       - endpoints
+    verbs:
+      - get
+  - apiGroups:
+      - discovery.k8s.io
+    resources:
+      - endpointslices
     verbs:
       - get

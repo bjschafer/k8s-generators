@@ -3,7 +3,7 @@ kind: ConfigMap
 metadata:
   labels:
     app: argocd-redis-ha
-    chart: redis-ha-4.38.0
+    chart: redis-ha-4.48.0
     heritage: Helm
     release: argocd
   name: argocd-redis-ha-health-configmap
@@ -71,3 +71,30 @@ data:
       exit 1
     fi
     echo "response=$response"
+  sentinel_prestop.sh: |
+    redis_role() {
+      redis-cli \
+        -a "${AUTH}" --no-auth-warning \
+        -h localhost \
+        -p 6379 \
+        role 2>/dev/null | head -n 1
+    }
+    # The redis container's preStop hook asks this sentinel to fail over.
+    # Kubernetes stops both containers at once, so keep this sentinel running
+    # until the local redis is no longer master. A replica watches for 10s
+    # whether it gets promoted anyway, so stay up at least that long.
+    waited=0
+    was_master=0
+    while [ "$waited" -lt 40 ]; do
+      if [ "$(redis_role)" = "master" ]; then
+        was_master=1
+      elif [ "$waited" -ge 12 ]; then
+        break
+      fi
+      sleep 1
+      waited=$((waited + 1))
+    done
+    if [ "$was_master" -eq 1 ]; then
+      # Give this sentinel time to publish the new configuration.
+      sleep 5
+    fi

@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   labels:
     app: redis-ha
-    chart: redis-ha-4.38.0
+    chart: redis-ha-4.48.0
     component: haproxy
     heritage: Helm
     release: argocd
@@ -50,7 +50,7 @@ spec:
                 secretKeyRef:
                   key: auth
                   name: argocd-redis
-          image: ecr-public.aws.com/docker/library/haproxy:3.3.10-alpine
+          image: ecr-public.aws.com/docker/library/haproxy:3.5.0-alpine
           imagePullPolicy: IfNotPresent
           lifecycle: {}
           livenessProbe:
@@ -98,7 +98,7 @@ spec:
             - /readonly/haproxy_init.sh
           command:
             - sh
-          image: ecr-public.aws.com/docker/library/haproxy:3.3.10-alpine
+          image: ecr-public.aws.com/docker/library/haproxy:3.5.0-alpine
           imagePullPolicy: IfNotPresent
           name: config-init
           resources: {}

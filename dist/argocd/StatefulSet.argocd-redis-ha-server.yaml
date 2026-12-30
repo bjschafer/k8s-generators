@@ -4,7 +4,7 @@ metadata:
   labels:
     app: redis-ha
     argocd-redis-ha: replica
-    chart: redis-ha-4.38.0
+    chart: redis-ha-4.48.0
     heritage: Helm
     release: argocd
   name: argocd-redis-ha-server
@@ -20,7 +20,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/init-config: c9231078e3de2e9473bedd617561152a0a6ef998e1f18c37ea06994c52ca6382
+        checksum/init-config: 1626276ec8c05d9e1cc58d7ec5ae37403c2835b890994655fb30b8500b479959
       labels:
         app: redis-ha
         argocd-redis-ha: replica
@@ -40,7 +40,8 @@ spec:
         - args:
             - /data/conf/redis.conf
           command:
-            - redis-server
+            - sh
+            - /readonly-config/redis-start.sh
           env:
             - name: AUTH
               valueFrom:
@@ -135,6 +136,11 @@ spec:
                   - /bin/sh
                   - -c
                   - sleep 30; redis-cli -p 26379 sentinel reset argocd
+            preStop:
+              exec:
+                command:
+                  - /bin/sh
+                  - /health/sentinel_prestop.sh
           livenessProbe:
             exec:
               command:
@@ -204,6 +210,14 @@ spec:
               value: 40000915ab58c3fa8fd888fb8b24711944e6cbb4
             - name: SENTINEL_ID_2
               value: 2bbec7894d954a8af3bb54d13eaec53cb024e2ca
+            - name: MAX_STALE_MASTER_FAILURES
+              value: "3"
+            - name: MASTERLESS_CONFIRMATIONS
+              value: "5"
+            - name: MASTERLESS_CONFIRM_INTERVAL
+              value: "5"
+            - name: PROMOTE_SCAN_ATTEMPTS
+              value: "6"
             - name: AUTH
               valueFrom:
                 secretKeyRef:
@@ -267,6 +281,8 @@ spec:
               value: 40000915ab58c3fa8fd888fb8b24711944e6cbb4
             - name: SENTINEL_ID_2
               value: 2bbec7894d954a8af3bb54d13eaec53cb024e2ca
+            - name: MASTERLESS_WAIT_ROUNDS
+              value: "12"
             - name: AUTH
               valueFrom:
                 secretKeyRef:
