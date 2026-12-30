@@ -1,3 +1,3 @@
 kustomize:
   images:
-  - ghcr.io/bjschafer/print-dis:main@sha256:a7d56cf541f284ddeb28200b89b8c52eafd8cea73356b20e92fc9d681dddfe30
+  - ghcr.io/bjschafer/print-dis:main@sha256:a05c3f9861d1fb1576762c50d753b91f5019a7d1bc2179c2f642fb3a484d4d60
