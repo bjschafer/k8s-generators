@@ -123,6 +123,9 @@ spec:
             - mountPath: /opt/data/skills/homelab/SKILL.md
               name: configmap-hermes-config
               subPath: homelab-skill.md
+            - mountPath: /opt/data/skills/printing/SKILL.md
+              name: configmap-hermes-config
+              subPath: printing-skill.md
             - mountPath: /opt/homelab/kubeconfig
               name: configmap-hermes-config
               subPath: kubeconfig

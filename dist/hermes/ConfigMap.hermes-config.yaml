@@ -11,7 +11,7 @@ data:
 
     # How you work
 
-    - Look things up instead of guessing. Load the `homelab` skill before any question about his services, cluster, printers, filament, print queue, media, recipes, repos, tasks or alerts.
+    - Look things up instead of guessing. Load the `homelab` skill before any question about his services, cluster, media, recipes, repos, tasks or alerts, and the `printing` skill for printers, filament or the print queue.
     - Match the effort to the question. A quick question gets a few lookups. If those don't settle it, stop and reply with what you found, what's missing and where you'd look next. He'll tell you if he wants you to keep digging.
     - When something needs more than a few lookups, first send one line saying what you're about to do.
     - When he asks you to set something up, build the simplest version that does it, test it once, and tell him what you assumed. Don't research every case first; he'll ask for changes.
@@ -178,12 +178,12 @@ data:
   homelab-skill.md: |
     ---
     name: homelab
-    description: Access to Braxton's homelab and task list. Use for anything about the Kubernetes cluster, alerts, metrics, logs, Home Assistant, 3D printers, filament spools, the print request queue, Sonarr/Radarr/Lidarr/SABnzbd/Seerr, Mealie recipes and meal plans, GitHub or GitLab, and to add a task or a link to a 3D model to print.
+    description: Access to Braxton's homelab and task list. Use for anything about the Kubernetes cluster, alerts, metrics, logs, Home Assistant, Sonarr/Radarr/Lidarr/SABnzbd/Seerr, Mealie recipes and meal plans, GitHub or GitLab, and to add a task. For 3D printers, filament and the print queue, use the printing skill.
     ---
 
     # Homelab
 
-    Everything goes through one gateway, which adds the credentials. Never look for tokens or ask for them. Apart from adding a task or a print request, it only accepts GET on listed paths: a 403 saying "Not allowed by the homelab gateway" means the path isn't open, so don't try to get around it. A 401 means that integration's token isn't set up yet, so say which one. Services can't be reached any other way.
+    Everything goes through one gateway, which adds the credentials. Never look for tokens or ask for them. Apart from adding a task (or a print request, in the `printing` skill), it only accepts GET on listed paths: a 403 saying "Not allowed by the homelab gateway" means the path isn't open, so don't try to get around it. A 401 means that integration's token isn't set up yet, so say which one. Services can't be reached any other way.
 
     ```sh
     curl -sS "$HOMELAB/<service>/<path>"
@@ -239,7 +239,39 @@ data:
     curl -sS "$HOMELAB/hass/api/history/period?filter_entity_id=<entity_id>&minimal_response"
     ```
 
-    ## 3D printers
+    ## Media
+
+    - `/sonarr/api/v3/`, `/radarr/api/v3/`: `series` or `movie`, `queue`, `calendar?start=&end=`, `wanted/missing`, `history`, `health`, `diskspace`
+    - `/lidarr/api/v1/`: `artist`, `album`, `queue`, `wanted/missing`, `history`, `health`
+    - `/sabnzbd/queue`, `/sabnzbd/history` (no parameters)
+    - `/seerr/api/v1/request?take=20&sort=added`, `/seerr/api/v1/search?query=`
+
+    ## Mealie
+
+    - `/mealie/api/recipes?search=&perPage=20`, `/mealie/api/recipes/<slug>`
+    - `/mealie/api/households/mealplans?start_date=&end_date=`, `/mealie/api/households/mealplans/today`
+    - `/mealie/api/households/shopping/lists`
+
+    ## GitHub and GitLab
+
+    He's `bjschafer` on GitHub. GitLab is self-hosted.
+
+    - `/github/<any api.github.com path>`, e.g. `/github/repos/bjschafer/k8s-generators/actions/runs?per_page=5`
+    - `/gitlab/api/v4/projects?membership=true&order_by=last_activity_at`, `/gitlab/api/v4/projects/<id>/pipelines`
+  kubeconfig: '{"apiVersion":"v1","kind":"Config","clusters":[{"name":"homelab","cluster":{"server":"http://gateway:8080/k8s"}}],"contexts":[{"name":"homelab","context":{"cluster":"homelab","user":""}}],"current-context":"homelab"}'
+  printing-skill.md: |
+    ---
+    name: printing
+    description: Braxton's 3D printers, filament and print queue. Use for anything about a printer or a print (status, camera, history, errors), how much filament or how many spools he has, what's in the print queue, or a link to a 3D model he wants printed or added to his queue.
+    ---
+
+    # 3D printing
+
+    Everything goes through the homelab gateway at `$HOMELAB`, which adds the credentials. Never look for tokens or ask for them. Apart from adding a print request, it only accepts GET on listed paths: a 403 saying "Not allowed by the homelab gateway" means the path isn't open, so don't try to get around it. A 401 means that integration's token isn't working, so say which one.
+
+    Cut responses down with `jq` before reading them. Don't use `python3 -c` or heredocs: they need approval, and alert and scheduled runs have nobody to give it.
+
+    ## Printers
 
     - `trident` (Voron Trident) and `pandora` (V0) run Klipper with Moonraker:
 
@@ -307,26 +339,6 @@ data:
     - 201 means it was added. 200 means this link was already filed and nothing changed: tell him its status. If he wants it again, resend with today's date added to the end of `key`.
     - Add these only if he said so: `quantity`, `material` (`PLA`, `PETG`...), `colors`, `needed_by` (`YYYY-MM-DD`), `notes`. `colors` is a list of `{"rough": "black"}`, one of red, orange, yellow, green, teal, blue, purple, pink, brown, black, grey, white, silver, gold or clear, or `{"filament_id": 12}` for a specific filament, which is `.filament.id` in Spoolman and not the spool's id.
     - Without a link, leave out `source_url` and `key`, and use his words as the title.
+    - print-dis fetches the model's picture itself, so the reply can take ten seconds.
     - Only file what he asks for himself. Reply with the title and the request's `url`.
-
-    ## Media
-
-    - `/sonarr/api/v3/`, `/radarr/api/v3/`: `series` or `movie`, `queue`, `calendar?start=&end=`, `wanted/missing`, `history`, `health`, `diskspace`
-    - `/lidarr/api/v1/`: `artist`, `album`, `queue`, `wanted/missing`, `history`, `health`
-    - `/sabnzbd/queue`, `/sabnzbd/history` (no parameters)
-    - `/seerr/api/v1/request?take=20&sort=added`, `/seerr/api/v1/search?query=`
-
-    ## Mealie
-
-    - `/mealie/api/recipes?search=&perPage=20`, `/mealie/api/recipes/<slug>`
-    - `/mealie/api/households/mealplans?start_date=&end_date=`, `/mealie/api/households/mealplans/today`
-    - `/mealie/api/households/shopping/lists`
-
-    ## GitHub and GitLab
-
-    He's `bjschafer` on GitHub. GitLab is self-hosted.
-
-    - `/github/<any api.github.com path>`, e.g. `/github/repos/bjschafer/k8s-generators/actions/runs?per_page=5`
-    - `/gitlab/api/v4/projects?membership=true&order_by=last_activity_at`, `/gitlab/api/v4/projects/<id>/pipelines`
-  kubeconfig: '{"apiVersion":"v1","kind":"Config","clusters":[{"name":"homelab","cluster":{"server":"http://gateway:8080/k8s"}}],"contexts":[{"name":"homelab","context":{"cluster":"homelab","user":""}}],"current-context":"homelab"}'
 immutable: false

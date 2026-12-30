@@ -109,6 +109,7 @@ const config = new ConfigMap(configChart, "config", {
     "config.yaml": readFileSync(join(__dirname, "config.yaml"), "utf-8"),
     "hindsight.json": readFileSync(join(__dirname, "hindsight.json"), "utf-8"),
     "homelab-skill.md": readFileSync(join(__dirname, "homelab-skill.md"), "utf-8"),
+    "printing-skill.md": readFileSync(join(__dirname, "printing-skill.md"), "utf-8"),
     "SOUL.md": readFileSync(join(__dirname, "SOUL.md"), "utf-8"),
     kubeconfig: JSON.stringify({
       apiVersion: "v1",
@@ -179,6 +180,7 @@ const hermes = new AppPlus(app, `${name}-app`, {
     ["hindsight.json", "/opt/data/.hindsight/config.json"],
     // Not skills.external_dirs: Hermes ignores that key in managed scope.
     ["homelab-skill.md", "/opt/data/skills/homelab/SKILL.md"],
+    ["printing-skill.md", "/opt/data/skills/printing/SKILL.md"],
     ["kubeconfig", "/opt/homelab/kubeconfig"],
   ].map(([key, mountPath]) => ({ name: config.name, mountPath: mountPath, subPath: key })),
   extraVolumeMounts: [
