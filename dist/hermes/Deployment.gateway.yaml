@@ -97,6 +97,11 @@ spec:
                 secretKeyRef:
                   key: MEALIE_TOKEN
                   name: gateway
+            - name: PRINT_DIS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: PRINT_DIS_TOKEN
+                  name: gateway
             - name: SEERR_API_KEY
               valueFrom:
                 secretKeyRef:

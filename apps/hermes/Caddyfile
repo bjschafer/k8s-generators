@@ -6,8 +6,8 @@
 #
 # Most of these services have no read-only token, and several return other
 # credentials from a GET (the *arrs' /config/host, seerr's /settings). So the
-# homelab routes allow GET on listed paths only, except for adding a task. Add
-# paths, never a wildcard over a whole API.
+# homelab routes allow GET on listed paths only, except for adding a task or a
+# print request. Add paths, never a wildcard over a whole API.
 {
 	admin off
 	auto_https off
@@ -153,6 +153,40 @@
 			}
 		}
 
+		# Spoolman has no login at all, so the method check is what keeps this
+		# read-only.
+		@spoolman {
+			method GET HEAD
+			path /spoolman/api/v1/spool /spoolman/api/v1/spool/* /spoolman/api/v1/filament /spoolman/api/v1/filament/* /spoolman/api/v1/vendor /spoolman/api/v1/location
+		}
+		handle @spoolman {
+			uri strip_prefix /spoolman
+			import upstream spoolman.spoolman.svc.cluster.local:8000
+		}
+
+		# A write: filing a request. The token is an admin's and could also change
+		# statuses and upload files, so POST is limited to this exact path.
+		@printDisAdd {
+			method POST
+			path /print-dis/api/v1/requests
+		}
+		@printDis {
+			method GET HEAD
+			path /print-dis/api/v1/requests /print-dis/api/v1/requests/*
+		}
+		handle @printDisAdd {
+			uri strip_prefix /print-dis
+			import upstream print-dis.print-dis.svc.cluster.local:8080 {
+				header_up Authorization "Bearer {$PRINT_DIS_TOKEN}"
+			}
+		}
+		handle @printDis {
+			uri strip_prefix /print-dis
+			import upstream print-dis.print-dis.svc.cluster.local:8080 {
+				header_up Authorization "Bearer {$PRINT_DIS_TOKEN}"
+			}
+		}
+
 		import arr sonarr sonarr.media.svc.cluster.local:8989 {$SONARR_API_KEY} /sonarr/api/v3/series /sonarr/api/v3/series/* /sonarr/api/v3/episode /sonarr/api/v3/episode/* /sonarr/api/v3/queue /sonarr/api/v3/queue/* /sonarr/api/v3/calendar /sonarr/api/v3/wanted/* /sonarr/api/v3/history /sonarr/api/v3/history/* /sonarr/api/v3/health /sonarr/api/v3/diskspace
 		import arr radarr radarr.media.svc.cluster.local:7878 {$RADARR_API_KEY} /radarr/api/v3/movie /radarr/api/v3/movie/* /radarr/api/v3/queue /radarr/api/v3/queue/* /radarr/api/v3/calendar /radarr/api/v3/wanted/* /radarr/api/v3/history /radarr/api/v3/history/* /radarr/api/v3/health /radarr/api/v3/diskspace
 		import arr lidarr lidarr.media.svc.cluster.local:8686 {$LIDARR_API_KEY} /lidarr/api/v1/artist /lidarr/api/v1/artist/* /lidarr/api/v1/album /lidarr/api/v1/album/* /lidarr/api/v1/queue /lidarr/api/v1/queue/* /lidarr/api/v1/calendar /lidarr/api/v1/wanted/* /lidarr/api/v1/history /lidarr/api/v1/history/* /lidarr/api/v1/health /lidarr/api/v1/diskspace
@@ -204,7 +238,7 @@
 			}
 		}
 
-		# The one write. The Worker also limits this token to POST /items.
+		# The other write. The Worker also limits this token to POST /items.
 		@tasks {
 			method POST
 			path /tasks/items
@@ -218,7 +252,7 @@
 		}
 
 		handle {
-			respond "Not allowed by the homelab gateway. It only serves listed paths, and only adding a task isn't read-only." 403
+			respond "Not allowed by the homelab gateway. It only serves listed paths, and only adding a task or a print request isn't read-only." 403
 		}
 	}
 }

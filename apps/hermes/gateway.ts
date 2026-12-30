@@ -132,6 +132,7 @@ export class Gateway extends Chart {
         "GITHUB_TOKEN",
         "GITLAB_TOKEN",
         "MEALIE_TOKEN",
+        "PRINT_DIS_TOKEN",
         "SEERR_API_KEY",
         "TASKS_CLIENT_ID",
         "TASKS_CLIENT_SECRET",
