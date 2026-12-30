@@ -33,7 +33,7 @@ import { StorageClass } from "../../lib/volume";
 // renovate: datasource=docker depName=docker.io/library/node
 const nodeVersion = "24-bookworm-slim";
 // renovate: datasource=docker depName=docker.io/library/python
-const pythonVersion = "3.13-alpine";
+const pythonVersion = "3.15-alpine";
 
 const name = "obsidian";
 const port = 8080;
