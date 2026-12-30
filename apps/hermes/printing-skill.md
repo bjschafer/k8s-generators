@@ -5,7 +5,7 @@ description: Braxton's 3D printers, filament and print queue. Use for anything a
 
 # 3D printing
 
-Everything goes through the homelab gateway at `$HOMELAB`, which adds the credentials. Never look for tokens or ask for them. Apart from adding a print request, it only accepts GET on listed paths: a 403 saying "Not allowed by the homelab gateway" means the path isn't open, so don't try to get around it. A 401 means that integration's token isn't working, so say which one.
+The homelab gateway at `$HOMELAB` adds credentials. Use only the listed operations. On 403 stop, on 401 report the failed integration. Never ask for tokens. Use `library` to find existing Manyfold models, `everyday` to register a spool, change request status or request print controls, and `watches` for completion notifications.
 
 Cut responses down with `jq` before reading them. Don't use `python3 -c` or heredocs: they need approval, and alert and scheduled runs have nobody to give it.
 
@@ -68,7 +68,7 @@ curl -sSG "$HOMELAB/spoolman/api/v1/spool" --data-urlencode 'filament.material=P
 
 ## Print queue
 
-print-dis is his queue of things to print, for himself and friends. "My queue" or "the print queue" with a model or a link means this one, not Bambuddy's queue of sliced jobs. You can read it and add to it. You can't edit, move or cancel a request, so give him its `url` for that.
+print-dis is his queue of things to print, for himself and friends. "My queue" with a model or link means this one, not Bambuddy's queue of sliced jobs. You can read it and add to it. For edits outside the status action, give him the request's `url`.
 
 ```sh
 curl -sS "$HOMELAB/print-dis/api/v1/requests?status=requested&status=needs_info&status=printing&status=ready" |

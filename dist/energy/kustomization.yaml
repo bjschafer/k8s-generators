@@ -1,5 +1,9 @@
 resources:
   - ConfigMap.alliant-collector-scripts.yaml
+  - ConfigMap.energy-feed-scripts.yaml
   - CronJob.alliant-collector.yaml
+  - Deployment.energy-feed.yaml
   - ExternalSecret.alliant-credentials.yaml
   - ExternalSecret.energy-db-credentials.yaml
+  - NetworkPolicy.energy-feed.yaml
+  - Service.energy-feed.yaml

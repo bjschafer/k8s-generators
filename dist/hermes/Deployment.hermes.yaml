@@ -120,12 +120,48 @@ spec:
             - mountPath: /opt/data/.hindsight/config.json
               name: configmap-hermes-config
               subPath: hindsight.json
+            - mountPath: /opt/data/skills/approval/SKILL.md
+              name: configmap-hermes-config
+              subPath: approval-skill.md
+            - mountPath: /opt/data/skills/briefing/SKILL.md
+              name: configmap-hermes-config
+              subPath: briefing-skill.md
+            - mountPath: /opt/data/skills/correspondence/SKILL.md
+              name: configmap-hermes-config
+              subPath: correspondence-skill.md
+            - mountPath: /opt/data/skills/energy/SKILL.md
+              name: configmap-hermes-config
+              subPath: energy-skill.md
+            - mountPath: /opt/data/skills/entertainment/SKILL.md
+              name: configmap-hermes-config
+              subPath: entertainment-skill.md
+            - mountPath: /opt/data/skills/everyday/SKILL.md
+              name: configmap-hermes-config
+              subPath: everyday-skill.md
+            - mountPath: /opt/data/skills/handoff/SKILL.md
+              name: configmap-hermes-config
+              subPath: handoff-skill.md
             - mountPath: /opt/data/skills/homelab/SKILL.md
               name: configmap-hermes-config
               subPath: homelab-skill.md
+            - mountPath: /opt/data/skills/library/SKILL.md
+              name: configmap-hermes-config
+              subPath: library-skill.md
+            - mountPath: /opt/data/skills/notes/SKILL.md
+              name: configmap-hermes-config
+              subPath: notes-skill.md
+            - mountPath: /opt/data/skills/operations/SKILL.md
+              name: configmap-hermes-config
+              subPath: operations-skill.md
             - mountPath: /opt/data/skills/printing/SKILL.md
               name: configmap-hermes-config
               subPath: printing-skill.md
+            - mountPath: /opt/data/skills/tasks/SKILL.md
+              name: configmap-hermes-config
+              subPath: tasks-skill.md
+            - mountPath: /opt/data/skills/watches/SKILL.md
+              name: configmap-hermes-config
+              subPath: watches-skill.md
             - mountPath: /opt/homelab/kubeconfig
               name: configmap-hermes-config
               subPath: kubeconfig

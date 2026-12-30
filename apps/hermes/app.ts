@@ -35,6 +35,7 @@ import { NewKustomize } from "../../lib/kustomize";
 import { GeneratedSecret, OpenBaoSecret } from "../../lib/secrets";
 import { basename } from "../../lib/util";
 import { StorageClass } from "../../lib/volume";
+import { Obsidian } from "./obsidian";
 import {
   Gateway,
   GATEWAY_ALERT_PORT,
@@ -103,13 +104,33 @@ const telegram = new OpenBaoSecret(app, "telegram", {
 });
 
 const configChart = new Chart(app, "config", { namespace: namespace });
+const skills = [
+  "approval",
+  "briefing",
+  "correspondence",
+  "energy",
+  "entertainment",
+  "everyday",
+  "handoff",
+  "homelab",
+  "library",
+  "notes",
+  "operations",
+  "printing",
+  "tasks",
+  "watches",
+];
 const config = new ConfigMap(configChart, "config", {
   metadata: { name: "hermes-config", namespace: namespace },
   data: {
     "config.yaml": readFileSync(join(__dirname, "config.yaml"), "utf-8"),
     "hindsight.json": readFileSync(join(__dirname, "hindsight.json"), "utf-8"),
-    "homelab-skill.md": readFileSync(join(__dirname, "homelab-skill.md"), "utf-8"),
-    "printing-skill.md": readFileSync(join(__dirname, "printing-skill.md"), "utf-8"),
+    ...Object.fromEntries(
+      skills.map((skill) => {
+        const file = `${skill}-skill.md`;
+        return [file, readFileSync(join(__dirname, file), "utf-8")];
+      }),
+    ),
     "SOUL.md": readFileSync(join(__dirname, "SOUL.md"), "utf-8"),
     kubeconfig: JSON.stringify({
       apiVersion: "v1",
@@ -179,8 +200,7 @@ const hermes = new AppPlus(app, `${name}-app`, {
     ["SOUL.md", "/opt/data/SOUL.md"],
     ["hindsight.json", "/opt/data/.hindsight/config.json"],
     // Not skills.external_dirs: Hermes ignores that key in managed scope.
-    ["homelab-skill.md", "/opt/data/skills/homelab/SKILL.md"],
-    ["printing-skill.md", "/opt/data/skills/printing/SKILL.md"],
+    ...skills.map((skill) => [`${skill}-skill.md`, `/opt/data/skills/${skill}/SKILL.md`]),
     ["kubeconfig", "/opt/homelab/kubeconfig"],
   ].map(([key, mountPath]) => ({ name: config.name, mountPath: mountPath, subPath: key })),
   extraVolumeMounts: [
@@ -282,7 +302,11 @@ const gateway = new Gateway(app, "gateway", {
   namespace: namespace,
   hermesWebhookUpstream: `${name}:${webhookPort}`,
   webhookSecret: webhookSecret,
+  telegram: telegram,
+  telegramUser: telegramUser,
+  telegramThread: telegramAlertsTopic,
 });
+new Obsidian(app, "obsidian", { namespace, gateway: gateway.app });
 
 /**
  * What makes the gateway the only way in. Several apps trust the pod network

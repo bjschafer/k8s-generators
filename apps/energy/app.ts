@@ -4,6 +4,7 @@ import { NewArgoApp } from "../../lib/argo";
 import { DEFAULT_APP_PROPS } from "../../lib/consts";
 import { NewKustomize } from "../../lib/kustomize";
 import { AlliantCollector } from "./collector";
+import { EnergyFeed } from "./feed";
 
 export const namespace = basename(__dirname);
 export const name = namespace;
@@ -17,7 +18,8 @@ NewArgoApp(name, {
   namespace: namespace,
 });
 
-new AlliantCollector(app, "alliant-collector");
+const collector = new AlliantCollector(app, "alliant-collector");
+new EnergyFeed(app, "energy-feed", collector.dbPassword);
 
 app.synth();
 NewKustomize(app.outdir);

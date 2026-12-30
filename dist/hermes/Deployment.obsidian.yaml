@@ -1,0 +1,228 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    reloader.stakater.com/auto: "true"
+  labels:
+    app.kubernetes.io/managed-by: generators
+    app.kubernetes.io/name: obsidian
+  name: obsidian
+  namespace: hermes
+spec:
+  minReadySeconds: 0
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      cdk8s.io/metadata.addr: obsidian-app-app-deployment-c89b2c0e
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: obsidian
+        cdk8s.io/metadata.addr: obsidian-app-app-deployment-c89b2c0e
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - command:
+            - python3
+            - -B
+            - /code/server.py
+          env:
+            - name: TZ
+              value: America/Chicago
+          image: docker.io/library/python:3.13-alpine
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: 8080
+              scheme: HTTP
+          name: obsidian
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: 8080
+              scheme: HTTP
+          resources:
+            limits:
+              cpu: "1"
+              memory: 256Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /code
+              name: configmap-obsidian-code
+              readOnly: true
+            - mountPath: /vault
+              name: pvc-obsidian-data
+              readOnly: true
+              subPath: vault
+            - mountPath: /vault/Hermes Inbox
+              name: pvc-obsidian-data
+              subPath: vault/Hermes Inbox
+            - mountPath: /status
+              name: pvc-obsidian-data
+              readOnly: true
+              subPath: status
+            - mountPath: /folders
+              name: secret-obsidian
+              readOnly: true
+        - command:
+            - sh
+            - /code/sync.sh
+          env:
+            - name: TZ
+              value: America/Chicago
+            - name: HOME
+              value: /data/state
+            - name: XDG_CONFIG_HOME
+              value: /data/state
+            - name: PATH
+              value: /opt/ob/node_modules/.bin:/usr/local/bin:/usr/bin:/bin
+          image: docker.io/library/node:24-bookworm-slim
+          imagePullPolicy: IfNotPresent
+          name: sync
+          resources:
+            limits:
+              cpu: "1"
+              memory: 1024Mi
+            requests:
+              cpu: 20m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /code
+              name: configmap-obsidian-code
+              readOnly: true
+            - mountPath: /opt/ob
+              name: modules
+              readOnly: true
+            - mountPath: /data
+              name: pvc-obsidian-data
+            - mountPath: /tmp
+              name: tmp
+      dnsPolicy: ClusterFirst
+      enableServiceLinks: false
+      hostNetwork: false
+      initContainers:
+        - command:
+            - sh
+            - -ec
+            - cp /code/package.json /code/package-lock.json /opt/ob/ && cd /opt/ob && npm ci --omit=dev --no-audit --no-fund
+          env:
+            - name: HOME
+              value: /tmp
+          image: docker.io/library/node:24-bookworm-slim
+          imagePullPolicy: IfNotPresent
+          name: install
+          resources:
+            limits:
+              memory: 512Mi
+            requests:
+              cpu: 10m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /code
+              name: configmap-obsidian-code
+              readOnly: true
+            - mountPath: /opt/ob
+              name: modules
+            - mountPath: /tmp
+              name: tmp
+        - command:
+            - sh
+            - -ec
+            - mkdir -p /data/state /data/status "/data/vault/Hermes Inbox"; chmod 700 /data/state
+          image: docker.io/library/node:24-bookworm-slim
+          imagePullPolicy: IfNotPresent
+          name: layout
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 16Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /data
+              name: pvc-obsidian-data
+      restartPolicy: Always
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+      setHostnameAsFQDN: false
+      shareProcessNamespace: false
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - configMap:
+            name: obsidian-code
+          name: configmap-obsidian-code
+        - name: pvc-obsidian-data
+          persistentVolumeClaim:
+            claimName: obsidian-data
+            readOnly: false
+        - name: secret-obsidian
+          secret:
+            optional: true
+            secretName: obsidian
+        - emptyDir: {}
+          name: modules
+        - emptyDir: {}
+          name: tmp

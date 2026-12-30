@@ -187,7 +187,7 @@ export class VmResources extends Chart {
             webhookConfigs: [
               {
                 url: "http://gateway.hermes.svc.cluster.local:8090/alerts",
-                sendResolved: false,
+                sendResolved: true,
               },
             ],
           },

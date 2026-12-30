@@ -1,0 +1,149 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    reloader.stakater.com/auto: "true"
+  labels:
+    app.kubernetes.io/managed-by: generators
+    app.kubernetes.io/name: energy-feed
+  name: energy-feed
+  namespace: energy
+spec:
+  minReadySeconds: 0
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      cdk8s.io/metadata.addr: energy-feed-app-app-deployment-c84a7e7c
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: energy-feed
+        cdk8s.io/metadata.addr: energy-feed-app-app-deployment-c84a7e7c
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - command:
+            - python3
+            - -m
+            - http.server
+            - "8080"
+            - --directory
+            - /data
+          image: python:3.15-alpine
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            tcpSocket:
+              port: 8080
+          name: energy-feed
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /energy.json
+              port: 8080
+              scheme: HTTP
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsGroup: 65534
+            runAsNonRoot: true
+            runAsUser: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /data
+              name: data
+        - command:
+            - sh
+            - -c
+            - |
+              
+              trap 'exit 0' TERM
+              while true; do
+                if psql -qAt -v ON_ERROR_STOP=1 -f /scripts/export.sql -o /data/.energy.json.tmp; then
+                  mv /data/.energy.json.tmp /data/energy.json
+                  delay=3600
+                else
+                  delay=60
+                fi
+                sleep "$delay" &
+                wait $!
+              done
+          env:
+            - name: PGHOST
+              value: prod-ro.postgres.svc.cluster.local
+            - name: PGPORT
+              value: "5432"
+            - name: PGDATABASE
+              value: energy
+            - name: PGUSER
+              value: energy
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: password
+                  name: energy-db-credentials
+          image: postgres:18-alpine
+          imagePullPolicy: IfNotPresent
+          name: export
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsGroup: 65534
+            runAsNonRoot: true
+            runAsUser: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /scripts
+              name: configmap-energy-feed-scripts
+            - mountPath: /data
+              name: data
+      dnsPolicy: ClusterFirst
+      hostNetwork: false
+      restartPolicy: Always
+      securityContext:
+        fsGroup: 65534
+        fsGroupChangePolicy: Always
+        runAsGroup: 65534
+        runAsNonRoot: true
+        runAsUser: 65534
+      setHostnameAsFQDN: false
+      shareProcessNamespace: false
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir:
+            sizeLimit: 32Mi
+          name: data
+        - configMap:
+            name: energy-feed-scripts
+          name: configmap-energy-feed-scripts

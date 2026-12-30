@@ -1,0 +1,827 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: obsidian-code
+  namespace: hermes
+data:
+  package-lock.json: |
+    {
+      "name": "hermes-obsidian-sync",
+      "lockfileVersion": 3,
+      "requires": true,
+      "packages": {
+        "": {
+          "name": "hermes-obsidian-sync",
+          "dependencies": {
+            "obsidian-headless": "0.0.14"
+          }
+        },
+        "node_modules/base64-js": {
+          "version": "1.5.1",
+          "resolved": "https://registry.npmjs.org/base64-js/-/base64-js-1.5.1.tgz",
+          "integrity": "sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/feross"
+            },
+            {
+              "type": "patreon",
+              "url": "https://www.patreon.com/feross"
+            },
+            {
+              "type": "consulting",
+              "url": "https://feross.org/support"
+            }
+          ],
+          "license": "MIT"
+        },
+        "node_modules/better-sqlite3": {
+          "version": "12.11.1",
+          "resolved": "https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-12.11.1.tgz",
+          "integrity": "sha512-dq9AtApgg5PGFtBzPFSBl3HZQjHok5gaQCM6zh2Yk0aSmDCs1CbnVI8/HgASQkNKsWFpseIO9beg5xxpYhbIfA==",
+          "hasInstallScript": true,
+          "license": "MIT",
+          "dependencies": {
+            "bindings": "^1.5.0",
+            "prebuild-install": "^7.1.1"
+          },
+          "engines": {
+            "node": "20.x || 22.x || 23.x || 24.x || 25.x || 26.x"
+          }
+        },
+        "node_modules/bindings": {
+          "version": "1.5.0",
+          "resolved": "https://registry.npmjs.org/bindings/-/bindings-1.5.0.tgz",
+          "integrity": "sha512-p2q/t/mhvuOj/UeLlV6566GD/guowlr0hHxClI0W9m7MWYkL1F0hLo+0Aexs9HSPCtR1SXQ0TD3MMKrXZajbiQ==",
+          "license": "MIT",
+          "dependencies": {
+            "file-uri-to-path": "1.0.0"
+          }
+        },
+        "node_modules/bl": {
+          "version": "4.1.0",
+          "resolved": "https://registry.npmjs.org/bl/-/bl-4.1.0.tgz",
+          "integrity": "sha512-1W07cM9gS6DcLperZfFSj+bWLtaPGSOHWhPiGzXmvVJbRLdG82sH/Kn8EtW1VqWVA54AKf2h5k5BbnIbwF3h6w==",
+          "license": "MIT",
+          "dependencies": {
+            "buffer": "^5.5.0",
+            "inherits": "^2.0.4",
+            "readable-stream": "^3.4.0"
+          }
+        },
+        "node_modules/buffer": {
+          "version": "5.7.1",
+          "resolved": "https://registry.npmjs.org/buffer/-/buffer-5.7.1.tgz",
+          "integrity": "sha512-EHcyIPBQ4BSGlvjB16k5KgAJ27CIsHY/2JBmCRReo48y9rQ3MaUzWX3KVlBa4U7MyX02HdVj0K7C3WaB3ju7FQ==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/feross"
+            },
+            {
+              "type": "patreon",
+              "url": "https://www.patreon.com/feross"
+            },
+            {
+              "type": "consulting",
+              "url": "https://feross.org/support"
+            }
+          ],
+          "license": "MIT",
+          "dependencies": {
+            "base64-js": "^1.3.1",
+            "ieee754": "^1.1.13"
+          }
+        },
+        "node_modules/chownr": {
+          "version": "1.1.4",
+          "resolved": "https://registry.npmjs.org/chownr/-/chownr-1.1.4.tgz",
+          "integrity": "sha512-jJ0bqzaylmJtVnNgzTeSOs8DPavpbYgEr/b0YL8/2GO3xJEhInFmhKMUnEJQjZumK7KXGFhUy89PrsJWlakBVg==",
+          "license": "ISC"
+        },
+        "node_modules/commander": {
+          "version": "14.0.3",
+          "resolved": "https://registry.npmjs.org/commander/-/commander-14.0.3.tgz",
+          "integrity": "sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw==",
+          "license": "MIT",
+          "engines": {
+            "node": ">=20"
+          }
+        },
+        "node_modules/decompress-response": {
+          "version": "6.0.0",
+          "resolved": "https://registry.npmjs.org/decompress-response/-/decompress-response-6.0.0.tgz",
+          "integrity": "sha512-aW35yZM6Bb/4oJlZncMH2LCoZtJXTRxES17vE3hoRiowU2kWHaJKFkSBDnDR+cm9J+9QhXmREyIfv0pji9ejCQ==",
+          "license": "MIT",
+          "dependencies": {
+            "mimic-response": "^3.1.0"
+          },
+          "engines": {
+            "node": ">=10"
+          },
+          "funding": {
+            "url": "https://github.com/sponsors/sindresorhus"
+          }
+        },
+        "node_modules/deep-extend": {
+          "version": "0.6.0",
+          "resolved": "https://registry.npmjs.org/deep-extend/-/deep-extend-0.6.0.tgz",
+          "integrity": "sha512-LOHxIOaPYdHlJRtCQfDIVZtfw/ufM8+rVj649RIHzcm/vGwQRXFt6OPqIFWsm2XEMrNIEtWR64sY1LEKD2vAOA==",
+          "license": "MIT",
+          "engines": {
+            "node": ">=4.0.0"
+          }
+        },
+        "node_modules/detect-libc": {
+          "version": "2.1.2",
+          "resolved": "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz",
+          "integrity": "sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==",
+          "license": "Apache-2.0",
+          "engines": {
+            "node": ">=8"
+          }
+        },
+        "node_modules/end-of-stream": {
+          "version": "1.4.5",
+          "resolved": "https://registry.npmjs.org/end-of-stream/-/end-of-stream-1.4.5.tgz",
+          "integrity": "sha512-ooEGc6HP26xXq/N+GCGOT0JKCLDGrq2bQUZrQ7gyrJiZANJ/8YDTxTpQBXGMn+WbIQXNVpyWymm7KYVICQnyOg==",
+          "license": "MIT",
+          "dependencies": {
+            "once": "^1.4.0"
+          }
+        },
+        "node_modules/expand-template": {
+          "version": "2.0.3",
+          "resolved": "https://registry.npmjs.org/expand-template/-/expand-template-2.0.3.tgz",
+          "integrity": "sha512-XYfuKMvj4O35f/pOXLObndIRvyQ+/+6AhODh+OKWj9S9498pHHn/IMszH+gt0fBCRWMNfk1ZSp5x3AifmnI2vg==",
+          "license": "(MIT OR WTFPL)",
+          "engines": {
+            "node": ">=6"
+          }
+        },
+        "node_modules/file-uri-to-path": {
+          "version": "1.0.0",
+          "resolved": "https://registry.npmjs.org/file-uri-to-path/-/file-uri-to-path-1.0.0.tgz",
+          "integrity": "sha512-0Zt+s3L7Vf1biwWZ29aARiVYLx7iMGnEUl9x33fbB/j3jR81u/O2LbqK+Bm1CDSNDKVtJ/YjwY7TUd5SkeLQLw==",
+          "license": "MIT"
+        },
+        "node_modules/fs-constants": {
+          "version": "1.0.0",
+          "resolved": "https://registry.npmjs.org/fs-constants/-/fs-constants-1.0.0.tgz",
+          "integrity": "sha512-y6OAwoSIf7FyjMIv94u+b5rdheZEjzR63GTyZJm5qh4Bi+2YgwLCcI/fPFZkL5PSixOt6ZNKm+w+Hfp/Bciwow==",
+          "license": "MIT"
+        },
+        "node_modules/github-from-package": {
+          "version": "0.0.0",
+          "resolved": "https://registry.npmjs.org/github-from-package/-/github-from-package-0.0.0.tgz",
+          "integrity": "sha512-SyHy3T1v2NUXn29OsWdxmK6RwHD+vkj3v8en8AOBZ1wBQ/hCAQ5bAQTD02kW4W9tUp/3Qh6J8r9EvntiyCmOOw==",
+          "license": "MIT"
+        },
+        "node_modules/ieee754": {
+          "version": "1.2.1",
+          "resolved": "https://registry.npmjs.org/ieee754/-/ieee754-1.2.1.tgz",
+          "integrity": "sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/feross"
+            },
+            {
+              "type": "patreon",
+              "url": "https://www.patreon.com/feross"
+            },
+            {
+              "type": "consulting",
+              "url": "https://feross.org/support"
+            }
+          ],
+          "license": "BSD-3-Clause"
+        },
+        "node_modules/inherits": {
+          "version": "2.0.4",
+          "resolved": "https://registry.npmjs.org/inherits/-/inherits-2.0.4.tgz",
+          "integrity": "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==",
+          "license": "ISC"
+        },
+        "node_modules/ini": {
+          "version": "1.3.8",
+          "resolved": "https://registry.npmjs.org/ini/-/ini-1.3.8.tgz",
+          "integrity": "sha512-JV/yugV2uzW5iMRSiZAyDtQd+nxtUnjeLt0acNdw98kKLrvuRVyB80tsREOE7yvGVgalhZ6RNXCmEHkUKBKxew==",
+          "license": "ISC"
+        },
+        "node_modules/mimic-response": {
+          "version": "3.1.0",
+          "resolved": "https://registry.npmjs.org/mimic-response/-/mimic-response-3.1.0.tgz",
+          "integrity": "sha512-z0yWI+4FDrrweS8Zmt4Ej5HdJmky15+L2e6Wgn3+iK5fWzb6T3fhNFq2+MeTRb064c6Wr4N/wv0DzQTjNzHNGQ==",
+          "license": "MIT",
+          "engines": {
+            "node": ">=10"
+          },
+          "funding": {
+            "url": "https://github.com/sponsors/sindresorhus"
+          }
+        },
+        "node_modules/minimist": {
+          "version": "1.2.8",
+          "resolved": "https://registry.npmjs.org/minimist/-/minimist-1.2.8.tgz",
+          "integrity": "sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==",
+          "license": "MIT",
+          "funding": {
+            "url": "https://github.com/sponsors/ljharb"
+          }
+        },
+        "node_modules/mkdirp-classic": {
+          "version": "0.5.3",
+          "resolved": "https://registry.npmjs.org/mkdirp-classic/-/mkdirp-classic-0.5.3.tgz",
+          "integrity": "sha512-gKLcREMhtuZRwRAfqP3RFW+TK4JqApVBtOIftVgjuABpAtpxhPGaDcfvbhNvD0B8iD1oUr/txX35NjcaY6Ns/A==",
+          "license": "MIT"
+        },
+        "node_modules/napi-build-utils": {
+          "version": "2.0.0",
+          "resolved": "https://registry.npmjs.org/napi-build-utils/-/napi-build-utils-2.0.0.tgz",
+          "integrity": "sha512-GEbrYkbfF7MoNaoh2iGG84Mnf/WZfB0GdGEsM8wz7Expx/LlWf5U8t9nvJKXSp3qr5IsEbK04cBGhol/KwOsWA==",
+          "license": "MIT"
+        },
+        "node_modules/node-abi": {
+          "version": "3.107.0",
+          "resolved": "https://registry.npmjs.org/node-abi/-/node-abi-3.107.0.tgz",
+          "integrity": "sha512-9rVZaxaRpY989jQiFYX0MApfv+WClSEQRf3iVk0fDCRmXLvhDhs8JxY0pW7YZZTkuTFeTpteCUAYWnx23w4IBA==",
+          "license": "MIT",
+          "dependencies": {
+            "semver": "^7.3.5"
+          },
+          "engines": {
+            "node": ">=10"
+          }
+        },
+        "node_modules/obsidian-headless": {
+          "version": "0.0.14",
+          "resolved": "https://registry.npmjs.org/obsidian-headless/-/obsidian-headless-0.0.14.tgz",
+          "integrity": "sha512-S1d/hxLKvCUG2g5tRyXFkzPqMs3Ntw1tDyzoF2yfHGRuB4B+Mi3X2vgT8LbfQKrkEEi3LfJRdXtYzAVHcbpccw==",
+          "license": "UNLICENSED",
+          "dependencies": {
+            "better-sqlite3": "12.11.1",
+            "commander": "14.0.3"
+          },
+          "bin": {
+            "ob": "cli.js"
+          },
+          "engines": {
+            "node": ">=22.0.0"
+          }
+        },
+        "node_modules/once": {
+          "version": "1.4.0",
+          "resolved": "https://registry.npmjs.org/once/-/once-1.4.0.tgz",
+          "integrity": "sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==",
+          "license": "ISC",
+          "dependencies": {
+            "wrappy": "1"
+          }
+        },
+        "node_modules/prebuild-install": {
+          "version": "7.1.3",
+          "resolved": "https://registry.npmjs.org/prebuild-install/-/prebuild-install-7.1.3.tgz",
+          "integrity": "sha512-8Mf2cbV7x1cXPUILADGI3wuhfqWvtiLA1iclTDbFRZkgRQS0NqsPZphna9V+HyTEadheuPmjaJMsbzKQFOzLug==",
+          "deprecated": "No longer maintained. Please contact the author of the relevant native addon; alternatives are available.",
+          "license": "MIT",
+          "dependencies": {
+            "detect-libc": "^2.0.0",
+            "expand-template": "^2.0.3",
+            "github-from-package": "0.0.0",
+            "minimist": "^1.2.3",
+            "mkdirp-classic": "^0.5.3",
+            "napi-build-utils": "^2.0.0",
+            "node-abi": "^3.3.0",
+            "pump": "^3.0.0",
+            "rc": "^1.2.7",
+            "simple-get": "^4.0.0",
+            "tar-fs": "^2.0.0",
+            "tunnel-agent": "^0.6.0"
+          },
+          "bin": {
+            "prebuild-install": "bin.js"
+          },
+          "engines": {
+            "node": ">=10"
+          }
+        },
+        "node_modules/pump": {
+          "version": "3.0.4",
+          "resolved": "https://registry.npmjs.org/pump/-/pump-3.0.4.tgz",
+          "integrity": "sha512-VS7sjc6KR7e1ukRFhQSY5LM2uBWAUPiOPa/A3mkKmiMwSmRFUITt0xuj+/lesgnCv+dPIEYlkzrcyXgquIHMcA==",
+          "license": "MIT",
+          "dependencies": {
+            "end-of-stream": "^1.1.0",
+            "once": "^1.3.1"
+          }
+        },
+        "node_modules/rc": {
+          "version": "1.2.8",
+          "resolved": "https://registry.npmjs.org/rc/-/rc-1.2.8.tgz",
+          "integrity": "sha512-y3bGgqKj3QBdxLbLkomlohkvsA8gdAiUQlSBJnBhfn+BPxg4bc62d8TcBW15wavDfgexCgccckhcZvywyQYPOw==",
+          "license": "(BSD-2-Clause OR MIT OR Apache-2.0)",
+          "dependencies": {
+            "deep-extend": "^0.6.0",
+            "ini": "~1.3.0",
+            "minimist": "^1.2.0",
+            "strip-json-comments": "~2.0.1"
+          },
+          "bin": {
+            "rc": "cli.js"
+          }
+        },
+        "node_modules/readable-stream": {
+          "version": "3.6.2",
+          "resolved": "https://registry.npmjs.org/readable-stream/-/readable-stream-3.6.2.tgz",
+          "integrity": "sha512-9u/sniCrY3D5WdsERHzHE4G2YCXqoG5FTHUiCC4SIbr6XcLZBY05ya9EKjYek9O5xOAwjGq+1JdGBAS7Q9ScoA==",
+          "license": "MIT",
+          "dependencies": {
+            "inherits": "^2.0.3",
+            "string_decoder": "^1.1.1",
+            "util-deprecate": "^1.0.1"
+          },
+          "engines": {
+            "node": ">= 6"
+          }
+        },
+        "node_modules/safe-buffer": {
+          "version": "5.2.1",
+          "resolved": "https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz",
+          "integrity": "sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/feross"
+            },
+            {
+              "type": "patreon",
+              "url": "https://www.patreon.com/feross"
+            },
+            {
+              "type": "consulting",
+              "url": "https://feross.org/support"
+            }
+          ],
+          "license": "MIT"
+        },
+        "node_modules/semver": {
+          "version": "7.8.6",
+          "resolved": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz",
+          "integrity": "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==",
+          "license": "ISC",
+          "bin": {
+            "semver": "bin/semver.js"
+          },
+          "engines": {
+            "node": ">=10"
+          }
+        },
+        "node_modules/simple-concat": {
+          "version": "1.0.1",
+          "resolved": "https://registry.npmjs.org/simple-concat/-/simple-concat-1.0.1.tgz",
+          "integrity": "sha512-cSFtAPtRhljv69IK0hTVZQ+OfE9nePi/rtJmw5UjHeVyVroEqJXP1sFztKUy1qU+xvz3u/sfYJLa947b7nAN2Q==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/feross"
+            },
+            {
+              "type": "patreon",
+              "url": "https://www.patreon.com/feross"
+            },
+            {
+              "type": "consulting",
+              "url": "https://feross.org/support"
+            }
+          ],
+          "license": "MIT"
+        },
+        "node_modules/simple-get": {
+          "version": "4.0.1",
+          "resolved": "https://registry.npmjs.org/simple-get/-/simple-get-4.0.1.tgz",
+          "integrity": "sha512-brv7p5WgH0jmQJr1ZDDfKDOSeWWg+OVypG99A/5vYGPqJ6pxiaHLy8nxtFjBA7oMa01ebA9gfh1uMCFqOuXxvA==",
+          "funding": [
+            {
+              "type": "github",
+              "url": "https://github.com/sponsors/feross"
+            },
+            {
+              "type": "patreon",
+              "url": "https://www.patreon.com/feross"
+            },
+            {
+              "type": "consulting",
+              "url": "https://feross.org/support"
+            }
+          ],
+          "license": "MIT",
+          "dependencies": {
+            "decompress-response": "^6.0.0",
+            "once": "^1.3.1",
+            "simple-concat": "^1.0.0"
+          }
+        },
+        "node_modules/string_decoder": {
+          "version": "1.4.0",
+          "resolved": "https://registry.npmjs.org/string_decoder/-/string_decoder-1.4.0.tgz",
+          "integrity": "sha512-r8azg21Y67ckRmeG0hHol5CeDXMs4ZFkFT6eXMO39hX7khvJcopBcYTCeWZ0rQXkMoPh8lVdbjmsOMGL8krxRQ==",
+          "license": "MIT",
+          "dependencies": {
+            "safe-buffer": "~5.2.0"
+          }
+        },
+        "node_modules/strip-json-comments": {
+          "version": "2.0.1",
+          "resolved": "https://registry.npmjs.org/strip-json-comments/-/strip-json-comments-2.0.1.tgz",
+          "integrity": "sha512-4gB8na07fecVVkOI6Rs4e7T6NOTki5EmL7TUduTs6bu3EdnSycntVJ4re8kgZA+wx9IueI2Y11bfbgwtzuE0KQ==",
+          "license": "MIT",
+          "engines": {
+            "node": ">=0.10.0"
+          }
+        },
+        "node_modules/tar-fs": {
+          "version": "2.1.6",
+          "resolved": "https://registry.npmjs.org/tar-fs/-/tar-fs-2.1.6.tgz",
+          "integrity": "sha512-vsdruOmnweDIXJXWpfc5aszWMVOj6qFI+dXxNuprh6Kt+WrGJh1MQL/2xYUEzI3EX86o9b2Rop8ziIF5Ol/UoQ==",
+          "license": "MIT",
+          "dependencies": {
+            "chownr": "^1.1.1",
+            "mkdirp-classic": "^0.5.2",
+            "pump": "^3.0.0",
+            "tar-stream": "^2.1.4"
+          }
+        },
+        "node_modules/tar-stream": {
+          "version": "2.2.0",
+          "resolved": "https://registry.npmjs.org/tar-stream/-/tar-stream-2.2.0.tgz",
+          "integrity": "sha512-ujeqbceABgwMZxEJnk2HDY2DlnUZ+9oEcb1KzTVfYHio0UE6dG71n60d8D2I4qNvleWrrXpmjpt7vZeF1LnMZQ==",
+          "license": "MIT",
+          "dependencies": {
+            "bl": "^4.0.3",
+            "end-of-stream": "^1.4.1",
+            "fs-constants": "^1.0.0",
+            "inherits": "^2.0.3",
+            "readable-stream": "^3.1.1"
+          },
+          "engines": {
+            "node": ">=6"
+          }
+        },
+        "node_modules/tunnel-agent": {
+          "version": "0.6.0",
+          "resolved": "https://registry.npmjs.org/tunnel-agent/-/tunnel-agent-0.6.0.tgz",
+          "integrity": "sha512-McnNiV1l8RYeY8tBgEpuodCC1mLUdbSN+CYBL7kJsJNInOP8UjDDEwdk6Mw60vdLLrr5NHKZhMAOSrR2NZuQ+w==",
+          "license": "Apache-2.0",
+          "dependencies": {
+            "safe-buffer": "^5.0.1"
+          },
+          "engines": {
+            "node": "*"
+          }
+        },
+        "node_modules/util-deprecate": {
+          "version": "1.0.2",
+          "resolved": "https://registry.npmjs.org/util-deprecate/-/util-deprecate-1.0.2.tgz",
+          "integrity": "sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==",
+          "license": "MIT"
+        },
+        "node_modules/wrappy": {
+          "version": "1.0.2",
+          "resolved": "https://registry.npmjs.org/wrappy/-/wrappy-1.0.2.tgz",
+          "integrity": "sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==",
+          "license": "ISC"
+        }
+      }
+    }
+  package.json: |
+    {
+      "name": "hermes-obsidian-sync",
+      "private": true,
+      "dependencies": {
+        "obsidian-headless": "0.0.14"
+      }
+    }
+  server.py: |
+    """Folder-scoped search and read of the synced vault, and new notes in Hermes Inbox.
+
+    Runs beside the sync client but never sees its login. The vault is mounted
+    read-only here apart from the Inbox (obsidian.ts).
+    """
+
+    import datetime
+    import heapq
+    import json
+    import os
+    import re
+    import secrets
+    import stat
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    VAULT = "/vault"
+    # Comma separated, from OpenBao. Read on every request, so edits apply live.
+    FOLDERS_FILE = "/folders/FOLDERS"
+    # Written by sync.sh once the sync client is set up.
+    READY_FILE = "/status/ready"
+    INBOX = "Hermes Inbox"
+
+    MAX_BODY = 256 * 1024
+    MAX_NOTE = 2 * 1024 * 1024
+    READ_CHUNK = 20_000
+    MAX_CAPTURE = 20_000
+
+    # A captured note is rendered on his own devices, where HTML and some plugins run
+    # what's in it. Hermes reads mail and web pages, so keep those out.
+    ACTIVE_MARKUP = re.compile(
+        r"<%|<\s*(?:script|iframe|img|object|embed)\b|`\s*\$=|(?:```|~~~)[ \t]*(?:dataview|js-engine|meta-bind)",
+        re.IGNORECASE,
+    )
+
+
+    class Refused(Exception):
+        def __init__(self, status, message):
+            super().__init__(message)
+            self.status = status
+
+
+    def arguments(body, required, optional=()):
+        if not set(required) <= body.keys() <= {*required, *optional}:
+            raise Refused(400, "Expected " + ", ".join([*required, *(f"{name} (optional)" for name in optional)]))
+
+
+    def text_argument(value, name, limit):
+        if not isinstance(value, str) or not value.strip() or len(value) > limit or "\0" in value:
+            raise Refused(400, f"{name} must be 1-{limit} characters")
+        try:
+            value.encode()
+        except UnicodeEncodeError:
+            raise Refused(400, f"{name} must be valid Unicode") from None
+        return value
+
+
+    def integer_argument(value, name, low, high):
+        if type(value) is not int or not low <= value <= high:
+            raise Refused(400, f"{name} must be an integer from {low} to {high}")
+        return value
+
+
+    def split_path(path):
+        """A relative vault path as its parts, or None. No '..', hidden or empty parts."""
+        if "\\" in path or "\0" in path:
+            return None
+        parts = path.split("/")
+        if any(not part or part.startswith(".") for part in parts):
+            return None
+        return parts
+
+
+    def allowed_folders():
+        try:
+            with open(FOLDERS_FILE, encoding="utf-8") as handle:
+                raw = handle.read()
+        except FileNotFoundError:
+            raw = ""
+        names = [name.strip().strip("/") for name in raw.split(",")]
+        folders = [split_path(name) for name in names if name and name != "unset"]
+        if not folders:
+            raise Refused(503, "No vault folders are allowed yet")
+        if None in folders:
+            raise Refused(503, "The folder allowlist has an invalid entry")
+        # Drop folders inside another listed one, so search doesn't repeat them.
+        kept = []
+        for parts in sorted(folders):
+            if not any(parts[: len(other)] == other for other in kept):
+                kept.append(parts)
+        return kept
+
+
+    def open_beneath(parts, flags):
+        """Open a path inside the vault, refusing a symlink at any step."""
+        directory = os.open(VAULT, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            for name in parts[:-1]:
+                child = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
+                os.close(directory)
+                directory = child
+            return os.open(parts[-1], flags | os.O_NOFOLLOW, dir_fd=directory)
+        finally:
+            os.close(directory)
+
+
+    def load_note(descriptor):
+        """(text, mtime) of an open regular file. Closes the descriptor."""
+        try:
+            info = os.fstat(descriptor)
+            if not stat.S_ISREG(info.st_mode):
+                raise Refused(404, "No such note")
+            if info.st_size > MAX_NOTE:
+                raise Refused(413, "That note is too large to read")
+            with os.fdopen(descriptor, "rb", closefd=False) as handle:
+                return handle.read(MAX_NOTE).decode("utf-8", "replace"), info.st_mtime
+        finally:
+            os.close(descriptor)
+
+
+    def modified(mtime):
+        return datetime.datetime.fromtimestamp(mtime).astimezone().isoformat(timespec="seconds")
+
+
+    def read(body):
+        arguments(body, ("path",), ("offset",))
+        path = text_argument(body["path"], "path", 512)
+        offset = integer_argument(body.get("offset", 0), "offset", 0, MAX_NOTE)
+        parts = split_path(path)
+        if parts is None or not parts[-1].lower().endswith(".md"):
+            raise Refused(400, "path must be a .md path inside the vault")
+        if not any(len(parts) > len(folder) and parts[: len(folder)] == folder for folder in allowed_folders()):
+            raise Refused(403, "That note is outside the allowed folders")
+        try:
+            descriptor = open_beneath(parts, os.O_RDONLY | os.O_NONBLOCK)
+        except OSError:
+            raise Refused(404, "No such note") from None
+        content, mtime = load_note(descriptor)
+        end = offset + READ_CHUNK
+        return {
+            "path": path,
+            "modified": modified(mtime),
+            "content": content[offset:end],
+            "next_offset": end if end < len(content) else None,
+        }
+
+
+    def snippet(content, words):
+        for number, line in enumerate(content.splitlines(), 1):
+            folded = line.casefold()
+            if any(word in folded for word in words):
+                return number, line.strip()[:200]
+        return None, ""
+
+
+    def search(body):
+        arguments(body, ("query",), ("limit",))
+        words = text_argument(body["query"], "query", 200).casefold().split()
+        limit = integer_argument(body.get("limit", 10), "limit", 1, 20)
+        hits = []
+        total = 0
+        for folder in allowed_folders():
+            try:
+                top = open_beneath(folder, os.O_RDONLY | os.O_DIRECTORY)
+            except OSError:
+                continue
+            try:
+                # fwalk doesn't descend into symlinked directories.
+                for root, directories, files, directory in os.fwalk(".", dir_fd=top):
+                    directories[:] = [name for name in directories if not name.startswith(".")]
+                    prefix = folder + root.split("/")[1:]
+                    for name in files:
+                        if name.startswith(".") or not name.lower().endswith(".md"):
+                            continue
+                        try:
+                            descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+                            content, mtime = load_note(descriptor)
+                        except (OSError, Refused):
+                            continue
+                        path = "/".join([*prefix, name])
+                        haystack = f"{path}\n{content}".casefold()
+                        if all(word in haystack for word in words):
+                            total += 1
+                            if len(hits) < limit or mtime > hits[0][0]:
+                                hit = (mtime, path, *snippet(content, words))
+                                if len(hits) < limit:
+                                    heapq.heappush(hits, hit)
+                                else:
+                                    heapq.heapreplace(hits, hit)
+            finally:
+                os.close(top)
+        hits.sort(key=lambda hit: hit[0], reverse=True)
+        results = []
+        for mtime, path, line, excerpt in hits:
+            results.append({"path": path, "modified": modified(mtime), "line": line, "snippet": excerpt})
+        return {"results": results, "total": total}
+
+
+    def capture(body):
+        arguments(body, ("text",), ("title",))
+        content = text_argument(body["text"], "text", MAX_CAPTURE).strip()
+        title = text_argument(body["title"], "title", 80) if "title" in body else ""
+        if ACTIVE_MARKUP.search(content):
+            raise Refused(400, "A captured note can't contain HTML tags or plugin code")
+        if not os.path.exists(READY_FILE):
+            raise Refused(503, "Obsidian sync isn't set up yet")
+
+        # Characters Obsidian rejects in file names or reads as link syntax.
+        title = "".join(c for c in title if c.isprintable() and c not in '\\/:*?"<>|#^[]').strip(" .")
+        stamp = datetime.datetime.now().strftime("%Y-%m-%d %H%M%S")
+        base = f"{stamp} {title}".encode()[:200].decode(errors="ignore").strip(" .")
+
+        try:
+            inbox = open_beneath([INBOX], os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                # Written under a hidden name, which sync ignores, then linked into
+                # place: the note appears whole and link() never overwrites.
+                temporary = f".capture-{secrets.token_hex(8)}"
+                descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o640, dir_fd=inbox)
+                try:
+                    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+                        handle.write(content + "\n")
+                    for attempt in range(1, 100):
+                        name = f"{base}.md" if attempt == 1 else f"{base} {attempt}.md"
+                        try:
+                            os.link(temporary, name, src_dir_fd=inbox, dst_dir_fd=inbox)
+                        except FileExistsError:
+                            continue
+                        return {"path": f"{INBOX}/{name}"}
+                    raise Refused(409, "Too many notes with that title")
+                finally:
+                    os.unlink(temporary, dir_fd=inbox)
+            finally:
+                os.close(inbox)
+        except OSError:
+            # Deleting or renaming the folder on another device detaches the mount.
+            raise Refused(503, f"Can't write to {INBOX}; the obsidian deployment may need a restart") from None
+
+
+    ROUTES = {"/search": search, "/read": read, "/capture": capture}
+
+
+    class Handler(BaseHTTPRequestHandler):
+        timeout = 15
+
+        def reply(self, status, value):
+            payload = json.dumps(value).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def do_GET(self):
+            if self.path == "/healthz":
+                self.reply(200, {"ok": True})
+            else:
+                self.reply(404, {"error": "Not found"})
+
+        def do_POST(self):
+            try:
+                self.reply(200, self.route())
+            except Refused as error:
+                self.reply(error.status, {"error": str(error)})
+
+        def route(self):
+            handler = ROUTES.get(self.path)
+            if handler is None:
+                raise Refused(404, "Not found")
+            if not os.path.exists(READY_FILE):
+                raise Refused(503, "Obsidian sync isn't set up yet")
+            if self.headers.get_content_type() != "application/json":
+                raise Refused(415, "Send application/json")
+            try:
+                length = int(self.headers.get("Content-Length", ""))
+            except ValueError:
+                raise Refused(411, "Content-Length is required") from None
+            if not 0 < length <= MAX_BODY:
+                raise Refused(413, "Body is empty or too large")
+            try:
+                body = json.loads(self.rfile.read(length))
+            except (ValueError, RecursionError):
+                body = None
+            if not isinstance(body, dict):
+                raise Refused(400, "Body must be a JSON object")
+            return handler(body)
+
+        def log_request(self, code="-", size="-"):
+            # Probes would drown the log. Bodies are never logged.
+            if self.path != "/healthz":
+                super().log_request(code, size)
+
+
+    if __name__ == "__main__":
+        ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+  sync.sh: |
+    #!/bin/sh
+    # Waits until a person has logged in and set the vault up, then keeps it synced.
+    set -eu
+    vault=/data/vault
+    rm -f /data/status/ready
+
+    trap 'exit 0' TERM
+    # `enabled` is the last setup step, so nothing downloads before he has chosen
+    # what to exclude.
+    until [ -e /data/state/enabled ] && ob sync-status --path "$vault" >/dev/null 2>&1; do
+      sleep 30 &
+      wait $!
+    done
+
+    # Reapplied on every start: no settings or plugin sync, and no merging into
+    # existing notes. Output dropped because it names the vault.
+    ob sync-config --path "$vault" --mode bidirectional --conflict-strategy conflict \
+      --configs "" --file-types pdf >/dev/null
+    # Don't let an empty, still-downloading vault look like a genuine search miss.
+    ob sync --path "$vault" >/dev/null 2>&1
+    touch /data/status/ready
+
+    # stdout names every file, and pod logs are searchable by Hermes, which would
+    # leak paths outside the allowed folders. The client keeps its own sync.log.
+    exec ob sync --path "$vault" --continuous >/dev/null 2>&1
+immutable: false

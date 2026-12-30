@@ -1,18 +1,27 @@
 resources:
   - ClusterRole.hermes-gateway.yaml
   - ClusterRoleBinding.hermes-gateway.yaml
+  - ConfigMap.bridge-code.yaml
   - ConfigMap.gateway-config.yaml
   - ConfigMap.hermes-config.yaml
+  - ConfigMap.obsidian-code.yaml
   - Deployment.gateway.yaml
   - Deployment.hermes.yaml
+  - Deployment.obsidian.yaml
   - ExternalSecret.brave.yaml
+  - ExternalSecret.bridge.yaml
   - ExternalSecret.gateway.yaml
+  - ExternalSecret.obsidian.yaml
   - ExternalSecret.telegram.yaml
   - ExternalSecret.webhook-secret.yaml
   - NetworkPolicy.gateway.yaml
   - NetworkPolicy.hermes.yaml
+  - NetworkPolicy.obsidian.yaml
   - Password.webhook-secret-webhook-secret.yaml
+  - PersistentVolumeClaim.bridge-state.yaml
   - PersistentVolumeClaim.data.yaml
+  - PersistentVolumeClaim.obsidian-data.yaml
   - Service.gateway.yaml
   - Service.hermes.yaml
+  - Service.obsidian.yaml
   - ServiceAccount.gateway.yaml

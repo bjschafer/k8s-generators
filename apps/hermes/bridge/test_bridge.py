@@ -1,0 +1,142 @@
+"""Offline boundary checks: python -B -m unittest discover -s apps/hermes/bridge."""
+
+import importlib.util
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import approvals
+import everyday
+import library_api
+import privileged
+import server
+import watches
+from common import ApiError
+
+
+class Bridge(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.enterContext(patch.object(approvals, 'DB_PATH', str(self.root / 'approvals.db')))
+        self.enterContext(patch.object(watches, 'DB', str(self.root / 'watches.db')))
+        self.enterContext(patch.dict(os.environ, {
+            'APPROVAL_BOT_TOKEN': '2:second', 'TELEGRAM_BOT_TOKEN': '1:first',
+            'TELEGRAM_USER': '7', 'TELEGRAM_THREAD': '9',
+        }, clear=True))
+
+    def test_privileged_request_needs_independent_bot(self):
+        for token in ('unset', '1:another'):
+            os.environ['APPROVAL_BOT_TOKEN'] = token
+            with self.assertRaises(ApiError) as raised:
+                server.dispatch('/do/restart_app', b'{"app":"sonarr"}')
+            self.assertEqual(raised.exception.status, 503)
+
+    def test_approval_is_exact_one_use_and_expires(self):
+        sent = []
+        def telegram(token, method, data):
+            if method == 'sendMessage':
+                sent.append(data)
+                return {'message_id': len(sent), 'text': data['text']}
+        self.enterContext(patch.object(approvals, '_call', telegram))
+        call = self.enterContext(patch.object(privileged, 'request', return_value=None))
+        for i, outcome in enumerate(('deny', 'expire', 'approve')):
+            code, reply = server.dispatch('/do/restart_app', b'{"app":"sonarr"}')
+            self.assertEqual((code, reply['status']), (202, 'pending'))
+            preview = sent[-1]
+            self.assertIn('"app": "sonarr"', preview['text'])
+            buttons = preview['reply_markup']['inline_keyboard'][0]
+            query = {'from': {'id': 7}, 'id': str(i), 'data': buttons[0]['callback_data'],
+                     'message': {'chat': {'id': 7, 'type': 'private'}, 'message_id': len(sent)}}
+            for change in ({'from': {'id': 8}}, {'message': {**query['message'], 'message_id': 0}},
+                           {'message': {**query['message'], 'chat': {'id': 8, 'type': 'private'}}}):
+                approvals._press('2:second', 7, {**query, **change})
+            call.assert_not_called()
+            if outcome == 'deny':
+                approvals._press('2:second', 7, {**query, 'data': buttons[1]['callback_data']})
+            if outcome == 'expire':
+                with approvals._db() as db:
+                    db.execute('UPDATE proposals SET expires=0')
+            with patch.dict(os.environ, SONARR_API_KEY='only-for-test'):
+                approvals._press('2:second', 7, query)
+                approvals._press('2:second', 7, query)
+        self.assertEqual(call.call_count, 1)
+        self.assertEqual(call.call_args.args[0], 'http://sonarr.media.svc.cluster.local:8989/api/v3/system/restart')
+
+    def test_refuse_broad_silence_and_stale_print(self):
+        with patch.object(privileged, 'request', return_value=[{'labels': {'alertname':'A', 'pod':'p'}}]) as req:
+            with self.assertRaises(ApiError):
+                privileged.silence_alert({'labels': {'alertname':'A'}, 'reason':'work', 'minutes':10})
+            self.assertEqual(req.call_count, 1)
+        with patch.object(everyday, 'request', side_effect=[
+            {'result': {'jobs': [{'job_id':'new'}]}},
+            {'result': {'status': {'print_stats': {'state':'printing'}}}},
+        ]):
+            with self.assertRaises(ApiError) as raised:
+                everyday.klipper_cancel({'printer':'trident','job_id':'old','filename':'part.gcode'})
+            self.assertEqual(raised.exception.status, 409)
+
+    def test_watch_cutoff_survives_reconfiguration(self):
+        spec = {'repo':'example/project', 'pr':3}
+        watches._add('pr', spec, spec, {}, 60)
+        watch = watches._add('pr', spec, spec, {'quiet_expiry':True, 'within_minutes':1}, 60)
+        self.assertTrue(watch['existing'])
+        with patch.object(watches.time, 'time', return_value=watches._timestamp(watch['deadline']) + 65), \
+             patch.object(watches, '_send') as send, patch.dict(watches.CHECKS, pr=lambda *args: 'green'):
+            watches._tick()
+            send.assert_not_called()
+            self.assertEqual(watches.watch_list({})['watches'][0]['status'], 'done')
+
+    def test_exclude_unshared_documents_even_if_api_ignores_filter(self):
+        with patch.object(library_api, '_paperless', side_effect=[
+            {'results':[{'id':1, 'name':'Hermes', 'matching_algorithm':0}]},
+            {'results':[{'id':2, 'tags':[], 'content':'private'}]},
+        ]):
+            with self.assertRaises(ApiError) as raised:
+                server.dispatch('/do/paperless_excerpt', b'{"id":2}')
+            self.assertEqual(raised.exception.status, 404)
+
+    def test_vault_scope_and_append_only_capture(self):
+        spec = importlib.util.spec_from_file_location('vault', Path(__file__).parents[1] / 'obsidian/server.py')
+        vault = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(vault)
+        vault.VAULT = self.root
+        vault.FOLDERS_FILE = self.root / 'folders'
+        vault.FOLDERS_FILE.write_text('Shared')
+        vault.READY_FILE = self.root / 'ready'
+        vault.READY_FILE.touch()
+        for folder in ('Shared', 'Private', vault.INBOX):
+            (self.root / folder).mkdir()
+            (self.root / folder / 'note.md').write_text('test ' + folder)
+        (self.root / 'Shared/link').symlink_to(self.root / 'Private')
+        for path in ('Private/note.md', 'Shared/../Private/note.md', 'Shared/link/note.md', 'Hermes Inbox/note.md'):
+            with self.assertRaises(vault.Refused):
+                vault.read({'path':path})
+        self.assertEqual(vault.search({'query':'test'})['total'], 1)
+        self.assertEqual(vault.read({'path':'Shared/note.md'})['content'], 'test Shared')
+        paths = [vault.capture({'text': text, 'title':'../note'})['path'] for text in ('one','two')]
+        self.assertEqual([(self.root / path).read_text() for path in paths], ['one\n','two\n'])
+        self.assertTrue(all(Path(path).parent == Path(vault.INBOX) for path in paths))
+
+    def test_recipe_import_cannot_make_mealie_fetch_a_url(self):
+        args = {'name':'Soup', 'ingredients':['2 cups water'], 'steps':['Boil.']}
+        with patch.dict(os.environ, MEALIE_TOKEN='test'), patch.object(everyday, 'request', return_value='soup') as req:
+            with self.assertRaises(ApiError):
+                everyday.import_recipe({**args, 'url':'https://example.com/'})
+            req.assert_not_called()
+            self.assertEqual(everyday.import_recipe(args), {'slug':'soup'})
+            recipe = json.loads(req.call_args.kwargs['data']['data'])
+            self.assertEqual(recipe['recipeIngredient'], ['2 cups water'])
+
+    def test_moving_meal_preserves_scale_notes_and_duration(self):
+        old = dict(id=1, userId='owner', groupId='household', title='Soup', text='Use leftovers',
+                   recipeId='soup', recipeScale=2, date='2026-12-01', endDate='2026-12-02')
+        with patch.dict(os.environ, MEALIE_TOKEN='test'), patch.object(everyday, 'request',
+                  side_effect=[old, {**old, 'entryType':'lunch'}]) as req:
+            everyday.plan_meal({'id':1, 'date':'2026-12-31', 'meal':'lunch'})
+            self.assertEqual(req.call_args.kwargs['data'],
+                             {**old, 'date':'2026-12-31', 'endDate':'2027-01-01', 'entryType':'lunch'})

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #MISE description="Synthesize all apps"
 #MISE depends=["install", "schemas"]
-#MISE sources=["apps/**/*.ts", "lib/**/*.ts", "imports/**/*.ts", "package.json", "bun.lock", "resources/**/*.json"]
+#MISE sources=["apps/**/*.ts", "apps/hermes/**/*", "apps/energy/*.sql", "lib/**/*.ts", "imports/**/*.ts", "package.json", "bun.lock", "resources/**/*.json"]
 #MISE outputs=["dist/**/*.yaml"]
 
 set -euo pipefail

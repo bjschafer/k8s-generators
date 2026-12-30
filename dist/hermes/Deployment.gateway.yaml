@@ -17,10 +17,7 @@ spec:
     matchLabels:
       cdk8s.io/metadata.addr: gateway-app-app-deployment-c8620520
   strategy:
-    rollingUpdate:
-      maxSurge: 25%
-      maxUnavailable: 25%
-    type: RollingUpdate
+    type: Recreate
   template:
     metadata:
       labels:
@@ -198,10 +195,178 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
+        - command:
+            - python3
+            - -Bu
+            - /bridge/server.py
+          env:
+            - name: APPROVAL_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: APPROVAL_BOT_TOKEN
+                  name: bridge
+            - name: BAMBUDDY_CONTROL_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: BAMBUDDY_CONTROL_API_KEY
+                  name: bridge
+            - name: GITHUB_RETRY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: GITHUB_RETRY_TOKEN
+                  name: bridge
+            - name: GITLAB_RETRY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: GITLAB_RETRY_TOKEN
+                  name: bridge
+            - name: FASTMAIL_ADDRESS
+              valueFrom:
+                secretKeyRef:
+                  key: FASTMAIL_ADDRESS
+                  name: bridge
+            - name: FASTMAIL_DRAFT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: FASTMAIL_DRAFT_TOKEN
+                  name: bridge
+            - name: FASTMAIL_SEND_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: FASTMAIL_SEND_TOKEN
+                  name: bridge
+            - name: FASTMAIL_CALENDAR_URL
+              valueFrom:
+                secretKeyRef:
+                  key: FASTMAIL_CALENDAR_URL
+                  name: bridge
+            - name: FASTMAIL_CALDAV_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: FASTMAIL_CALDAV_PASSWORD
+                  name: bridge
+            - name: FASTMAIL_INVITE_CALDAV_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: FASTMAIL_INVITE_CALDAV_PASSWORD
+                  name: bridge
+            - name: PAPERLESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: PAPERLESS_TOKEN
+                  name: bridge
+            - name: HOMEBOX_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: HOMEBOX_API_KEY
+                  name: bridge
+            - name: NETBOX_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: NETBOX_TOKEN
+                  name: bridge
+            - name: LINKWARDEN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: LINKWARDEN_TOKEN
+                  name: bridge
+            - name: MANYFOLD_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  key: MANYFOLD_CLIENT_ID
+                  name: bridge
+            - name: MANYFOLD_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: MANYFOLD_CLIENT_SECRET
+                  name: bridge
+            - name: TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: TELEGRAM_BOT_TOKEN
+                  name: telegram
+            - name: TELEGRAM_USER
+              value: "834388479"
+            - name: TELEGRAM_THREAD
+              value: "466106"
+            - name: HASS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: HASS_TOKEN
+                  name: gateway
+            - name: MEALIE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: MEALIE_TOKEN
+                  name: gateway
+            - name: PRINT_DIS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: PRINT_DIS_TOKEN
+                  name: gateway
+            - name: SEERR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: SEERR_API_KEY
+                  name: gateway
+            - name: TASKS_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  key: TASKS_CLIENT_ID
+                  name: gateway
+            - name: TASKS_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: TASKS_CLIENT_SECRET
+                  name: gateway
+            - name: SONARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: SONARR_API_KEY
+                  name: gateway
+            - name: RADARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: RADARR_API_KEY
+                  name: gateway
+            - name: LIDARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: LIDARR_API_KEY
+                  name: gateway
+          image: docker.io/library/python:3.14-slim
+          imagePullPolicy: IfNotPresent
+          name: bridge
+          resources:
+            limits:
+              cpu: "1"
+              memory: 256Mi
+            requests:
+              cpu: 10m
+              memory: 48Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /bridge
+              name: configmap-bridge-code
+              readOnly: true
+            - mountPath: /data
+              name: pvc-bridge-state
       dnsPolicy: ClusterFirst
       hostNetwork: false
       restartPolicy: Always
       securityContext:
+        fsGroup: 1000
         fsGroupChangePolicy: Always
         runAsGroup: 1000
         runAsNonRoot: true
@@ -214,3 +379,10 @@ spec:
         - configMap:
             name: gateway-config
           name: configmap-gateway-config
+        - configMap:
+            name: bridge-code
+          name: configmap-bridge-code
+        - name: pvc-bridge-state
+          persistentVolumeClaim:
+            claimName: bridge-state
+            readOnly: false

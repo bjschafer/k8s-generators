@@ -1,0 +1,2486 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bridge-code
+  namespace: hermes
+data:
+  approvals.py: |
+    """Approval gate for privileged actions, through a Telegram bot of its own.
+
+    Hermes can only propose. The preview and its buttons are in a chat of a bot
+    whose token it doesn't have, so nothing it reads or says can press Approve.
+
+    Deliberately no ACTIONS here, and privileged is imported as a module: whatever
+    collects ACTIONS from the bridge modules must never find the gated ones.
+    """
+
+    import json
+    import logging
+    import re
+    import secrets
+    import sqlite3
+    import threading
+    import time
+    from contextlib import contextmanager
+
+    import privileged
+    from common import ApiError, env, need, request
+
+    DB_PATH = "/data/approvals.db"
+    TTL = 600
+    POLL = 50
+    MAX_PENDING = 5
+    MAX_PER_HOUR = 30
+    # Telegram's limit. The preview is ASCII, so len() counts the way Telegram does.
+    MAX_MESSAGE = 4096
+    TOKEN = re.compile(r"([0-9]+):[A-Za-z0-9_-]+")
+
+    log = logging.getLogger(__name__)
+    # Held while a preview is sent and recorded, so a press can't arrive in between.
+    _lock = threading.Lock()
+
+
+    def _config():
+        token, hermes = env("APPROVAL_BOT_TOKEN"), env("TELEGRAM_BOT_TOKEN")
+        user = env("TELEGRAM_USER")
+        bot, other = TOKEN.fullmatch(token), TOKEN.fullmatch(hermes)
+        if not bot or not other or not user.isdecimal():
+            raise ApiError(
+                503, "approvals need APPROVAL_BOT_TOKEN, TELEGRAM_BOT_TOKEN and TELEGRAM_USER"
+            )
+        # The number before the colon names the bot and survives a token reset.
+        if bot[1] == other[1]:
+            raise ApiError(503, "APPROVAL_BOT_TOKEN is Hermes' bot; approvals need their own")
+        return token, int(user)
+
+
+    def _call(token, method, data, timeout=12):
+        # The token is in the URL, so nothing else about a failure is passed on.
+        try:
+            return request(
+                f"https://api.telegram.org/bot{token}/{method}",
+                method="POST",
+                data=data,
+                timeout=timeout,
+            )["result"]
+        except ApiError as error:
+            raise ApiError(502, f"Telegram {method} failed (HTTP {error.status})") from None
+        except Exception as error:
+            raise ApiError(502, f"Telegram {method} failed ({type(error).__name__})") from None
+
+
+    def _try(token, method, data):
+        """For chat upkeep, whose failure must not stop or repeat an action."""
+        try:
+            _call(token, method, data)
+        except ApiError as error:
+            log.warning("%s", error.message)
+
+
+    def _say(token, user, text, reply_to):
+        _try(
+            token,
+            "sendMessage",
+            {
+                "chat_id": user,
+                "text": text,
+                "reply_parameters": {"message_id": reply_to, "allow_sending_without_reply": True},
+                "link_preview_options": {"is_disabled": True},
+            },
+        )
+
+
+    @contextmanager
+    def _db():
+        db = sqlite3.connect(DB_PATH, timeout=10, isolation_level=None)
+        try:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS proposals (id TEXT PRIMARY KEY, nonce TEXT NOT NULL UNIQUE,"
+                " action TEXT NOT NULL, args TEXT NOT NULL, message_id INTEGER NOT NULL,"
+                " expires REAL NOT NULL, state TEXT NOT NULL)"
+            )
+            yield db
+        finally:
+            db.close()
+
+
+    def _pending(proposal, seconds):
+        return {
+            "status": "pending",
+            "id": proposal,
+            "expires_in": int(seconds),
+            "note": "Nothing has run. The user has to approve it in the approval bot's chat.",
+        }
+
+
+    def propose(action: str, args: dict) -> dict:
+        """Show the user exactly what would run. Nothing runs until they approve."""
+        need(action in privileged.ACTIONS, "unknown action")
+        need(isinstance(args, dict), "args must be a JSON object")
+        # This one string is what's shown, stored and run. ASCII escapes leave no
+        # invisible, bidirectional or look-alike characters in it.
+        try:
+            exact = json.dumps(args, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False)
+        except (TypeError, ValueError, RecursionError):
+            raise ApiError(400, "args must be plain JSON") from None
+        proposal = secrets.token_hex(4)
+        text = (
+            f"Approval request {proposal}\nAction: {action}\n"
+            f"Valid for {TTL // 60} minutes. Runs once, with exactly:\n\n{exact}"
+        )
+        need(len(text) <= MAX_MESSAGE, "too long to show in full for approval")
+        token, user = _config()
+
+        with _lock, _db() as db:
+            now = time.time()
+            db.execute(
+                "DELETE FROM proposals WHERE expires < ? AND state != 'executing'", (now - 3600,)
+            )
+            # A retry gets the request that's already waiting, not a second button.
+            same = db.execute(
+                "SELECT id, expires FROM proposals"
+                " WHERE action = ? AND args = ? AND state = 'pending' AND expires > ?",
+                (action, exact, now),
+            ).fetchone()
+            if same:
+                return _pending(same[0], same[1] - now)
+            waiting, recent = db.execute(
+                "SELECT count(*) FILTER (WHERE state = 'pending' AND expires > ?),"
+                " count(*) FILTER (WHERE expires > ?) FROM proposals",
+                (now, now + TTL - 3600),
+            ).fetchone()
+            if waiting >= MAX_PENDING or recent >= MAX_PER_HOUR:
+                raise ApiError(429, "too many approval requests; wait before proposing more")
+
+            nonce = secrets.token_urlsafe(18)
+            sent = _call(
+                token,
+                "sendMessage",
+                {
+                    "chat_id": user,
+                    "text": text,
+                    "link_preview_options": {"is_disabled": True},
+                    "reply_markup": {
+                        "inline_keyboard": [
+                            [
+                                {"text": "Approve", "callback_data": f"approve:{nonce}"},
+                                {"text": "Deny", "callback_data": f"deny:{nonce}"},
+                            ]
+                        ]
+                    },
+                },
+            )
+            # Never recorded, so its buttons do nothing.
+            if sent.get("text") != text:
+                raise ApiError(502, "Telegram altered the preview, so it can't be approved")
+            db.execute(
+                "INSERT INTO proposals VALUES (?, ?, ?, ?, ?, ?, 'pending')",
+                (proposal, nonce, action, exact, sent["message_id"], now + TTL),
+            )
+        return _pending(proposal, TTL)
+
+
+    def _execute(action, args):
+        fn = privileged.ACTIONS.get(action)
+        if fn is None:
+            return "failed", "That action no longer exists. Nothing ran."
+        try:
+            result = json.dumps(fn(json.loads(args)), indent=2)
+        except ApiError as error:
+            return "failed", f"Failed (HTTP {error.status}): {error.message}\nCheck before retrying."
+        except Exception as error:
+            return "failed", (
+                f"Failed ({type(error).__name__}). It may have partly run; check before retrying."
+            )
+        return "done", f"Done.\n{result}"
+
+
+    def _press(token, user, query):
+        message = query.get("message") or {}
+        chat = message.get("chat") or {}
+        verb, _, nonce = query.get("data", "").partition(":")
+        who = (query["from"]["id"], chat.get("id"), chat.get("type"))
+        if who != (user, user, "private") or verb not in ("approve", "deny"):
+            _try(token, "answerCallbackQuery", {"callback_query_id": query["id"], "text": "Not allowed."})
+            return
+        message_id = message.get("message_id")
+        # The only way out of pending, so a second or replayed press matches nothing.
+        with _lock, _db() as db:
+            rows = db.execute(
+                "UPDATE proposals SET state = ? WHERE nonce = ? AND message_id = ?"
+                " AND state = 'pending' AND expires > ? RETURNING id, action, args",
+                ("executing" if verb == "approve" else "denied", nonce, message_id, time.time()),
+            ).fetchall()
+
+        answer = ("Running" if verb == "approve" else "Denied") if rows else "Expired or already used"
+        _try(token, "answerCallbackQuery", {"callback_query_id": query["id"], "text": answer})
+        # Without reply_markup this removes the buttons.
+        _try(token, "editMessageReplyMarkup", {"chat_id": user, "message_id": message_id})
+        if not rows:
+            return
+
+        proposal, action, args = rows[0]
+        if verb == "deny":
+            state, report = "denied", "Denied. Nothing ran."
+        else:
+            state, report = _execute(action, args)
+            with _db() as db:
+                db.execute("UPDATE proposals SET state = ? WHERE id = ?", (state, proposal))
+        # Never args or results: they can hold private text.
+        print(f"approval {proposal} {action}: {state}", flush=True)
+        if len(report) > 2000:
+            report = report[:2000] + "\n(result cut)"
+        _say(token, user, f"{proposal}: {report}", message_id)
+
+
+    def run():
+        """Wait for button presses. Run it once, as a daemon thread, in one replica."""
+        try:
+            token, user = _config()
+        except ApiError as error:
+            log.warning("approvals are off: %s", error.message)
+            return
+        # Still executing means a restart cut it off. It is not run again.
+        with _db() as db:
+            cut = db.execute(
+                "UPDATE proposals SET state = 'unknown' WHERE state = 'executing'"
+                " RETURNING id, message_id"
+            ).fetchall()
+        for proposal, message_id in cut:
+            _say(token, user, f"{proposal}: cut off by a restart. It may or may not have run.", message_id)
+
+        offset = 0
+        while True:
+            try:
+                updates = _call(
+                    token,
+                    "getUpdates",
+                    {"offset": offset, "timeout": POLL, "allowed_updates": ["callback_query"]},
+                    timeout=POLL + 10,
+                )
+                for update in updates:
+                    offset = update["update_id"] + 1
+                    if query := update.get("callback_query"):
+                        _press(token, user, query)
+            except ApiError as error:
+                log.warning("%s", error.message)
+                time.sleep(5)
+            except Exception as error:
+                log.error("approval poll failed: %s", type(error).__name__)
+                time.sleep(5)
+  common.py: |
+    """The bridge never forwards Telegram-supplied headers, upstream errors or redirects."""
+
+    import json
+    import os
+    from http.client import HTTPException
+    from urllib.error import HTTPError
+    from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+
+    class ApiError(Exception):
+        def __init__(self, status, message):
+            super().__init__(message)
+            self.status = status
+            self.message = message
+
+
+    def need(condition, message):
+        if not condition:
+            raise ApiError(400, message)
+
+
+    def env(name):
+        value = os.environ.get(name, '').strip()
+        if not value or value == 'unset':
+            raise ApiError(503, f'{name} is not configured')
+        return value
+
+
+    class NoRedirect(HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+
+    _client = build_opener(NoRedirect())
+    _MAX_BYTES = 16 * 1024 * 1024
+
+
+    def request(url, *, method='GET', headers=None, data=None, timeout=12, raw=False):
+        headers = dict(headers or {})
+        if isinstance(data, (dict, list)):
+            headers.setdefault('Content-Type', 'application/json')
+            data = json.dumps(data, allow_nan=False).encode()
+        req = Request(url, data=data, headers=headers, method=method)
+        try:
+            with _client.open(req, timeout=timeout) as response:
+                body = response.read(_MAX_BYTES + 1)
+            if len(body) > _MAX_BYTES:
+                raise ApiError(502, 'Upstream response too large')
+            if raw:
+                return body
+            return json.loads(body) if body.strip() else None
+        except HTTPError as exc:
+            exc.close()
+            raise ApiError(exc.code if 400 <= exc.code <= 599 else 502,
+                           f'Upstream HTTP {exc.code}') from None
+        except (OSError, HTTPException, ValueError, RecursionError):
+            raise ApiError(502, 'Upstream unavailable or invalid response; check state before retrying') from None
+  energy.py: |
+    """Household electricity usage and cost, from the energy app's JSON feed.
+
+    The feed is one fixed file holding the whole history (apps/energy/export.sql
+    defines the row shapes); arguments only choose which part of it comes back.
+    """
+
+    import re
+    from datetime import date
+
+    from common import need, request
+
+    FEED_URL = "http://energy-feed.energy.svc.cluster.local:8080/energy.json"
+
+    # Longest range per granularity, in days, so a reply stays small enough to read.
+    MAX_DAYS = {"hourly": 7, "daily": 92, "monthly": 1100, "billing": 1100}
+
+    DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
+
+
+    def _date(args, key):
+        value = args.get(key)
+        need(isinstance(value, str) and DATE.match(value), f"{key} must be YYYY-MM-DD")
+        try:
+            return date.fromisoformat(value)
+        except ValueError:
+            need(False, f"{key} is not a real date")
+
+
+    def _total(values, digits):
+        """Sum, or None if any part is unknown: a partial cost reads as a low one."""
+        values = list(values)
+        if not values or any(v is None for v in values):
+            return None
+        return round(sum(values), digits)
+
+
+    def _summarise(rows):
+        return {
+            "kwh": _total((r["kwh"] for r in rows), 3),
+            "billed_cost_usd": _total((r["billed_cost_usd"] for r in rows), 2),
+            "rd1_energy_usd": _total((r["rd1_energy_usd"] for r in rows), 2),
+        }
+
+
+    def _hourly(feed, start, end):
+        return [
+            {"date": d, "hour": h, "kwh": kwh, "billed_cost_usd": billed, "rd1_energy_usd": rd1}
+            for d, h, kwh, billed, rd1 in feed["hourly"]
+            if start <= d <= end
+        ]
+
+
+    def _daily(feed, start, end):
+        hours = {}
+        for row in _hourly(feed, start, end):
+            hours.setdefault(row["date"], []).append(row)
+        return [
+            {
+                "date": d,
+                "kwh": kwh,
+                "billed_cost_usd": _total((r["billed_cost_usd"] for r in hours.get(d, ())), 4),
+                "rd1_energy_usd": _total((r["rd1_energy_usd"] for r in hours.get(d, ())), 4),
+            }
+            for d, kwh in feed["daily"]
+            if start <= d <= end
+        ]
+
+
+    def _monthly(feed, start, end):
+        months = {}
+        for row in _daily(feed, start, end):
+            months.setdefault(row["date"][:7], []).append(row)
+        return [
+            {"month": month, "days_with_data": len(rows), **_summarise(rows)}
+            for month, rows in months.items()
+        ]
+
+
+    def _billing(feed, start, end):
+        # A period covers the days after period_start up to and including period_end.
+        return [
+            {
+                "period_start": first,
+                "period_end": last,
+                "kwh": kwh,
+                "amount_usd": amount,
+                "modelled_total_usd": modelled,
+            }
+            for first, last, kwh, amount, modelled in feed["billing"]
+            if first < end and last >= start
+        ]
+
+
+    def energy_usage(args):
+        need(set(args) <= {"granularity", "start", "end"}, "only granularity, start and end are accepted")
+        granularity = args.get("granularity")
+        need(
+            isinstance(granularity, str) and granularity in MAX_DAYS,
+            "granularity must be hourly, daily, monthly or billing",
+        )
+        first, last = _date(args, "start"), _date(args, "end")
+        need(first <= last, "start must not be after end")
+        limit = MAX_DAYS[granularity]
+        need((last - first).days < limit, f"{granularity} covers at most {limit} days")
+        start, end = first.isoformat(), last.isoformat()
+
+        feed = request(FEED_URL)
+        result = {
+            "granularity": granularity,
+            "start": start,
+            "end": end,
+            "data_through": feed["daily"][-1][0] if feed["daily"] else None,
+            "exported_at": feed["generated_at"],
+        }
+        if granularity == "billing":
+            result["rows"] = _billing(feed, start, end)
+            return result
+
+        build = {"hourly": _hourly, "daily": _daily, "monthly": _monthly}[granularity]
+        rows = build(feed, start, end)
+        result["totals"] = _summarise(rows)
+        result["rows"] = rows
+        return result
+
+
+    ACTIONS = {"energy_usage": energy_usage}
+  everyday.py: |
+    """Everyday writes.
+
+    ACTIONS run on a direct request. PRIVILEGED is only for the approval bot, which
+    shows the action name and every argument before calling it, so each of those
+    takes arguments that identify their target to a person, and checks them against
+    the upstream before writing.
+    """
+
+    import json
+    import re
+    from datetime import date
+
+    from common import ApiError, env, need, request
+
+    SEERR = "http://seerr.overseerr.svc.cluster.local:5055/api/v1"
+    PRINT_DIS = "http://print-dis.print-dis.svc.cluster.local:8080/api/v1"
+    SPOOLMAN = "http://spoolman.spoolman.svc.cluster.local:8000/api/v1"
+    HASS = "http://home-assistant.hass.svc.cluster.local:8123/api"
+    BAMBUDDY = "http://bambuddy.bambuddy.svc.cluster.local:8000/api/v1"
+    MEALIE = "http://mealie.mealie.svc.cluster.local:9000/api"
+    NETBOX = "http://netbox.netbox.svc.cluster.local:8080/api"
+
+    KLIPPER = {
+        "trident": "http://trident.cmdcentral.xyz:7125",
+        "pandora": "http://pandora.cmdcentral.xyz:7125",
+    }
+    PRINT_STATUSES = ("requested", "needs_info", "printing", "ready", "delivered", "cancelled")
+    DEVICE_STATUSES = ("offline", "active", "planned", "staged", "failed", "inventory", "decommissioning")
+    # Fixed, because other climate entities include a car's preconditioning.
+    THERMOSTAT = "climate.upstairs"
+    THERMOSTAT_MIN_F = 60
+    THERMOSTAT_MAX_F = 78
+
+
+    def _keys(args, required, optional=()):
+        need(isinstance(args, dict), "Arguments must be an object")
+        missing = set(required) - args.keys()
+        need(not missing, f"Missing: {', '.join(sorted(missing))}")
+        extra = args.keys() - set(required) - set(optional)
+        need(not extra, f"Unknown arguments: {', '.join(sorted(extra))}")
+
+
+    def _int(value, name, low=1, high=2**31 - 1):
+        need(type(value) is int and low <= value <= high, f"{name} must be an integer from {low} to {high}")
+        return value
+
+
+    def _number(value, name, low, high):
+        need(type(value) in (int, float) and low <= value <= high, f"{name} must be a number from {low} to {high}")
+        return value
+
+
+    def _text(value, name, limit=200):
+        need(
+            isinstance(value, str) and value.strip() and len(value) <= limit and value.isprintable(),
+            f"{name} must be a non-empty line of at most {limit} characters",
+        )
+        return value
+
+
+    def _choice(value, name, choices):
+        need(isinstance(value, str) and value in choices, f"{name} must be one of: {', '.join(choices)}")
+        return value
+
+
+    def _bearer(name):
+        return {"Authorization": f"Bearer {env(name)}"}
+
+
+    def seerr_request(args):
+        _keys(args, ("media_type", "tmdb_id"), ("seasons",))
+        kind = _choice(args["media_type"], "media_type", ("movie", "tv"))
+        body = {"mediaType": kind, "mediaId": _int(args["tmdb_id"], "tmdb_id")}
+        if kind == "movie":
+            need("seasons" not in args, "seasons is only for tv")
+        else:
+            seasons = args.get("seasons")
+            if seasons != "all":
+                need(isinstance(seasons, list) and 0 < len(seasons) <= 100, 'tv needs seasons: "all" or a list of numbers')
+                for season in seasons:
+                    _int(season, "season", 0, 1000)
+            body["seasons"] = seasons
+        result = request(f"{SEERR}/request", method="POST", headers={"X-Api-Key": env("SEERR_API_KEY")}, data=body, timeout=30)
+        # Seerr answers 202 with only a message when there is nothing left to request.
+        if "id" not in result:
+            return {"created": False, "message": result.get("message")}
+        return {"created": True, "id": result["id"], "status": result.get("status")}
+
+
+    def print_request_status(args):
+        _keys(args, ("id", "status"))
+        request_id = _int(args["id"], "id")
+        status = _choice(args["status"], "status", PRINT_STATUSES)
+        result = request(
+            f"{PRINT_DIS}/requests/{request_id}/status",
+            method="POST",
+            headers=_bearer("PRINT_DIS_TOKEN"),
+            data={"status": status},
+        )
+        return {key: result.get(key) for key in ("id", "title", "status", "url")}
+
+
+    def spool_add(args):
+        _keys(args, ("filament_id",), ("initial_weight", "remaining_weight", "location", "lot_nr", "comment"))
+        body = {"filament_id": _int(args["filament_id"], "filament_id")}
+        for key in ("initial_weight", "remaining_weight"):
+            if key in args:
+                body[key] = _number(args[key], key, 0, 10000)
+        if "initial_weight" in body and "remaining_weight" in body:
+            need(body["remaining_weight"] <= body["initial_weight"], "remaining_weight exceeds initial_weight")
+        for key in ("location", "lot_nr", "comment"):
+            if key in args:
+                body[key] = _text(args[key], key, 64 if key != "comment" else 1024)
+        result = request(f"{SPOOLMAN}/spool", method="POST", data=body)
+        filament = result.get("filament", {})
+        return {
+            "id": result["id"],
+            "filament": filament.get("name"),
+            "vendor": filament.get("vendor", {}).get("name"),
+            "material": filament.get("material"),
+            "remaining_weight": result.get("remaining_weight"),
+            "location": result.get("location"),
+        }
+
+
+    def _hass_state(entity_id):
+        state = request(f"{HASS}/states/{entity_id}", headers=_bearer("HASS_TOKEN"))
+        if state.get("state") == "unavailable":
+            raise ApiError(409, f"{entity_id} is unavailable")
+        return state
+
+
+    def light_set(args):
+        _keys(args, ("entity_id", "on"))
+        entity_id = args["entity_id"]
+        need(
+            isinstance(entity_id, str) and re.fullmatch(r"light\.[a-z0-9_]{1,200}", entity_id),
+            "entity_id must be a light.* entity",
+        )
+        need(type(args["on"]) is bool, "on must be true or false")
+        # A service call for an entity that doesn't exist succeeds silently.
+        _hass_state(entity_id)
+        service = "turn_on" if args["on"] else "turn_off"
+        request(f"{HASS}/services/light/{service}", method="POST", headers=_bearer("HASS_TOKEN"), data={"entity_id": entity_id})
+        return {"entity_id": entity_id, "requested": "on" if args["on"] else "off"}
+
+
+    def thermostat_set(args):
+        _keys(args, ("temperature_f",))
+        target = _number(args["temperature_f"], "temperature_f", THERMOSTAT_MIN_F, THERMOSTAT_MAX_F)
+        state = _hass_state(THERMOSTAT)
+        previous = state.get("attributes", {}).get("temperature")
+        # heat_cool has a low and a high target instead, and off has none.
+        if state.get("state") not in ("heat", "cool") or previous is None:
+            raise ApiError(409, f"Thermostat mode is {state.get('state')}; a single target only works in heat or cool")
+        request(
+            f"{HASS}/services/climate/set_temperature",
+            method="POST",
+            headers=_bearer("HASS_TOKEN"),
+            data={"entity_id": THERMOSTAT, "temperature": target},
+            timeout=30,
+        )
+        return {"mode": state["state"], "previous_f": previous, "requested_f": target}
+
+
+    def _klipper_control(command, states, args):
+        _keys(args, ("printer", "job_id", "filename"))
+        printer = _choice(args["printer"], "printer", tuple(KLIPPER))
+        job_id = _text(args["job_id"], "job_id", 32)
+        filename = _text(args["filename"], "filename", 500)
+        base = KLIPPER[printer]
+        jobs = request(f"{base}/server/history/list?limit=1&order=desc")["result"]["jobs"]
+        stats = request(f"{base}/printer/objects/query?print_stats")["result"]["status"]["print_stats"]
+        if not (
+            jobs
+            and jobs[0]["job_id"] == job_id
+            and jobs[0]["status"] == "in_progress"
+            and jobs[0]["filename"] == filename
+            and stats["filename"] == filename
+            and stats["state"] in states
+        ):
+            raise ApiError(409, f"{printer} is not running that job (state: {stats['state']}); nothing was done")
+        # Moonraker answers only once the printer's macro has finished.
+        request(f"{base}/printer/print/{command}", method="POST", timeout=90)
+        return {"printer": printer, "job_id": job_id, "filename": filename, "done": command}
+
+
+    def klipper_pause(args):
+        return _klipper_control("pause", ("printing",), args)
+
+
+    def klipper_cancel(args):
+        return _klipper_control("cancel", ("printing", "paused"), args)
+
+
+    def _bambu_control(command, states, args):
+        _keys(args, ("printer_id", "printer_name", "archive_id", "job_name"))
+        printer_id = _int(args["printer_id"], "printer_id")
+        printer_name = _text(args["printer_name"], "printer_name")
+        archive_id = _int(args["archive_id"], "archive_id")
+        job_name = _text(args["job_name"], "job_name", 500)
+        # Its own key: the read key has no printer control scope.
+        headers = {"X-API-Key": env("BAMBUDDY_CONTROL_API_KEY")}
+        base = f"{BAMBUDDY}/printers/{printer_id}"
+        status = request(f"{base}/status", headers=headers)
+        if not (
+            status.get("connected")
+            and status.get("name") == printer_name
+            and status.get("state") in states
+            and status.get("current_archive_id") == archive_id
+            and status.get("subtask_name") == job_name
+        ):
+            raise ApiError(409, f"That printer is not running that job (state: {status.get('state')}); nothing was done")
+        request(f"{base}/print/{command}", method="POST", headers=headers, timeout=30)
+        return {"printer": printer_name, "job_name": job_name, "sent": command}
+
+
+    def bambu_pause(args):
+        return _bambu_control("pause", ("RUNNING",), args)
+
+
+    def bambu_cancel(args):
+        return _bambu_control("stop", ("RUNNING", "PAUSE"), args)
+
+
+    def _netbox(path, **kwargs):
+        token = env("NETBOX_TOKEN")
+        scheme = "Bearer" if token.startswith("nbt_") else "Token"
+        return request(f"{NETBOX}/{path}/", headers={"Authorization": f"{scheme} {token}"}, **kwargs)
+
+
+    def _netbox_device(args):
+        device_id = _int(args["device_id"], "device_id")
+        identity = _text(args["device"], "device")
+        device = _netbox(f"dcim/devices/{device_id}")
+        # Drives have no name, so the serial identifies them.
+        if identity not in (device.get("name"), device.get("serial")):
+            raise ApiError(409, f"Device {device_id} has neither that name nor that serial; nothing was done")
+        return device_id, identity, device
+
+
+    def netbox_set_status(args):
+        _keys(args, ("device_id", "device", "status"))
+        status = _choice(args["status"], "status", DEVICE_STATUSES)
+        device_id, identity, device = _netbox_device(args)
+        _netbox(f"dcim/devices/{device_id}", method="PATCH", data={"status": status})
+        return {"device": identity, "previous": device["status"]["value"], "status": status}
+
+
+    def netbox_set_location(args):
+        _keys(args, ("device_id", "device", "location_id", "location"))
+        location_id = _int(args["location_id"], "location_id")
+        name = _text(args["location"], "location", 100)
+        device_id, identity, device = _netbox_device(args)
+        location = _netbox(f"dcim/locations/{location_id}")
+        if location["name"] != name or location["site"]["id"] != device["site"]["id"]:
+            raise ApiError(409, "That location's name or site does not match; nothing was done")
+        _netbox(f"dcim/devices/{device_id}", method="PATCH", data={"location": location_id})
+        return {"device": identity, "previous": (device.get("location") or {}).get("name"), "location": name}
+
+
+    def import_recipe(args):
+        # Pass structured recipe text, never an arbitrary URL for the server to fetch.
+        _keys(args, ("name", "ingredients", "steps"))
+        recipe = {"@context": "https://schema.org", "@type": "Recipe", "name": _text(args["name"], "name")}
+        for key, field in (("ingredients", "recipeIngredient"), ("steps", "recipeInstructions")):
+            lines = args[key]
+            need(isinstance(lines, list) and 0 < len(lines) <= 100, f"Expected 1 to 100 {key}")
+            recipe[field] = [_text(line, key, 3000) for line in lines]
+        slug = request(f"{MEALIE}/recipes/create/html-or-json", method="POST", headers=_bearer("MEALIE_TOKEN"),
+                       data={"data": json.dumps(recipe)}, timeout=30)
+        return {"slug": slug}
+
+
+    def plan_meal(args):
+        _keys(args, ("date", "meal"), ("id", "recipe_id"))
+        need(args.get("id") is not None or "recipe_id" in args, "A new entry needs a recipe_id")
+        meal = _choice(args["meal"], "meal", ("breakfast", "lunch", "dinner", "side", "snack", "drink", "dessert"))
+        try:
+            day = date.fromisoformat(args["date"])
+        except (ValueError, TypeError):
+            raise ApiError(400, "Expected YYYY-MM-DD") from None
+        url = f"{MEALIE}/households/mealplans"
+        headers = _bearer("MEALIE_TOKEN")
+        body = {}
+        if "id" in args:
+            url += f'/{_int(args["id"], "id")}'
+            current = request(url, headers=headers)
+            for key in ("id", "userId", "groupId", "title", "text", "recipeId", "recipeScale"):
+                body[key] = current[key]
+            if current.get("endDate"):
+                duration = date.fromisoformat(current["endDate"]) - date.fromisoformat(current["date"])
+                body["endDate"] = (day + duration).isoformat()
+        if "recipe_id" in args:
+            recipe = args["recipe_id"]
+            need(isinstance(recipe, str) and re.fullmatch(r"[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}", recipe),
+                 "Expected a recipe UUID")
+            body["recipeId"] = recipe
+        body.update(date=day.isoformat(), entryType=meal)
+        result = request(url, method="PUT" if "id" in args else "POST", headers=headers, data=body)
+        return {key: result[key] for key in ("id", "date", "entryType", "recipeId")}
+
+
+    ACTIONS = {
+        "import_recipe": import_recipe,
+        "plan_meal": plan_meal,
+        "seerr_request": seerr_request,
+        "print_request_status": print_request_status,
+        "spool_add": spool_add,
+        "light_set": light_set,
+    }
+
+    PRIVILEGED = {
+        "klipper_pause": klipper_pause,
+        "klipper_cancel": klipper_cancel,
+        "bambu_pause": bambu_pause,
+        "bambu_cancel": bambu_cancel,
+        "thermostat_set": thermostat_set,
+        "netbox_set_status": netbox_set_status,
+        "netbox_set_location": netbox_set_location,
+    }
+  library_api.py: |
+    """Searches over the document, inventory, model and bookmark apps.
+
+    The only write is saving a bookmark. Paperless is limited twice: its token
+    belongs to a user who can only view, and every document returned carries the
+    `Hermes` tag, checked here because Paperless ignores filters it doesn't know.
+    """
+
+    import html
+    import ipaddress
+    import re
+    import socket
+    import time
+    from urllib.parse import urlencode, urlsplit
+
+    from common import ApiError, env, need, request
+
+    PAPERLESS = "http://paperless.paperless.svc.cluster.local:8000/api"
+    HOMEBOX = "http://homebox.homebox.svc.cluster.local:7745/api/v1"
+    NETBOX = "http://netbox.netbox.svc.cluster.local:8080/api"
+    MANYFOLD = "http://manyfold.manyfold.svc.cluster.local:3214"
+    MANYFOLD_PUBLIC = "https://models.cmdcentral.xyz"
+    MANYFOLD_TYPE = "application/vnd.manyfold.v0+json"
+    LINKWARDEN = "http://bookmarks.bookmarks.svc.cluster.local:3000/api/v1"
+
+    PAPERLESS_TAG = "Hermes"
+    EXCERPT_CHARS = 4000
+    # Linkwarden fetches what it saves, from inside the cluster.
+    PRIVATE_SUFFIXES = (
+        ".localhost",
+        ".local",
+        ".localdomain",
+        ".internal",
+        ".lan",
+        ".home.arpa",
+        ".svc",
+        ".cmdcentral.xyz",
+        ".cmdcentral.net",
+    )
+
+    _manyfold_token = None
+    _manyfold_expires = 0.0
+
+
+    def _args(args, required, optional=()):
+        need(isinstance(args, dict), "Arguments must be an object")
+        missing = set(required) - args.keys()
+        need(not missing, f"Missing: {', '.join(sorted(missing))}")
+        extra = args.keys() - set(required) - set(optional)
+        need(not extra, f"Unknown arguments: {', '.join(sorted(extra))}")
+
+
+    def _int(value, name, low=1, high=2**31 - 1):
+        need(type(value) is int and low <= value <= high, f"{name} must be an integer from {low} to {high}")
+        return value
+
+
+    def _text(value, name, limit=200):
+        need(
+            isinstance(value, str) and value.strip() and len(value) <= limit and value.isprintable(),
+            f"{name} must be a non-empty line of at most {limit} characters",
+        )
+        return value.strip()
+
+
+    def _search_args(args):
+        _args(args, ("query",), ("limit",))
+        return _text(args["query"], "query"), _int(args.get("limit", 10), "limit", 1, 25)
+
+
+    def _clip(value, limit=300):
+        return value[:limit] if value else value
+
+
+    def _name(value):
+        return value.get("name") or value.get("display") if value else None
+
+
+    # Paperless
+
+
+    def _paperless(path, params):
+        headers = {
+            "Authorization": f"Token {env('PAPERLESS_TOKEN')}",
+            # ALLOWED_HOSTS has the public name and localhost, not the service name.
+            "Host": "localhost",
+            "Accept": "application/json; version=10",
+        }
+        return request(f"{PAPERLESS}/{path}/?{urlencode(params)}", headers=headers)
+
+
+    def _paperless_tag():
+        tags = _paperless("tags", {"name__iexact": PAPERLESS_TAG})["results"]
+        if len(tags) != 1 or tags[0].get("name") != PAPERLESS_TAG:
+            raise ApiError(503, f"Paperless needs exactly one tag named {PAPERLESS_TAG} that the token's user can view")
+        # Any other matching algorithm lets Paperless put the tag on documents itself.
+        if tags[0]["matching_algorithm"] != 0:
+            raise ApiError(503, f"Set the matching algorithm of the Paperless tag {PAPERLESS_TAG} to None")
+        return tags[0]["id"]
+
+
+    def _paperless_documents(tag, params):
+        result = _paperless("documents", {"tags__id__all": tag, **params})
+        return [doc for doc in result["results"] if tag in doc["tags"]], bool(result.get("next"))
+
+
+    def paperless_search(args):
+        query, limit = _search_args(args)
+        documents, more = _paperless_documents(
+            _paperless_tag(), {"text": query, "page_size": limit, "fields": "id,title,created,tags"}
+        )
+        found = []
+        for doc in documents:
+            highlight = (doc.get("__search_hit__") or {}).get("highlights") or ""
+            found.append(
+                {
+                    "id": doc["id"],
+                    "title": doc["title"],
+                    "created": doc.get("created"),
+                    "snippet": _clip(html.unescape(re.sub(r"<[^>]*>", "", highlight))),
+                }
+            )
+        return {"documents": found, "more": more}
+
+
+    def paperless_excerpt(args):
+        _args(args, ("id",), ("offset",))
+        document_id = _int(args["id"], "id")
+        offset = _int(args.get("offset", 0), "offset", 0, 10_000_000)
+        documents, _ = _paperless_documents(
+            _paperless_tag(), {"id__in": document_id, "fields": "id,title,created,tags,content"}
+        )
+        doc = next((doc for doc in documents if doc["id"] == document_id), None)
+        if doc is None:
+            raise ApiError(404, f"No document with that id is tagged {PAPERLESS_TAG} and visible")
+        content = doc.get("content") or ""
+        end = offset + EXCERPT_CHARS
+        return {
+            "id": document_id,
+            "title": doc["title"],
+            "created": doc.get("created"),
+            "excerpt": content[offset:end],
+            "next_offset": end if end < len(content) else None,
+            "length": len(content),
+        }
+
+
+    # Homebox
+
+
+    def homebox_search(args):
+        query, limit = _search_args(args)
+        result = request(
+            f"{HOMEBOX}/entities?{urlencode({'q': query, 'page': 1, 'pageSize': limit})}",
+            headers={"Authorization": f"Bearer {env('HOMEBOX_API_KEY')}"},
+        )
+        items = [
+            {
+                "id": item["id"],
+                "asset_id": item.get("assetId"),
+                "name": item["name"],
+                "description": _clip(item.get("description")),
+                "quantity": item.get("quantity"),
+                "location": _name(item.get("parent")),
+                "tags": [tag["name"] for tag in item.get("tags") or []],
+            }
+            for item in result["items"]
+        ]
+        return {"items": items, "total": result.get("total")}
+
+
+    # NetBox
+
+
+    def _netbox(path, params):
+        token = env("NETBOX_TOKEN")
+        scheme = "Bearer" if token.startswith("nbt_") else "Token"
+        return request(
+            f"{NETBOX}/dcim/{path}/?{urlencode(params, doseq=True)}",
+            headers={"Authorization": f"{scheme} {token}"},
+        )
+
+
+    def _device(device):
+        kind = device.get("device_type") or {}
+        return {
+            "id": device["id"],
+            "name": device.get("name"),
+            "serial": device.get("serial"),
+            "manufacturer": _name(kind.get("manufacturer")),
+            "model": kind.get("model"),
+            "role": _name(device.get("role")),
+            "status": (device.get("status") or {}).get("value"),
+            "site": _name(device.get("site")),
+            "rack": _name(device.get("rack")),
+            "position": device.get("position"),
+            "parent": _name(device.get("parent_device")),
+        }
+
+
+    def netbox_devices(args):
+        query, limit = _search_args(args)
+        result = _netbox("devices", {"q": query, "limit": limit})
+        return {"devices": [_device(device) for device in result["results"]], "total": result.get("count")}
+
+
+    def netbox_locations(args):
+        query, limit = _search_args(args)
+        result = _netbox("locations", {"q": query, "limit": limit})
+        return {"locations": [
+            {"id": row["id"], "name": row["name"], "site": _name(row["site"])}
+            for row in result["results"]
+        ]}
+
+
+    def netbox_bays(args):
+        _args(args, ("device_id",))
+        result = _netbox("device-bays", {"device_id": _int(args["device_id"], "device_id"), "limit": 100})
+        installed = [bay["installed_device"]["id"] for bay in result["results"] if bay.get("installed_device")]
+        # The bay only names its device, and drives have no name: fetch serials and models.
+        devices = {}
+        if installed:
+            for device in _netbox("devices", {"id": installed, "limit": 100})["results"]:
+                devices[device["id"]] = _device(device)
+        bays = []
+        for bay in result["results"]:
+            device = devices.get((bay.get("installed_device") or {}).get("id"))
+            bays.append(
+                {
+                    "bay_id": bay["id"],
+                    "name": bay["name"],
+                    "label": bay.get("label"),
+                    "installed": device
+                    and {key: device[key] for key in ("id", "name", "serial", "manufacturer", "model", "status")},
+                }
+            )
+        return {"bays": bays, "more": bool(result.get("next"))}
+
+
+    # Manyfold
+
+
+    def _manyfold(path):
+        global _manyfold_token, _manyfold_expires
+        # The token endpoint allows 10 calls in 3 minutes, so keep the token.
+        if time.monotonic() >= _manyfold_expires:
+            grant = {
+                "grant_type": "client_credentials",
+                "client_id": env("MANYFOLD_CLIENT_ID"),
+                "client_secret": env("MANYFOLD_CLIENT_SECRET"),
+                "scope": "read",
+            }
+            issued = request(
+                f"{MANYFOLD}/oauth/token",
+                method="POST",
+                headers={"Content-Type": "application/x-www-form-urlencoded"},
+                data=urlencode(grant).encode(),
+            )
+            _manyfold_token = issued["access_token"]
+            _manyfold_expires = time.monotonic() + issued["expires_in"] - 60
+        return request(
+            f"{MANYFOLD}{path}",
+            headers={"Authorization": f"Bearer {_manyfold_token}", "Accept": MANYFOLD_TYPE},
+        )
+
+
+    def _manyfold_ref(ref):
+        model_id = ref["@id"].rstrip("/").rsplit("/", 1)[-1]
+        return {"id": model_id, "name": ref.get("name"), "url": f"{MANYFOLD_PUBLIC}/models/{model_id}"}
+
+
+    def manyfold_search(args):
+        query, limit = _search_args(args)
+        # Manyfold answers these with a redirect to following or importing, not a search.
+        need(not set(query) & set("@:"), "query can't contain @ or :")
+        result = _manyfold(f"/models?{urlencode({'q': query})}")
+        return {"models": [_manyfold_ref(m) for m in result["member"][:limit]], "total": result.get("totalItems")}
+
+
+    def manyfold_model(args):
+        _args(args, ("id",))
+        model_id = args["id"]
+        need(isinstance(model_id, str) and re.fullmatch(r"[A-Za-z0-9]{1,32}", model_id), "id must be a model id")
+        model = _manyfold(f"/models/{model_id}")
+        files = model.get("hasPart") or []
+        return {
+            "id": model_id,
+            "name": model.get("name"),
+            "url": f"{MANYFOLD_PUBLIC}/models/{model_id}",
+            "caption": model.get("caption"),
+            "description": _clip(model.get("description"), 1500),
+            "license": model.get("spdx:license"),
+            "tags": model.get("keywords"),
+            "links": [link.get("url") for link in model.get("links") or []],
+            "files": [file.get("name") for file in files[:30]],
+            "file_count": len(files),
+        }
+
+
+    # Linkwarden
+
+
+    def _linkwarden(path, **kwargs):
+        headers = {"Authorization": f"Bearer {env('LINKWARDEN_TOKEN')}"}
+        return request(f"{LINKWARDEN}/{path}", headers=headers, **kwargs)
+
+
+    def _link(link):
+        return {
+            "id": link["id"],
+            "name": link.get("name"),
+            "url": link.get("url"),
+            "description": _clip(link.get("description")),
+            "tags": [tag["name"] for tag in link.get("tags") or []],
+            "saved": link.get("createdAt"),
+        }
+
+
+    def linkwarden_search(args):
+        query, limit = _search_args(args)
+        result = _linkwarden(f"search?{urlencode({'searchQueryString': query})}")
+        return {"links": [_link(link) for link in result["data"]["links"][:limit]]}
+
+
+    def _public_url(value):
+        # Backslashes, spaces and user info are read differently by Linkwarden's URL
+        # parser than by this one, so none of them get through.
+        need(
+            isinstance(value, str)
+            and len(value) <= 2048
+            and value.isprintable()
+            and " " not in value
+            and "\\" not in value
+            and value.lower().startswith(("http://", "https://")),
+            "url must be an http or https URL",
+        )
+        netloc = re.fullmatch(r"([A-Za-z0-9._-]+)(?::([0-9]{1,5}))?", urlsplit(value).netloc)
+        need(netloc, "url must have a plain hostname, without user info or an IP literal")
+        host = netloc[1].lower().rstrip(".")
+        port = int(netloc[2] or 443)
+        labels = host.split(".")
+        # An alphabetic last label rules out every way of writing an IPv4 address.
+        need(
+            len(labels) > 1
+            and all(labels)
+            and re.fullmatch(r"[a-z]{2,63}|xn--[a-z0-9-]+", labels[-1])
+            and not f".{host}".endswith(PRIVATE_SUFFIXES)
+            and 0 < port < 65536,
+            "url must point to a public host",
+        )
+        try:
+            resolved = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+        except (OSError, UnicodeError):
+            raise ApiError(400, "url host does not resolve") from None
+        addresses = [ipaddress.ip_address(info[4][0]) for info in resolved]
+        need(all(a.is_global and not a.is_multicast for a in addresses), "url must point to a public host")
+        return value
+
+
+    def linkwarden_save(args):
+        _args(args, ("url",), ("name", "tags"))
+        body = {"url": _public_url(args["url"])}
+        if "name" in args:
+            body["name"] = _text(args["name"], "name")
+        if "tags" in args:
+            tags = args["tags"]
+            need(isinstance(tags, list) and len(tags) <= 5, "tags must be a list of at most 5 names")
+            body["tags"] = [{"name": _text(tag, "tag", 50)} for tag in tags]
+        # Linkwarden fetches the page's title before it answers.
+        link = _linkwarden("links", method="POST", data=body, timeout=30)["response"]
+        return _link(link)
+
+
+    ACTIONS = {
+        "netbox_locations": netbox_locations,
+        "paperless_search": paperless_search,
+        "paperless_excerpt": paperless_excerpt,
+        "homebox_search": homebox_search,
+        "netbox_devices": netbox_devices,
+        "netbox_bays": netbox_bays,
+        "manyfold_search": manyfold_search,
+        "manyfold_model": manyfold_model,
+        "linkwarden_search": linkwarden_search,
+        "linkwarden_save": linkwarden_save,
+    }
+  mail.py: |
+    """Fastmail writes: drafts and private events for Hermes, sending for approval.
+
+    ACTIONS creates only things nobody else sees. PRIVILEGED reaches other people
+    (mail, invitations) and is run by the approval bot alone, with its own
+    credentials. Every value that leaves the account is in `args`, apart from the
+    fixed sender and calendar, so what gets approved is what gets sent.
+
+    Fastmail has no draft-only token and no invite-free app password, so these
+    limits are enforced here. Calendars are CalDAV only; there is no JMAP API yet.
+    """
+
+    import base64
+    import hashlib
+    import json
+    import re
+    from datetime import date, datetime, timedelta, timezone
+
+    from common import ApiError, env, need, request
+
+    SESSION_URL = "https://api.fastmail.com/jmap/session"
+    CALDAV_PREFIX = "https://caldav.fastmail.com/dav/calendars/"
+    CORE = "urn:ietf:params:jmap:core"
+    MAIL = "urn:ietf:params:jmap:mail"
+    SUBMISSION = "urn:ietf:params:jmap:submission"
+
+    # An approval preview has to show all of this in chat.
+    MAX_SEND_BODY = 3000
+    MAX_DRAFT_BODY = 20000
+    MAX_INVITE_DESCRIPTION = 1500
+    MAX_RECIPIENTS = 20
+
+    ADDRESS = re.compile(
+        r"[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
+        r"@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+"
+        r"[A-Za-z][A-Za-z0-9-]{0,61}[A-Za-z0-9]"
+    )
+    # Controls, and characters that hide or reorder text, so that a preview can't
+    # read differently from what is sent. Tab, newline and the emoji joiner stay.
+    HIDDEN = re.compile(
+        "[\x00-\x08\x0b-\x1f\x7f-\x9f\u061c\u200b\u200e\u200f\u2028-\u202e"
+        "\u2060-\u2064\u2066-\u2069\ufeff\ud800-\udfff\U000e0000-\U000e007f]"
+    )
+    DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+    DATE_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})")
+
+
+    def _keys(args, required, optional=()):
+        need(isinstance(args, dict), "Arguments must be a JSON object")
+        missing = [key for key in required if key not in args]
+        need(not missing, f"Missing: {', '.join(missing)}")
+        unknown = sorted(set(args) - set(required) - set(optional))
+        need(not unknown, f"Not accepted: {', '.join(unknown)}")
+
+
+    def _text(args, key, limit, *, multiline=False):
+        value = args.get(key)
+        need(isinstance(value, str) and value.strip(), f"{key} must be non-empty text")
+        need(len(value) <= limit, f"{key} is limited to {limit} characters")
+        need(not HIDDEN.search(value), f"{key} has control or invisible characters")
+        need(multiline or ("\n" not in value and "\t" not in value), f"{key} must be one line")
+        return value
+
+
+    def _addresses(args, key):
+        value = args.get(key, [])
+        need(isinstance(value, list), f"{key} must be a list of email addresses")
+        need(len(value) <= MAX_RECIPIENTS, f"{key} is limited to {MAX_RECIPIENTS} addresses")
+        for address in value:
+            need(
+                isinstance(address, str) and len(address) <= 254 and ADDRESS.fullmatch(address),
+                f"{key} takes bare addresses like name@example.com",
+            )
+        need(len({a.lower() for a in value}) == len(value), f"{key} repeats an address")
+        return value
+
+
+    def _message(args, body_limit):
+        """The validated parts of an Email, and every recipient."""
+        lists = {key: _addresses(args, key) for key in ("to", "cc", "bcc")}
+        recipients = [address for value in lists.values() for address in value]
+        need(len(recipients) <= MAX_RECIPIENTS, f"At most {MAX_RECIPIENTS} recipients")
+        need(len({a.lower() for a in recipients}) == len(recipients), "A recipient is listed twice")
+        email = {
+            "from": [{"email": env("FASTMAIL_ADDRESS")}],
+            "subject": _text(args, "subject", 200),
+            "keywords": {"$draft": True, "$seen": True},
+            "textBody": [{"partId": "body", "type": "text/plain"}],
+            "bodyValues": {"body": {"value": _text(args, "body", body_limit, multiline=True)}},
+        }
+        for key, value in lists.items():
+            if value:
+                email[key] = [{"email": address} for address in value]
+        return email, recipients
+
+
+    class _Jmap:
+        def __init__(self, token, capability):
+            self.headers = {"Authorization": f"Bearer {token}"}
+            session = request(SESSION_URL, headers=self.headers)
+            self.url = session["apiUrl"]
+            need_upstream(
+                re.match(r"https://(?:[a-z0-9-]+\.)?api\.fastmail\.com/", self.url),
+                "Fastmail returned an unexpected API address",
+            )
+            accounts = session.get("primaryAccounts", {})
+            need_upstream(
+                capability in accounts,
+                f"The Fastmail token lacks the {capability.rsplit(':', 1)[-1]} scope",
+                503,
+            )
+            self.account = accounts[capability]
+            self.using = [CORE, MAIL] if capability == MAIL else [CORE, MAIL, SUBMISSION]
+
+        def call(self, *calls):
+            """Run (method, arguments) pairs, returning the responses by method."""
+            body = {
+                "using": self.using,
+                "methodCalls": [
+                    [name, {"accountId": self.account, **arguments}, str(index)]
+                    for index, (name, arguments) in enumerate(calls)
+                ],
+            }
+            reply = request(self.url, method="POST", headers=self.headers, data=body, timeout=30)
+            results = {}
+            for name, result, _ in reply["methodResponses"]:
+                need_upstream(name != "error", f"Fastmail refused the call: {result.get('type')}")
+                # onSuccessUpdateEmail adds an Email/set after the first one.
+                results.setdefault(name, result)
+            return results
+
+        def mailboxes(self):
+            found = self.call(("Mailbox/get", {"ids": None, "properties": ["role"]}))
+            return {box["role"]: box["id"] for box in found["Mailbox/get"]["list"] if box.get("role")}
+
+
+    def need_upstream(condition, message, status=502):
+        if not condition:
+            raise ApiError(status, message)
+
+
+    def _created(results, method, key):
+        result = results.get(method, {})
+        created = (result.get("created") or {}).get(key)
+        if created is None:
+            error = (result.get("notCreated") or {}).get(key, {})
+            raise ApiError(502, f"{method} failed: {error.get('type', 'no result')}")
+        return created
+
+
+    def create_email_draft(args):
+        _keys(args, ("subject", "body"), ("to", "cc", "bcc"))
+        email, recipients = _message(args, MAX_DRAFT_BODY)
+        jmap = _Jmap(env("FASTMAIL_DRAFT_TOKEN"), MAIL)
+        drafts = jmap.mailboxes().get("drafts")
+        need_upstream(drafts, "No Drafts mailbox")
+        email["mailboxIds"] = {drafts: True}
+        results = jmap.call(("Email/set", {"create": {"draft": email}}))
+        created = _created(results, "Email/set", "draft")
+        return {"drafted": True, "sent": False, "id": created["id"], "recipients": recipients}
+
+
+    def send_email(args):
+        _keys(args, ("to", "subject", "body"), ("cc", "bcc"))
+        email, recipients = _message(args, MAX_SEND_BODY)
+        need(args["to"], "to needs at least one address")
+        sender = email["from"][0]["email"]
+        jmap = _Jmap(env("FASTMAIL_SEND_TOKEN"), SUBMISSION)
+        boxes = jmap.mailboxes()
+        need_upstream("drafts" in boxes and "sent" in boxes, "No Drafts or Sent mailbox")
+        identities = jmap.call(("Identity/get", {"ids": None}))["Identity/get"]["list"]
+        wildcard = "*@" + sender.rsplit("@", 1)[-1]
+        matches = {identity["email"].lower(): identity["id"] for identity in identities}
+        identity = matches.get(sender.lower()) or matches.get(wildcard.lower())
+        need_upstream(identity, "No sending identity for FASTMAIL_ADDRESS", 503)
+
+        email["mailboxIds"] = {boxes["drafts"]: True}
+        results = jmap.call(
+            ("Email/set", {"create": {"draft": email}}),
+            (
+                "EmailSubmission/set",
+                {
+                    "create": {
+                        "send": {
+                            "identityId": identity,
+                            "emailId": "#draft",
+                            # Explicit, so only the approved addresses get it.
+                            "envelope": {
+                                "mailFrom": {"email": sender},
+                                "rcptTo": [{"email": address} for address in recipients],
+                            },
+                        }
+                    },
+                    "onSuccessUpdateEmail": {
+                        "#send": {
+                            f"mailboxIds/{boxes['drafts']}": None,
+                            f"mailboxIds/{boxes['sent']}": True,
+                            "keywords/$draft": None,
+                        }
+                    },
+                },
+            ),
+        )
+        _created(results, "Email/set", "draft")
+        submission = _created(results, "EmailSubmission/set", "send")
+        return {"sent": True, "submission_id": submission["id"], "recipients": recipients}
+
+
+    def _times(args):
+        """The DTSTART and DTEND lines. All-day end dates are inclusive here."""
+        start, end = args["start"], args["end"]
+        need(isinstance(start, str) and isinstance(end, str), "start and end must be text")
+        try:
+            if DATE.fullmatch(start) and DATE.fullmatch(end):
+                first, last = date.fromisoformat(start), date.fromisoformat(end)
+                need(first <= last, "end is before start")
+                after = last + timedelta(days=1)
+                return [f"DTSTART;VALUE=DATE:{first:%Y%m%d}", f"DTEND;VALUE=DATE:{after:%Y%m%d}"]
+            need(
+                DATE_TIME.fullmatch(start) and DATE_TIME.fullmatch(end),
+                "start and end must both be YYYY-MM-DD, or both like 2030-01-31T15:00-06:00",
+            )
+            first = datetime.fromisoformat(start).astimezone(timezone.utc)
+            last = datetime.fromisoformat(end).astimezone(timezone.utc)
+        except (ValueError, OverflowError):
+            raise ApiError(400, "start or end is not a real date") from None
+        need(first < last, "end must be after start")
+        return [f"DTSTART:{first:%Y%m%dT%H%M%SZ}", f"DTEND:{last:%Y%m%dT%H%M%SZ}"]
+
+
+    def _escape(value):
+        for raw, escaped in (("\\", "\\\\"), (";", "\\;"), (",", "\\,"), ("\n", "\\n")):
+            value = value.replace(raw, escaped)
+        return value
+
+
+    def _fold(line):
+        """RFC 5545 limits a line to 75 octets without splitting a character."""
+        parts, part, size = [], "", 0
+        for char in line:
+            width = len(char.encode())
+            if size + width > 75:
+                parts.append(part)
+                part, size = " ", 1
+            part += char
+            size += width
+        parts.append(part)
+        return "\r\n".join(parts)
+
+
+    def _put_event(args, password_name, description_limit, attendees):
+        title = _text(args, "title", 200)
+        times = _times(args)
+        details = [f"SUMMARY:{_escape(title)}"]
+        if "location" in args:
+            details.append(f"LOCATION:{_escape(_text(args, 'location', 200))}")
+        if "description" in args:
+            description = _text(args, "description", description_limit, multiline=True)
+            details.append(f"DESCRIPTION:{_escape(description)}")
+
+        address = env("FASTMAIL_ADDRESS")
+        if attendees:
+            # Fastmail emails the invitations itself when this is saved (RFC 6638).
+            details.append(f"ORGANIZER:mailto:{address}")
+            details += [
+                f"ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:{attendee}"
+                for attendee in attendees
+            ]
+
+        calendar = env("FASTMAIL_CALENDAR_URL")
+        if not re.fullmatch(re.escape(CALDAV_PREFIX) + r"[^?#]+/", calendar) or "/../" in calendar:
+            raise ApiError(503, "FASTMAIL_CALENDAR_URL must be a Fastmail calendar URL ending in /")
+
+        # Derived from the arguments, so a retry can't add or invite twice.
+        uid = "hermes-" + hashlib.sha256(json.dumps(args, sort_keys=True).encode()).hexdigest()[:40]
+        lines = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//hermes//bridge//EN",
+            "BEGIN:VEVENT",
+            f"UID:{uid}",
+            f"DTSTAMP:{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}",
+            *times,
+            *details,
+            "END:VEVENT",
+            "END:VCALENDAR",
+        ]
+        credentials = base64.b64encode(f"{address}:{env(password_name)}".encode()).decode()
+        try:
+            request(
+                f"{calendar}{uid}.ics",
+                method="PUT",
+                headers={
+                    "Authorization": f"Basic {credentials}",
+                    "Content-Type": "text/calendar; charset=utf-8",
+                    "If-None-Match": "*",
+                },
+                data="".join(_fold(line) + "\r\n" for line in lines).encode(),
+                timeout=30,
+            )
+        except ApiError as error:
+            if error.status != 412:
+                raise
+            return {"created": False, "already_exists": True, "uid": uid}
+        return {"created": True, "uid": uid}
+
+
+    def create_private_event(args):
+        _keys(args, ("title", "start", "end"), ("location", "description"))
+        return _put_event(args, "FASTMAIL_CALDAV_PASSWORD", MAX_DRAFT_BODY, [])
+
+
+    def create_invite_event(args):
+        _keys(args, ("title", "start", "end", "attendees"), ("location", "description"))
+        attendees = _addresses(args, "attendees")
+        need(attendees, "attendees needs at least one address")
+        result = _put_event(args, "FASTMAIL_INVITE_CALDAV_PASSWORD", MAX_INVITE_DESCRIPTION, attendees)
+        return {**result, "attendees": attendees}
+
+
+    ACTIONS = {
+        "create_email_draft": create_email_draft,
+        "create_private_event": create_private_event,
+    }
+    PRIVILEGED = {
+        "send_email": send_email,
+        "create_invite_event": create_invite_event,
+    }
+  notes.py: |
+    """Search and read the allowed Obsidian folders, and add notes to Hermes Inbox.
+
+    The vault API (obsidian/server.py) enforces the folders.
+    """
+
+    from common import need, request
+
+    # The Service in obsidian.ts.
+    BASE = "http://obsidian:8080"
+
+
+    def _args(args, required=(), optional=()):
+        need(isinstance(args, dict), "arguments must be an object")
+        need(set(required) <= args.keys(), "required: " + ", ".join(required))
+        need(args.keys() <= {*required, *optional}, "unknown argument")
+        return args
+
+
+    def _text(value, name, limit):
+        need(isinstance(value, str) and value.strip() and len(value) <= limit, f"{name} must be 1-{limit} characters")
+        return value
+
+
+    def _integer(value, name, low, high):
+        need(type(value) is int and low <= value <= high, f"{name} must be an integer from {low} to {high}")
+        return value
+
+
+    def _call(path, body):
+        return request(BASE + path, method="POST", headers={"Content-Type": "application/json"}, data=body)
+
+
+    def notes_search(args):
+        args = _args(args, ("query",), ("limit",))
+        body = {"query": _text(args["query"], "query", 200)}
+        if "limit" in args:
+            body["limit"] = _integer(args["limit"], "limit", 1, 20)
+        return _call("/search", body)
+
+
+    def notes_read(args):
+        args = _args(args, ("path",), ("offset",))
+        body = {"path": _text(args["path"], "path", 512)}
+        if "offset" in args:
+            body["offset"] = _integer(args["offset"], "offset", 0, 2 * 1024 * 1024)
+        return _call("/read", body)
+
+
+    def notes_capture(args):
+        args = _args(args, ("text",), ("title",))
+        body = {"text": _text(args["text"], "text", 20_000)}
+        if "title" in args:
+            body["title"] = _text(args["title"], "title", 80)
+        return _call("/capture", body)
+
+
+    ACTIONS = {
+        "notes_search": notes_search,
+        "notes_read": notes_read,
+        "notes_capture": notes_capture,
+    }
+  privileged.py: |
+    """Operations invoked only after a one-use approval, never by the HTTP handler."""
+
+    import re
+    from datetime import UTC, datetime, timedelta
+
+    import everyday
+    import mail
+    from common import ApiError, env, need, request
+
+    ALERTS = 'http://vmalertmanager-metrics.metrics.svc.cluster.local:9093/api/v2'
+    # Use each application's own restart operation. No Kubernetes write permission.
+    RESTART = {'sonarr': (8989, 'v3'), 'radarr': (7878, 'v3'), 'lidarr': (8686, 'v1')}
+
+
+    def restart_app(args):
+        app = args.get('app')
+        need(set(args) == {'app'} and isinstance(app, str) and app in RESTART, 'Choose sonarr, radarr or lidarr')
+        port, version = RESTART[app]
+        host = f'{app}.media.svc.cluster.local:{port}'
+        request(f'http://{host}/api/{version}/system/restart', method='POST',
+                headers={'X-Api-Key': env(f'{app.upper()}_API_KEY')}, raw=True)
+        return {'restart_requested': app}
+
+
+    def silence_alert(args):
+        need(set(args) == {'labels', 'minutes', 'reason'}, 'Provide labels, minutes and reason')
+        labels, minutes, reason = args['labels'], args['minutes'], args['reason']
+        need(isinstance(labels, dict) and labels.get('alertname') and
+             all(isinstance(v, str) and v for v in labels.values()), 'Full nonempty alert labels required')
+        need(type(minutes) is int and 1 <= minutes <= 120, 'Choose 1 to 120 minutes')
+        need(isinstance(reason, str) and 0 < len(reason.strip()) <= 200, 'Reason required')
+        alerts = request(f'{ALERTS}/alerts?active=true&silenced=false&inhibited=false&unprocessed=false')
+        matches = [a['labels'] for a in alerts if labels.items() <= a['labels'].items()]
+        if matches != [labels]:
+            raise ApiError(409, 'Labels must match exactly one currently active alert in full')
+        now = datetime.now(UTC)
+        return request(f'{ALERTS}/silences', method='POST', data={
+            'matchers': [{'name': k, 'value': v, 'isRegex': False, 'isEqual': True} for k, v in labels.items()],
+            'startsAt': now.isoformat(), 'endsAt': (now + timedelta(minutes=minutes)).isoformat(),
+            'createdBy': 'hermes', 'comment': reason,
+        })
+
+
+    def retry_ci(args):
+        need(set(args) == {'provider', 'project', 'run', 'sha'}, 'Provide provider, project, run and sha')
+        provider, project, run, sha = (args[k] for k in ('provider', 'project', 'run', 'sha'))
+        need(type(run) is int and run > 0, 'Positive run ID required')
+        need(isinstance(sha, str) and re.fullmatch('[a-f0-9]{40}', sha), 'Full commit SHA required')
+        if provider == 'github':
+            need(isinstance(project, str) and re.fullmatch(r'bjschafer/[A-Za-z0-9_-][A-Za-z0-9._-]*', project),
+                 'Expected bjschafer/repo')
+            url = f'https://api.github.com/repos/{project}/actions/runs/{run}'
+            headers = {'Authorization': 'Bearer ' + env('GITHUB_RETRY_TOKEN')}
+            current = request(url, headers=headers)
+            failed = current['head_sha'] == sha and current['conclusion'] == 'failure'
+            endpoint = 'rerun-failed-jobs'
+        else:
+            need(provider == 'gitlab' and type(project) is int and project > 0, 'Expected GitLab project ID')
+            url = f'https://gitlab.cmdcentral.xyz/api/v4/projects/{project}/pipelines/{run}'
+            headers = {'PRIVATE-TOKEN': env('GITLAB_RETRY_TOKEN')}
+            current = request(url, headers=headers)
+            failed = current['sha'] == sha and current['status'] == 'failed'
+            endpoint = 'retry'
+        if not failed:
+            raise ApiError(409, 'Not a failed run on the approved commit')
+        request(f'{url}/{endpoint}', method='POST', headers=headers, raw=True)
+        return {'retry_requested': run, 'url': current.get('web_url') or current.get('html_url')}
+
+
+    ACTIONS = {
+        **everyday.PRIVILEGED,
+        **mail.PRIVILEGED,
+        'restart_app': restart_app,
+        'silence_alert': silence_alert,
+        'retry_ci': retry_ci,
+    }
+  server.py: |
+    """Loopback only. No credential-bearing proxy or generic upstream request route."""
+
+    import json
+    import logging
+    import signal
+    import sys
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    import approvals
+    import energy
+    import everyday
+    import library_api
+    import mail
+    import notes
+    import privileged
+    import tasks
+    import watches
+    from common import ApiError, need
+
+    ACTIONS = {}
+    for module in (energy, everyday, library_api, mail, notes, tasks, watches):
+        if module.ACTIONS.keys() & (ACTIONS.keys() | privileged.ACTIONS.keys()):
+            raise RuntimeError('Conflicting bridge action')
+        ACTIONS.update(module.ACTIONS)
+
+
+    def dispatch(path, body):
+        action = path.removeprefix('/do/')
+        if not path.startswith('/do/') or (action not in ACTIONS and action not in privileged.ACTIONS):
+            raise ApiError(403, 'Unknown action')
+        try:
+            args = json.loads(body.decode('utf-8'))
+            # Reject non-finite numbers and unpaired surrogates before an upstream call.
+            json.dumps(args, ensure_ascii=False, allow_nan=False).encode()
+        except (ValueError, RecursionError):
+            raise ApiError(400, 'Expected UTF-8 JSON') from None
+        need(isinstance(args, dict), 'Expected a JSON object')
+        if action in privileged.ACTIONS:
+            return 202, approvals.propose(action, args)
+        return 200, ACTIONS[action](args)
+
+
+    class Handler(BaseHTTPRequestHandler):
+        timeout = 15
+
+        def log_message(self, *args):
+            # Don't record raw request lines or headers. Caddy has status and timing.
+            pass
+
+        def reply(self, status, result):
+            body = json.dumps(result, allow_nan=False).encode() + b'\n'
+            self.send_response(status)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path == '/healthz':
+                self.reply(200, {'status': 'ok'})
+            else:
+                self.reply(403, {'error': 'POST required'})
+
+        def do_POST(self):
+            try:
+                size = self.headers.get('Content-Length', '')
+                need(self.headers.get_content_type() == 'application/json', 'JSON required')
+                need(not self.headers.get('Transfer-Encoding') and size.isdecimal() and len(size) <= 5
+                     and 0 < int(size) <= 65536, 'Expected a body of up to 64 KiB')
+                body = self.rfile.read(int(size))
+                need(len(body) == int(size), 'Incomplete request')
+                status, result = dispatch(self.path, body)
+            except ApiError as error:
+                status, result = error.status, {'error': error.message}
+            except (KeyError, IndexError, TypeError, ValueError, AttributeError) as error:
+                logging.error('Unexpected upstream data: %s', type(error).__name__)
+                status, result = 502, {'error': 'Unexpected upstream response. Check before retrying.'}
+            self.reply(status, result)
+
+
+    if __name__ == '__main__':
+        # As PID 1 the default SIGTERM disposition doesn't stop this process.
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+        server = ThreadingHTTPServer(('127.0.0.1', 8091), Handler)
+        for worker in (approvals, watches):
+            threading.Thread(target=worker.run, daemon=True).start()
+        server.serve_forever()
+  tasks.py: |
+    """Read, finish and reschedule tasks. Capture stays on the gateway's POST /tasks/items.
+
+    The Worker holds this token to the same routes and fields, and has no way for it
+    to drop or reword a task.
+    """
+
+    import datetime
+    import re
+    from urllib.parse import urlencode
+
+    from common import env, need, request
+
+    BASE = "https://tasks.cmdcentral.net/api/v1"
+    TIME_ZONE = "America/Chicago"
+    VIEWS = ("now", "backlog", "looks", "done")
+    FIELDS = (
+        "id",
+        "title",
+        "note",
+        "state",
+        "is_look",
+        "size",
+        "due_at",
+        "found",
+        "completed_at",
+        "drop_reason",
+        "resurface",
+    )
+
+
+    def _call(method, path, body=None):
+        headers = {
+            "CF-Access-Client-Id": env("TASKS_CLIENT_ID"),
+            "CF-Access-Client-Secret": env("TASKS_CLIENT_SECRET"),
+            # Cloudflare's browser check refuses urllib's own.
+            "User-Agent": "hermes-gateway",
+        }
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        return request(BASE + path, method=method, headers=headers, data=body)
+
+
+    def _args(args, required=(), optional=()):
+        need(isinstance(args, dict), "arguments must be an object")
+        need(set(required) <= args.keys(), "required: " + ", ".join(required))
+        need(args.keys() <= {*required, *optional}, "unknown argument")
+        return args
+
+
+    def _text(value, name, limit):
+        need(isinstance(value, str) and 0 < len(value.strip()) <= limit, f"{name} must be 1-{limit} characters")
+        return value.strip()
+
+
+    def _id(value):
+        need(isinstance(value, str) and re.fullmatch(r"[0-9A-Z]{26}", value), "id must be a task id")
+        return value
+
+
+    def _date(value):
+        need(isinstance(value, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value), "date must be YYYY-MM-DD")
+        try:
+            datetime.date.fromisoformat(value)
+        except ValueError:
+            need(False, "date must be a real day")
+        return value
+
+
+    def _item(item):
+        return {key: item[key] for key in FIELDS if item.get(key) not in (None, "")}
+
+
+    def tasks_list(args):
+        view = _args(args, ("view",))["view"]
+        need(isinstance(view, str) and view in VIEWS, "view must be one of " + ", ".join(VIEWS))
+        return {"items": [_item(i) for i in _call("GET", "/items?" + urlencode({"view": view}))["items"]]}
+
+
+    def tasks_search(args):
+        query = _text(_args(args, ("query",))["query"], "query", 200)
+        return {"items": [_item(i) for i in _call("GET", "/items?" + urlencode({"q": query}))["items"]]}
+
+
+    def tasks_get(args):
+        item_id = _id(_args(args, ("id",))["id"])
+        return _item(_call("GET", f"/items/{item_id}"))
+
+
+    def tasks_attention(args):
+        _args(args)
+        found = _call("GET", "/attention?" + urlencode({"time_zone": TIME_ZONE}))
+        return {"due": found["due"], "returning": [_item(i) for i in found["returning"]]}
+
+
+    def tasks_complete(args):
+        args = _args(args, ("id",), ("found",))
+        item_id = _id(args["id"])
+        body = {"found": _text(args["found"], "found", 4000)} if "found" in args else {}
+        return _item(_call("POST", f"/items/{item_id}/complete", body))
+
+
+    def tasks_set_due(args):
+        args = _args(args, ("id", "date"))
+        item_id = _id(args["id"])
+        return _item(_call("PATCH", f"/items/{item_id}", {"due_at": _date(args["date"])}))
+
+
+    def tasks_bring_back(args):
+        args = _args(args, ("id", "date"))
+        item_id = _id(args["id"])
+        body = {"date": _date(args["date"]), "time_zone": TIME_ZONE}
+        return _item(_call("POST", f"/items/{item_id}/resurface", body))
+
+
+    ACTIONS = {
+        "tasks_list": tasks_list,
+        "tasks_search": tasks_search,
+        "tasks_get": tasks_get,
+        "tasks_attention": tasks_attention,
+        "tasks_complete": tasks_complete,
+        "tasks_set_due": tasks_set_due,
+        "tasks_bring_back": tasks_bring_back,
+    }
+  watches.py: |
+    """One-shot watches: message once when something happens.
+
+    The gateway polls, not the model. A watch lives in SQLite until its condition is
+    met, its deadline passes or it's cancelled, and it only ever messages the chat
+    and topic in the environment. Sources are read through the gateway's own
+    allowlisted routes.
+    """
+
+    import json
+    import re
+    import secrets
+    import sqlite3
+    import sys
+    import threading
+    import time
+    import traceback
+    from contextlib import contextmanager
+    from datetime import datetime, timezone
+    from urllib.parse import quote
+
+    from common import ApiError, env, need, request
+
+    DB = "/data/watches.sqlite"
+    GATEWAY = "http://127.0.0.1:8080"
+    KLIPPER = ("trident", "pandora")
+    BAMBU = ("h2d", "p3c")
+    MAX_ACTIVE = 30
+    MAX_MINUTES = 7 * 24 * 60
+    # Seconds between checks, by kind.
+    INTERVAL = {"print": 30, "pr": 60, "entity": 30, "alert": 60}
+    # A PR verdict has to hold this long: jobs that `need` others register late.
+    SETTLE = 120
+    WARN_AFTER = 30 * 60
+    GIVE_UP_SENDING = 24 * 60 * 60
+    KEEP = 7 * 24 * 60 * 60
+
+    _lock = threading.Lock()
+
+
+    @contextmanager
+    def _db():
+        connection = sqlite3.connect(DB, timeout=10)
+        try:
+            connection.row_factory = sqlite3.Row
+            connection.execute(
+                "CREATE TABLE IF NOT EXISTS watches (id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                " kind TEXT, key TEXT, spec TEXT, state TEXT, status TEXT, deadline REAL,"
+                " quiet INTEGER, next_check REAL, updated REAL)"
+            )
+            with connection:
+                yield connection
+        finally:
+            connection.close()
+
+
+    def _get(path, **kwargs):
+        return request(GATEWAY + path, **kwargs)
+
+
+    def _clean(error):
+        return str(getattr(error, "message", None) or f"{type(error).__name__}: {error}")[:300]
+
+
+    def _timestamp(text):
+        return datetime.fromisoformat(text).timestamp()
+
+
+    def _iso(seconds):
+        return datetime.fromtimestamp(seconds, timezone.utc).isoformat(timespec="seconds")
+
+
+    # Argument checks
+
+
+    def _fields(args, required, optional=()):
+        need(isinstance(args, dict), "Body must be a JSON object")
+        unknown = sorted(set(args) - set(required) - set(optional))
+        need(not unknown, f"Unknown field: {', '.join(unknown)}")
+        missing = sorted(set(required) - set(args))
+        need(not missing, f"Missing field: {', '.join(missing)}")
+
+
+    def _string(value, pattern, name):
+        need(isinstance(value, str) and re.fullmatch(pattern, value), f"Invalid {name}")
+        return value
+
+
+    def _integer(value, low, high, name):
+        need(type(value) is int and low <= value <= high, f"{name} must be an integer from {low} to {high}")
+        return value
+
+
+    def _flag(args, name):
+        value = args.get(name, False)
+        need(type(value) is bool, f"{name} must be true or false")
+        return value
+
+
+    def _deadline(args, default_minutes, now):
+        need(not ("deadline" in args and "within_minutes" in args), "Give deadline or within_minutes, not both")
+        if "deadline" not in args:
+            minutes = args.get("within_minutes", default_minutes)
+            return now + 60 * _integer(minutes, 1, MAX_MINUTES, "within_minutes")
+        try:
+            when = datetime.fromisoformat(args["deadline"])
+        except (TypeError, ValueError):
+            when = None
+        need(when is not None and when.tzinfo, "deadline must be ISO 8601 with a UTC offset")
+        need(now < when.timestamp() <= now + MAX_MINUTES * 60, "deadline must be within the next 7 days")
+        return when.timestamp()
+
+
+    OPTIONS = ("deadline", "within_minutes", "quiet_expiry")
+
+
+    def _add(kind, identity, spec, args, default_minutes):
+        # Refuse a watch that could never be delivered.
+        for name in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_USER", "TELEGRAM_THREAD"):
+            env(name)
+        now = time.time()
+        deadline = _deadline(args, default_minutes, now)
+        quiet = _flag(args, "quiet_expiry")
+        key = json.dumps([kind, identity], sort_keys=True)
+        with _lock, _db() as db:
+            row = db.execute("SELECT * FROM watches WHERE key = ? AND status = 'active'", (key,)).fetchone()
+            if row:
+                watch_id = row["id"]
+                db.execute(
+                    "UPDATE watches SET spec = ?, deadline = ?, quiet = ?, updated = ? WHERE id = ?",
+                    (json.dumps(spec), deadline, quiet, now, watch_id),
+                )
+            else:
+                (active,) = db.execute(
+                    "SELECT count(*) FROM watches WHERE status IN ('active', 'notify', 'sending')"
+                ).fetchone()
+                need(active < MAX_ACTIVE, f"Already {MAX_ACTIVE} pending watches; cancel one first")
+                watch_id = db.execute(
+                    "INSERT INTO watches (kind, key, spec, state, status, deadline, quiet, next_check, updated)"
+                    " VALUES (?, ?, ?, '{}', 'active', ?, ?, ?, ?)",
+                    (kind, key, json.dumps(spec), deadline, quiet, now, now),
+                ).lastrowid
+        return {"id": watch_id, "waiting_for": _what(kind, spec), "deadline": _iso(deadline), "existing": bool(row)}
+
+
+    def _what(kind, spec):
+        if kind == "print":
+            return f"{spec['file']} to finish on {spec['printer']}"
+        if kind == "pr":
+            return f"checks to go green on {spec['repo']}#{spec['pr']}"
+        if kind == "entity":
+            away = " with nobody home" if spec["nobody_home"] else ""
+            return f"{spec['entity_id']} to stay {spec['state']!r} for {spec['for_minutes']} min{away}"
+        labels = ", ".join(f"{k}={v}" for k, v in sorted(spec["labels"].items()))
+        name = f"{spec['alertname']} ({labels})" if labels else spec["alertname"]
+        return f"alert {name} to {'fire again' if spec['on'] == 'fire' else 'resolve'}"
+
+
+    # Print finish
+
+
+    def _bambu_archive(printer_id, archive_id):
+        for archive in _get(f"/bambuddy/api/v1/archives/?printer_id={int(printer_id)}&limit=50"):
+            if archive["id"] == archive_id:
+                return archive
+        raise ApiError(502, "Bambuddy no longer lists that print")
+
+
+    def watch_print(args):
+        _fields(args, ("printer",), ("photo", *OPTIONS))
+        printer = args["printer"]
+        need(printer in KLIPPER + BAMBU, f"printer must be one of {', '.join(KLIPPER + BAMBU)}")
+        photo = _flag(args, "photo")
+        need(not photo or printer == "trident", "Only trident has a camera")
+        spec = {"printer": printer, "photo": photo}
+        if printer in KLIPPER:
+            jobs = _get(f"/{printer}/server/history/list?limit=1")["result"]["jobs"]
+            need(jobs and jobs[0]["status"] == "in_progress", f"Nothing is printing on {printer}")
+            spec.update(job=jobs[0]["job_id"], file=jobs[0]["filename"])
+        else:
+            found = [p["id"] for p in _get("/bambuddy/api/v1/printers/") if p["name"].lower() == printer]
+            need(found, f"Bambuddy has no printer called {printer}")
+            status = _get(f"/bambuddy/api/v1/printers/{int(found[0])}/status")
+            job = status.get("current_archive_id")
+            need(
+                status.get("state") in ("RUNNING", "PAUSE", "PREPARE", "SLICING")
+                and job
+                and _bambu_archive(found[0], job)["status"] == "printing",
+                f"Nothing Bambuddy is tracking is printing on {printer}",
+            )
+            spec.update(printer_id=found[0], job=job, file=status.get("subtask_name") or "the print")
+        return _add("print", [printer, spec["job"]], spec, args, 4 * 24 * 60)
+
+
+    def _check_print(spec, state, now):
+        printer = spec["printer"]
+        if printer in KLIPPER:
+            # The job's own history record, so a later print can't be mistaken for it.
+            job = _get(f"/{printer}/server/history/job?uid={quote(spec['job'], safe='')}")["result"]["job"]
+            status, running = job["status"], job["status"] == "in_progress"
+        else:
+            status = _bambu_archive(spec["printer_id"], spec["job"])["status"]
+            running = status == "printing"
+        if running:
+            return None
+        if status == "completed":
+            return f"Print finished on {printer}: {spec['file']}"
+        return f"Print on {printer} stopped without finishing ({status}): {spec['file']}"
+
+
+    # GitHub PR checks
+
+
+    def _pr_checks(repo, sha):
+        commit = f"/github/repos/{repo}/commits/{quote(sha, safe='')}"
+        runs = []
+        for page in range(1, 6):
+            body = _get(f"{commit}/check-runs?per_page=100&filter=latest&page={page}")
+            runs += body["check_runs"]
+            if len(runs) >= body["total_count"]:
+                break
+        else:
+            raise ApiError(502, "Too many check runs to read")
+        combined = _get(f"{commit}/status?per_page=100")
+        total, overall, statuses = combined["total_count"], combined["state"], combined["statuses"]
+
+        pending = [r["name"] for r in runs if r["status"] != "completed"]
+        pending += [s["context"] for s in statuses if s["state"] == "pending"]
+        failed = [
+            r["name"]
+            for r in runs
+            if r["status"] == "completed" and r["conclusion"] not in ("success", "neutral", "skipped")
+        ]
+        failed += [s["context"] for s in statuses if s["state"] in ("failure", "error")]
+        # The overall state also covers statuses past the first page. It says
+        # "pending" when there are none at all.
+        if total and overall == "pending" and not pending:
+            pending = ["commit status"]
+        if total and overall == "failure" and not failed:
+            failed = ["commit status"]
+        if pending:
+            return "pending", pending
+        if failed:
+            return "failed", failed
+        return ("green" if runs or total else "none"), []
+
+
+    def watch_pr(args):
+        _fields(args, ("repo", "pr"), OPTIONS)
+        repo = _string(args["repo"], r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}", "repo")
+        number = _integer(args["pr"], 1, 10**9, "pr")
+        pull = _get(f"/github/repos/{repo}/pulls/{number}")
+        need(pull["state"] == "open", "That PR isn't open")
+        # Fail now if the token can't read checks, not at the deadline.
+        _pr_checks(repo, pull["head"]["sha"])
+        return _add("pr", [repo.lower(), number], {"repo": repo, "pr": number}, args, 24 * 60)
+
+
+    def _check_pr(spec, state, now):
+        repo, number = spec["repo"], spec["pr"]
+        pull = _get(f"/github/repos/{repo}/pulls/{number}")
+        sha = pull["head"]["sha"]
+        verdict, names = _pr_checks(repo, sha)
+        listed = ", ".join(names[:5]) + (f" and {len(names) - 5} more" if len(names) > 5 else "")
+        link = f"https://github.com/{repo}/pull/{number}"
+        if pull["state"] != "open":
+            how = "merged" if pull.get("merged") else "closed"
+            return f"{repo}#{number} was {how}. Checks on its last commit: {verdict}. {link}"
+        # A failure isn't the end: a rerun or a new push can still go green.
+        state["note"] = {
+            "green": "Checks had only just turned green",
+            "failed": f"Failing: {listed}",
+            "pending": f"Still pending: {listed}",
+            "none": "No checks have reported",
+        }[verdict]
+        if verdict != "green":
+            state.pop("since", None)
+            return None
+        if state.get("sha") != sha or "since" not in state:
+            state["sha"], state["since"] = sha, now
+        if now - state["since"] < SETTLE:
+            return None
+        return f"Checks are green on {repo}#{number}: {link}"
+
+
+    # Home Assistant entity held in a state
+
+
+    def _check_entity(spec, state, now):
+        entity_id = spec["entity_id"]
+        if spec["nobody_home"]:
+            states = {s["entity_id"]: s for s in _get("/hass/api/states")}
+            entity = states.get(entity_id)
+            if entity is None:
+                raise ApiError(404, f"Home Assistant has no {entity_id}")
+        else:
+            entity = _get(f"/hass/api/states/{entity_id}")
+        state["note"] = f"It's {entity['state']!r} now"
+        if entity["state"] != spec["state"]:
+            return None
+        # Home Assistant's own timestamp, so a flap between checks restarts the clock.
+        since = _timestamp(entity["last_changed"])
+        if spec["nobody_home"]:
+            zone = states.get("zone.home")
+            people = [s for i, s in states.items() if i.startswith("person.")]
+            if zone is None or not zone["state"].isdigit() or not people:
+                raise ApiError(502, "Home Assistant can't say whether anyone is home")
+            if zone["state"] != "0" or any(p["state"] == "home" for p in people):
+                state["note"] += " and someone is home"
+                return None
+            if any(p["state"] in ("unknown", "unavailable") for p in people):
+                raise ApiError(502, "Can't tell whether anyone is home: a person's location is unknown")
+            since = max(since, _timestamp(zone["last_changed"]))
+        held = now - since
+        if held < spec["for_minutes"] * 60:
+            return None
+        away = " with nobody home" if spec["nobody_home"] else ""
+        return f"{entity_id} has been {spec['state']!r} for {int(held // 60)} min{away}."
+
+
+    def watch_entity(args):
+        _fields(args, ("entity_id", "state", "for_minutes"), ("nobody_home", *OPTIONS))
+        spec = {
+            "entity_id": _string(args["entity_id"], r"[a-z0-9_]+\.[a-z0-9_]+", "entity_id"),
+            "state": _string(args["state"], r"[^\x00-\x1f]{1,255}", "state"),
+            "for_minutes": _integer(args["for_minutes"], 0, 24 * 60, "for_minutes"),
+            "nobody_home": _flag(args, "nobody_home"),
+        }
+        # Fail now if the entity doesn't exist.
+        _check_entity(spec, {}, time.time())
+        return _add("entity", spec, spec, args, 24 * 60)
+
+
+    # Alerts
+
+
+    def _matching_alerts(spec):
+        alerts = _get("/alerts/api/v2/alerts")
+        # Without the always-firing alert, an absent alert means nothing.
+        if not any(a["labels"].get("alertname") == "Watchdog" for a in alerts):
+            raise ApiError(502, "Watchdog isn't in Alertmanager, so alerting may be broken")
+        wanted = {**spec["labels"], "alertname": spec["alertname"]}
+        return [a for a in alerts if all(a["labels"].get(k) == v for k, v in wanted.items())]
+
+
+    def watch_alert(args):
+        _fields(args, ("alertname", "on"), ("labels", "clear_minutes", *OPTIONS))
+        on = args["on"]
+        need(on in ("fire", "resolve"), "on must be fire or resolve")
+        need(on == "resolve" or "clear_minutes" not in args, "clear_minutes only applies to resolve")
+        labels = args.get("labels", {})
+        need(isinstance(labels, dict) and len(labels) <= 10, "labels must be an object of at most 10 labels")
+        for name, value in labels.items():
+            _string(name, r"(?!alertname$)[A-Za-z_][A-Za-z0-9_]{0,127}", "label name")
+            need(isinstance(value, str) and len(value) <= 512, f"Invalid value for label {name}")
+        spec = {
+            "alertname": _string(args["alertname"], r"[A-Za-z_][A-Za-z0-9_]{0,127}", "alertname"),
+            "on": on,
+            "labels": labels,
+            "clear_minutes": _integer(args.get("clear_minutes", 10), 5, 120, "clear_minutes"),
+        }
+        firing = _matching_alerts(spec)
+        if on == "fire":
+            need(not firing, "That alert is firing right now")
+        else:
+            need(firing, "That alert isn't firing now")
+        return _add("alert", spec, spec, args, 24 * 60)
+
+
+    def _check_alert(spec, state, now):
+        matching = _matching_alerts(spec)
+        name = spec["alertname"]
+        if spec["on"] == "fire":
+            if not matching:
+                return None
+            summary = matching[0].get("annotations", {}).get("summary", "")
+            return f"Alert {name} is firing again ({len(matching)} instance(s)). {summary}".rstrip()
+        if matching:
+            state.pop("clear_since", None)
+            state["note"] = "It's still firing"
+            return None
+        # "Clear for N minutes" only counts if it was being checked all along.
+        if "clear_since" not in state or now - state.get("checked", 0) > 5 * INTERVAL["alert"]:
+            state["clear_since"] = now
+        clear = now - state["clear_since"]
+        state["note"] = f"It has been clear for only {int(clear // 60)} min"
+        if clear < spec["clear_minutes"] * 60:
+            return None
+        return (
+            f"Alert {name} cleared: gone from Alertmanager for {int(clear // 60)} min while Watchdog kept firing. "
+            "That isn't proof of a fix; a metric that disappears clears an alert too."
+        )
+
+
+    CHECKS = {"print": _check_print, "pr": _check_pr, "entity": _check_entity, "alert": _check_alert}
+
+
+    # Delivery
+
+
+    def _send_photo(url, target, caption, jpeg):
+        boundary = secrets.token_hex(16)
+        body = b"".join(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
+            for name, value in {**target, "caption": caption}.items()
+        )
+        body += (
+            f'--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="print.jpg"\r\n'
+            "Content-Type: image/jpeg\r\n\r\n"
+        ).encode()
+        body += jpeg + f"\r\n--{boundary}--\r\n".encode()
+        headers = {"Content-Type": f"multipart/form-data; boundary={boundary}"}
+        request(url, method="POST", headers=headers, data=body, timeout=30)
+
+
+    def _send(text, photo=None):
+        api = f"https://api.telegram.org/bot{env('TELEGRAM_BOT_TOKEN')}/"
+        target = {"chat_id": env("TELEGRAM_USER"), "message_thread_id": int(env("TELEGRAM_THREAD"))}
+        if photo:
+            try:
+                _send_photo(api + "sendPhoto", target, text[:1024], photo)
+                return
+            except ApiError as error:
+                if error.status != 400:
+                    raise
+                text += "\n(Telegram refused the camera photo.)"
+        request(api + "sendMessage", method="POST", data={**target, "text": text[:4096]}, timeout=20)
+
+
+    def _camera():
+        """A still from trident, marked upside down (EXIF orientation 3).
+
+        The camera is mounted that way and there's no image library here, so the
+        pixels are left alone and the viewer turns them.
+        """
+        jpeg = _get("/trident/camera", raw=True)
+        if not jpeg.startswith(b"\xff\xd8"):
+            raise ApiError(502, "The camera didn't return a JPEG")
+        exif = (
+            b"Exif\0\0MM\0*\0\0\0\x08"  # big-endian TIFF, first directory at 8
+            b"\0\x01\x01\x12\0\x03\0\0\0\x01\0\x03\0\0"  # one SHORT tag: Orientation = 3
+            b"\0\0\0\0"
+        )
+        return b"\xff\xd8\xff\xe1" + (len(exif) + 2).to_bytes(2, "big") + exif + jpeg[2:]
+
+
+    def _deliver(watch_id):
+        now = time.time()
+        # Claiming first means a cancel or a second pass can't send it too.
+        with _db() as db:
+            claimed = db.execute(
+                "UPDATE watches SET status = 'sending', updated = ? WHERE id = ? AND status = 'notify'",
+                (now, watch_id),
+            ).rowcount
+            if not claimed:
+                return
+            row = db.execute("SELECT spec, state, quiet, deadline FROM watches WHERE id = ?", (watch_id,)).fetchone()
+        spec, state = json.loads(row["spec"]), json.loads(row["state"])
+        text = state["message"]
+        if state.get("maybe_sent"):
+            text = f"(Possibly a repeat.) {text}"
+        photo = None
+        # A photo taken long after the print ended would show something else.
+        if spec.get("photo") and now - state["fired"] < 15 * 60:
+            try:
+                photo = _camera()
+            except Exception as error:
+                text += f"\n(No camera photo: {_clean(error)})"
+        status, next_check = "done", now
+        # A quiet deadline is a cutoff for messages, late sends and retries included.
+        if not (row["quiet"] and time.time() >= row["deadline"]):
+            try:
+                _send(text, photo)
+            except Exception as error:
+                state["error"] = _clean(error)
+                state["attempts"] = state.get("attempts", 0) + 1
+                # Only a 4xx says for sure that nothing was delivered.
+                if not (isinstance(error, ApiError) and 400 <= error.status < 500):
+                    state["maybe_sent"] = True
+                status = "undeliverable" if now - state["fired"] >= GIVE_UP_SENDING else "notify"
+                next_check = now + min(30 * 2 ** state["attempts"], 30 * 60)
+                print(f"watch {watch_id}: send failed: {state['error']}", file=sys.stderr, flush=True)
+            else:
+                state.pop("error", None)
+        with _db() as db:
+            db.execute(
+                "UPDATE watches SET status = ?, state = ?, next_check = ?, updated = ? WHERE id = ?",
+                (status, json.dumps(state), next_check, time.time(), watch_id),
+            )
+
+
+    def _poll(row):
+        now = time.time()
+        watch_id, kind = row["id"], row["kind"]
+        spec, state = json.loads(row["spec"]), json.loads(row["state"])
+        message = None
+        cutoff = row["deadline"] if row["quiet"] else float("inf")
+        if now < cutoff:
+            try:
+                message = CHECKS[kind](spec, state, now)
+                state.pop("error", None)
+                state.pop("error_since", None)
+                state["checked"] = now
+            except Exception as error:
+                state["error"] = _clean(error)
+                state.setdefault("error_since", now)
+                # Whatever had to hold continuously is no longer known to.
+                state.pop("clear_since", None)
+                state.pop("since", None)
+                print(f"watch {watch_id}: check failed: {state['error']}", file=sys.stderr, flush=True)
+
+        status = "active"
+        # Read the clock again: a check can finish after a quiet cutoff it started before.
+        if time.time() >= cutoff:
+            status, message = "done", None
+        elif message is None and now >= row["deadline"]:
+            if "error" in state:
+                message = (
+                    f"Watch {watch_id} hit its deadline, but I couldn't check it. "
+                    f"It was waiting for {_what(kind, spec)}. Last error: {state['error']}"
+                )
+            else:
+                note = f" {state['note']}." if state.get("note") else ""
+                message = f"Deadline passed while waiting for {_what(kind, spec)}.{note}"
+        if message is not None:
+            status = "notify"
+            state.update(message=message, fired=now)
+        elif status == "active" and not state.get("warned") and now - state.get("error_since", now) >= WARN_AFTER:
+            try:
+                _send(
+                    f"Watch {watch_id}, waiting for {_what(kind, spec)}, hasn't been able to check for "
+                    f"{int((now - state['error_since']) // 60)} min: {state['error']}. It's still trying."
+                )
+                state["warned"] = True
+            except Exception as error:
+                print(f"watch {watch_id}: warning failed: {_clean(error)}", file=sys.stderr, flush=True)
+
+        with _db() as db:
+            # Not if it was cancelled while being checked.
+            updated = db.execute(
+                "UPDATE watches SET status = ?, state = ?, next_check = ?, updated = ?"
+                " WHERE id = ? AND status = 'active'",
+                (status, json.dumps(state), now if status == "notify" else now + INTERVAL[kind], now, watch_id),
+            ).rowcount
+        if updated and status == "notify":
+            _deliver(watch_id)
+
+
+    def _recover():
+        """A send that was in flight when the process died may or may not have arrived."""
+        with _db() as db:
+            db.execute(
+                "UPDATE watches SET status = 'notify', next_check = 0,"
+                " state = json_set(state, '$.maybe_sent', json('true')) WHERE status = 'sending'"
+            )
+
+
+    def _tick():
+        now = time.time()
+        with _db() as db:
+            db.execute(
+                "DELETE FROM watches WHERE status IN ('done', 'cancelled', 'undeliverable') AND updated < ?",
+                (now - KEEP,),
+            )
+            due = db.execute(
+                "SELECT * FROM watches WHERE status IN ('active', 'notify') AND next_check <= ? ORDER BY next_check",
+                (now,),
+            ).fetchall()
+        for row in due:
+            try:
+                if row["status"] == "active":
+                    _poll(row)
+                else:
+                    _deliver(row["id"])
+            except Exception:
+                print(f"watch {row['id']} failed:", file=sys.stderr, flush=True)
+                traceback.print_exc()
+
+
+    def run():
+        """Check due watches forever. Meant for one daemon thread."""
+        recovered = False
+        while True:
+            try:
+                if not recovered:
+                    _recover()
+                    recovered = True
+                _tick()
+            except Exception:
+                traceback.print_exc()
+            time.sleep(10)
+
+
+    # List and cancel
+
+
+    def watch_list(args):
+        _fields(args, ())
+        with _db() as db:
+            rows = db.execute(
+                "SELECT * FROM watches WHERE status IN ('active', 'notify', 'sending', 'undeliverable')"
+                " OR updated > ? ORDER BY id",
+                (time.time() - 24 * 60 * 60,),
+            ).fetchall()
+        watches = []
+        for row in rows:
+            state = json.loads(row["state"])
+            watches.append(
+                {
+                    "id": row["id"],
+                    "waiting_for": _what(row["kind"], json.loads(row["spec"])),
+                    "status": row["status"],
+                    "deadline": _iso(row["deadline"]),
+                    "last_checked": _iso(state["checked"]) if "checked" in state else None,
+                    "error": state.get("error"),
+                    "message": state.get("message"),
+                }
+            )
+        return {"watches": watches}
+
+
+    def watch_cancel(args):
+        _fields(args, ("id",))
+        watch_id = _integer(args["id"], 1, 2**62, "id")
+        with _db() as db:
+            cancelled = db.execute(
+                "UPDATE watches SET status = 'cancelled', updated = ?"
+                " WHERE id = ? AND status IN ('active', 'notify', 'undeliverable')",
+                (time.time(), watch_id),
+            ).rowcount
+        need(cancelled, "No pending watch with that id")
+        return {"cancelled": watch_id}
+
+
+    ACTIONS = {
+        "watch_print": watch_print,
+        "watch_pr": watch_pr,
+        "watch_entity": watch_entity,
+        "watch_alert": watch_alert,
+        "watch_list": watch_list,
+        "watch_cancel": watch_cancel,
+    }
+immutable: false

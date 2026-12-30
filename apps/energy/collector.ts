@@ -6,6 +6,7 @@ import {
   CronJob,
   EnvValue,
   ImagePullPolicy,
+  ISecret,
   RestartPolicy,
   Volume,
 } from "cdk8s-plus-34";
@@ -35,22 +36,25 @@ const SCHEDULE = Cron.schedule({ minute: "17", hour: "5" });
 const FETCH_VERSION = "3.15-alpine";
 // renovate: datasource=docker depName=postgres
 const PSQL_VERSION = "18-alpine";
-const FETCH_IMAGE = `python:${FETCH_VERSION}`;
-const PSQL_IMAGE = `postgres:${PSQL_VERSION}`;
+export const FETCH_IMAGE = `python:${FETCH_VERSION}`;
+export const PSQL_IMAGE = `postgres:${PSQL_VERSION}`;
 
 // Both images ship `USER root` -- the postgres entrypoint normally drops
 // privileges itself, and we bypass it by invoking psql directly. Neither
 // process needs root (verified: psql connects and python writes the CSVs as
 // 65534), so pin nobody explicitly rather than letting ensureNonRoot reject the
 // pod at admission.
-const NOBODY = 65534;
-const SECURITY_CONTEXT = NONROOT_SECURITY_CONTEXT_UID(NOBODY, NOBODY);
+export const NOBODY = 65534;
+export const SECURITY_CONTEXT = NONROOT_SECURITY_CONTEXT_UID(NOBODY, NOBODY);
 
 export class AlliantCollector extends Chart {
+  public readonly dbPassword: ISecret;
+
   constructor(scope: Construct, id: string) {
     super(scope, id);
 
     const dbCreds = createAppDatabaseSecret(this, "energy");
+    this.dbPassword = dbCreds.secret;
 
     // The MyAccount login. The username lives in bao rather than inline
     // because this repo is public.

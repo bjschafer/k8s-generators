@@ -5,8 +5,11 @@ import {
   Capability,
   ConfigMap,
   Cpu,
+  DeploymentStrategy,
   EnvValue,
   ImagePullPolicy,
+  PersistentVolumeAccessMode,
+  PersistentVolumeClaim,
   Probe,
   ServiceAccount,
   Volume,
@@ -20,6 +23,10 @@ import {
   RELOADER_ENABLED,
 } from "../../lib/consts";
 import { GeneratedSecret, OpenBaoSecret } from "../../lib/secrets";
+import { StorageClass } from "../../lib/volume";
+
+// renovate: datasource=docker depName=python
+const bridgeVersion = "3.14-slim";
 
 export const GATEWAY_IMAGE = "docker.io/library/caddy";
 export const GATEWAY_NAME = "gateway";
@@ -31,6 +38,9 @@ export interface GatewayProps {
   readonly namespace: string;
   readonly hermesWebhookUpstream: string;
   readonly webhookSecret: GeneratedSecret;
+  readonly telegram: OpenBaoSecret;
+  readonly telegramUser: string;
+  readonly telegramThread: string;
 }
 
 /**
@@ -177,7 +187,9 @@ export class Gateway extends Chart {
       serviceAccountName: serviceAccount.name,
       // for the kubectl-proxy sidecar
       automountServiceAccount: true,
-      securityContext: securityContext,
+      securityContext: { ...securityContext, fsGroup: 1000 },
+      // One poller for Telegram and one writer for the watch database.
+      deploymentStrategy: DeploymentStrategy.recreate(),
       containerSecurityContext: {
         ...securityContext,
         readOnlyRootFilesystem: true,
@@ -220,5 +232,89 @@ export class Gateway extends Chart {
         memory: { request: Size.mebibytes(32), limit: Size.mebibytes(128) },
       },
     });
+
+    const bridgeKeys = new OpenBaoSecret(this, "bridge-keys", {
+      name: "bridge",
+      namespace: props.namespace,
+      keys: [
+        "APPROVAL_BOT_TOKEN",
+        "BAMBUDDY_CONTROL_API_KEY",
+        "GITHUB_RETRY_TOKEN",
+        "GITLAB_RETRY_TOKEN",
+        "FASTMAIL_ADDRESS",
+        "FASTMAIL_DRAFT_TOKEN",
+        "FASTMAIL_SEND_TOKEN",
+        "FASTMAIL_CALENDAR_URL",
+        "FASTMAIL_CALDAV_PASSWORD",
+        "FASTMAIL_INVITE_CALDAV_PASSWORD",
+        "PAPERLESS_TOKEN",
+        "HOMEBOX_API_KEY",
+        "NETBOX_TOKEN",
+        "LINKWARDEN_TOKEN",
+        "MANYFOLD_CLIENT_ID",
+        "MANYFOLD_CLIENT_SECRET",
+      ],
+    });
+    const modules = [
+      "approvals",
+      "common",
+      "energy",
+      "everyday",
+      "library_api",
+      "mail",
+      "notes",
+      "privileged",
+      "server",
+      "tasks",
+      "watches",
+    ];
+    const code = new ConfigMap(this, "bridge-code", {
+      metadata: { name: "bridge-code", namespace: props.namespace },
+      data: Object.fromEntries(
+        modules.map((m) => [
+          `${m}.py`,
+          readFileSync(join(__dirname, "bridge", `${m}.py`), "utf-8"),
+        ]),
+      ),
+    });
+    const state = new PersistentVolumeClaim(this, "bridge-state", {
+      metadata: { name: "bridge-state", namespace: props.namespace },
+      storage: Size.gibibytes(1),
+      accessModes: [PersistentVolumeAccessMode.READ_WRITE_ONCE],
+      storageClassName: StorageClass.CEPH_RBD,
+    });
+    const gatewayEnv = secrets.toEnvValues();
+    const bridge = this.app.Deployment.addContainer({
+      name: "bridge",
+      image: `docker.io/library/python:${bridgeVersion}`,
+      imagePullPolicy: ImagePullPolicy.IF_NOT_PRESENT,
+      command: ["python3", "-Bu", "/bridge/server.py"],
+      securityContext: { ...securityContext, readOnlyRootFilesystem: true },
+      envVariables: {
+        ...bridgeKeys.toEnvValues(),
+        ...props.telegram.toEnvValues(),
+        TELEGRAM_USER: EnvValue.fromValue(props.telegramUser),
+        TELEGRAM_THREAD: EnvValue.fromValue(props.telegramThread),
+        ...Object.fromEntries(
+          [
+            "HASS_TOKEN",
+            "MEALIE_TOKEN",
+            "PRINT_DIS_TOKEN",
+            "SEERR_API_KEY",
+            "TASKS_CLIENT_ID",
+            "TASKS_CLIENT_SECRET",
+            "SONARR_API_KEY",
+            "RADARR_API_KEY",
+            "LIDARR_API_KEY",
+          ].map((key) => [key, gatewayEnv[key]]),
+        ),
+      },
+      resources: {
+        cpu: { request: Cpu.millis(10), limit: Cpu.units(1) },
+        memory: { request: Size.mebibytes(48), limit: Size.mebibytes(256) },
+      },
+    });
+    bridge.mount("/bridge", Volume.fromConfigMap(this, "bridge-vol", code), { readOnly: true });
+    bridge.mount("/data", Volume.fromPersistentVolumeClaim(this, "state-vol", state));
   }
 }

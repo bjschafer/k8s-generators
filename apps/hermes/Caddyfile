@@ -6,8 +6,8 @@
 #
 # Most of these services have no read-only token, and several return other
 # credentials from a GET (the *arrs' /config/host, seerr's /settings). So the
-# homelab routes allow GET on listed paths only, except for adding a task or a
-# print request. Add paths, never a wildcard over a whole API.
+# homelab routes list exact reads and two capture endpoints. More complex
+# operations go through the bridge's typed actions, never a generic write proxy.
 {
 	admin off
 	auto_https off
@@ -66,7 +66,7 @@
 	}
 }
 
-# Homelab. Read-only, except for adding a task.
+# Homelab
 :8080 {
 	log
 
@@ -75,7 +75,19 @@
 		import unambiguous
 
 		handle /healthz {
-			respond "ok"
+			reverse_proxy 127.0.0.1:8091
+		}
+
+		@action {
+			method POST
+			path_regexp action ^/do/[a-z][a-z0-9_-]*$
+			vars {http.request.uri.query} ""
+		}
+		handle @action {
+			request_body {
+				max_size 64KiB
+			}
+			reverse_proxy 127.0.0.1:8091
 		}
 
 		# RBAC (gateway.ts) decides which resources; kubectl proxy only takes GET.
@@ -218,7 +230,7 @@
 
 		@mealie {
 			method GET HEAD
-			path /mealie/api/recipes /mealie/api/recipes/* /mealie/api/households/mealplans /mealie/api/households/mealplans/* /mealie/api/households/shopping/* /mealie/api/organizers/*
+			path /mealie/api/recipes /mealie/api/recipes/* /mealie/api/households/mealplans /mealie/api/households/mealplans/* /mealie/api/organizers/*
 		}
 		handle @mealie {
 			uri strip_prefix /mealie
@@ -229,7 +241,7 @@
 
 		@github {
 			method GET HEAD
-			path /github/*
+			path_regexp github ^/github/(user/repos|search/issues|repos/bjschafer/k8s-generators/contents/docs/runbooks/[A-Za-z0-9_-]+[.]md|repos/[A-Za-z0-9-]+/[A-Za-z0-9._-]+(/(issues(/[0-9]+(/comments)?)?|pulls(/[0-9]+(/(files|reviews|comments|commits))?)?|commits(/[0-9a-f]+(/(status|check-runs))?)?|releases(/latest)?|actions/runs(/[0-9]+(/jobs)?)?))?)$
 		}
 		handle @github {
 			uri strip_prefix /github
@@ -241,17 +253,18 @@
 		# read_api can read CI variables, which are mostly deploy credentials.
 		@gitlab {
 			method GET HEAD
-			path /gitlab/api/v4/*
-			not path_regexp (?i)/(variables|triggers|runners|deploy_tokens|access_tokens|secure_files|hooks|integrations|services)(/|$)
+			path_regexp gitlab ^/gitlab/api/v4/projects(/[0-9]+(/(pipelines(/[0-9]+(/jobs)?)?|merge_requests(/[0-9]+)?|issues(/[0-9]+)?|repository/commits(/[0-9a-f]+)?))?)?$
 		}
 		handle @gitlab {
 			uri strip_prefix /gitlab
 			import upstream https://gitlab.cmdcentral.xyz {
+				header_up -X-HTTP-Method-Override
+				header_up -X-Method-Override
 				header_up PRIVATE-TOKEN {$GITLAB_TOKEN}
 			}
 		}
 
-		# The other write. The Worker also limits this token to POST /items.
+		# Capture here; reads, completion and scheduling use the bridge.
 		@tasks {
 			method POST
 			path /tasks/items
@@ -265,7 +278,7 @@
 		}
 
 		handle {
-			respond "Not allowed by the homelab gateway. It only serves listed paths, and only adding a task or a print request isn't read-only." 403
+			respond "Not allowed by the homelab gateway. Use a listed route or named action." 403
 		}
 	}
 }

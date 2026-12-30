@@ -65,7 +65,7 @@ spec:
             name: alertmanager-secrets
     - name: hermes
       webhook_configs:
-        - send_resolved: false
+        - send_resolved: true
           url: http://gateway.hermes.svc.cluster.local:8090/alerts
     - name: blackhole
   route:
