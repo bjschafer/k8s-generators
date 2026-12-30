@@ -14,7 +14,22 @@ providers:
     api_key: unused
 
 agent:
+  # Lower levels are no faster on this model. `none` is a little faster, but
+  # missed a root cause in testing; use `/reasoning none` for a quick chat.
   reasoning_effort: max
+  # Seconds between "still working" updates.
+  gateway_notify_interval: 60
+
+streaming:
+  enabled: true
+
+# Telegram hides tool calls by default, so a long run looks stuck.
+display:
+  platforms:
+    telegram:
+      tool_progress: all
+      # Remove the progress messages once the answer arrives.
+      cleanup_progress: true
 
 # The default waits for half of the model's 1M window. A chat gets slow and
 # unfocused long before that.
