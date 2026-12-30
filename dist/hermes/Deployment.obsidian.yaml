@@ -80,6 +80,10 @@ spec:
             - mountPath: /vault/Hermes Inbox
               name: pvc-obsidian-data
               subPath: vault/Hermes Inbox
+            - mountPath: /shared
+              name: pvc-obsidian-data
+              readOnly: true
+              subPath: shared
             - mountPath: /status
               name: pvc-obsidian-data
               readOnly: true
@@ -90,6 +94,10 @@ spec:
         - command:
             - sh
             - /code/sync.sh
+            - /data/vault
+            - bidirectional
+            - /data/state/enabled
+            - /data/status/ready
           env:
             - name: TZ
               value: America/Chicago
@@ -102,6 +110,55 @@ spec:
           image: docker.io/library/node:24-bookworm-slim
           imagePullPolicy: IfNotPresent
           name: sync
+          resources:
+            limits:
+              cpu: "1"
+              memory: 1024Mi
+            requests:
+              cpu: 20m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /code
+              name: configmap-obsidian-code
+              readOnly: true
+            - mountPath: /opt/ob
+              name: modules
+              readOnly: true
+            - mountPath: /data
+              name: pvc-obsidian-data
+            - mountPath: /tmp
+              name: tmp
+        - command:
+            - sh
+            - /code/sync.sh
+            - /data/shared
+            - pull-only
+            - /data/state/shared-enabled
+            - /data/status/shared-ready
+          env:
+            - name: TZ
+              value: America/Chicago
+            - name: HOME
+              value: /data/state
+            - name: XDG_CONFIG_HOME
+              value: /data/state
+            - name: PATH
+              value: /opt/ob/node_modules/.bin:/usr/local/bin:/usr/bin:/bin
+          image: docker.io/library/node:24-bookworm-slim
+          imagePullPolicy: IfNotPresent
+          name: sync-shared
           resources:
             limits:
               cpu: "1"
@@ -175,7 +232,7 @@ spec:
         - command:
             - sh
             - -ec
-            - mkdir -p /data/state /data/status "/data/vault/Hermes Inbox"; chmod 700 /data/state
+            - mkdir -p /data/state /data/status /data/shared "/data/vault/Hermes Inbox"; chmod 700 /data/state
           image: docker.io/library/node:24-bookworm-slim
           imagePullPolicy: IfNotPresent
           name: layout

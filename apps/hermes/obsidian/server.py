@@ -1,6 +1,6 @@
-"""Folder-scoped search and read of the synced vault, and new notes in Hermes Inbox.
+"""Scoped search and read of the synced vaults, and new notes in Hermes Inbox.
 
-Runs beside the sync client but never sees its login. The vault is mounted
+Runs beside the sync clients but never sees their login. The vaults are mounted
 read-only here apart from the Inbox (obsidian.ts).
 """
 
@@ -19,6 +19,10 @@ FOLDERS_FILE = "/folders/FOLDERS"
 # Written by sync.sh once the sync client is set up.
 READY_FILE = "/status/ready"
 INBOX = "Hermes Inbox"
+# A second vault, readable whole. Its paths start with SHARED.
+SHARED_VAULT = "/shared"
+SHARED = "Shared vault"
+SHARED_READY_FILE = "/status/shared-ready"
 
 MAX_BODY = 256 * 1024
 MAX_NOTE = 2 * 1024 * 1024
@@ -87,12 +91,15 @@ def allowed_folders():
     for parts in sorted(folders):
         if not any(parts[: len(other)] == other for other in kept):
             kept.append(parts)
-    return kept
+    return [*kept, [SHARED]]
 
 
 def open_beneath(parts, flags):
-    """Open a path inside the vault, refusing a symlink at any step."""
-    directory = os.open(VAULT, os.O_RDONLY | os.O_DIRECTORY)
+    """Open a path inside a vault, refusing a symlink at any step."""
+    root = VAULT
+    if parts[0] == SHARED:
+        root, parts = SHARED_VAULT, parts[1:] or ["."]
+    directory = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
     try:
         for name in parts[:-1]:
             child = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
@@ -130,6 +137,8 @@ def read(body):
         raise Refused(400, "path must be a .md path inside the vault")
     if not any(len(parts) > len(folder) and parts[: len(folder)] == folder for folder in allowed_folders()):
         raise Refused(403, "That note is outside the allowed folders")
+    if parts[0] == SHARED and not os.path.exists(SHARED_READY_FILE):
+        raise Refused(503, "The Shared vault isn't synced yet")
     try:
         descriptor = open_beneath(parts, os.O_RDONLY | os.O_NONBLOCK)
     except OSError:
@@ -192,7 +201,10 @@ def search(body):
     results = []
     for mtime, path, line, excerpt in hits:
         results.append({"path": path, "modified": modified(mtime), "line": line, "snippet": excerpt})
-    return {"results": results, "total": total}
+    answer = {"results": results, "total": total}
+    if not os.path.exists(SHARED_READY_FILE):
+        answer["unavailable"] = "The Shared vault isn't synced yet"
+    return answer
 
 
 def capture(body):

@@ -135,6 +135,24 @@ class Bridge(unittest.TestCase):
         self.assertEqual([(self.root / path).read_text() for path in paths], ['one\n','two\n'])
         self.assertTrue(all(Path(path).parent == Path(vault.INBOX) for path in paths))
 
+        vault.SHARED_VAULT = self.root / 'second'
+        vault.SHARED_READY_FILE = self.root / 'shared-ready'
+        (vault.SHARED_VAULT / 'House').mkdir(parents=True)
+        (vault.SHARED_VAULT / 'House/note.md').write_text('test second')
+        (vault.SHARED_VAULT / 'link').symlink_to(self.root / 'Private')
+        with self.assertRaises(vault.Refused) as raised:
+            vault.read({'path':'Shared vault/House/note.md'})
+        self.assertEqual(raised.exception.status, 503)
+        self.assertIn('unavailable', vault.search({'query':'test'}))
+        vault.SHARED_READY_FILE.touch()
+        self.assertEqual(vault.read({'path':'Shared vault/House/note.md'})['content'], 'test second')
+        found = vault.search({'query':'second'})
+        self.assertEqual([hit['path'] for hit in found['results']], ['Shared vault/House/note.md'])
+        self.assertNotIn('unavailable', found)
+        for path in ('Shared vault/link/note.md', 'Shared vault/../Private/note.md'):
+            with self.assertRaises(vault.Refused):
+                vault.read({'path':path})
+
     def test_recipe_import_cannot_make_mealie_fetch_a_url(self):
         args = {'name':'Soup', 'ingredients':['2 cups water'], 'steps':['Boil.']}
         with patch.dict(os.environ, MEALIE_TOKEN='test'), patch.object(everyday, 'request', return_value='soup') as req:

@@ -45,10 +45,11 @@ export interface ObsidianProps {
 }
 
 /**
- * One Obsidian vault kept current by the official headless sync client, with a
- * small HTTP API over the folders listed in OpenBao (obsidian/server.py).
+ * Obsidian vaults kept current by the official headless sync client, with a
+ * small HTTP API over them (obsidian/server.py): the folders of the main vault
+ * listed in OpenBao, and all of the vault named Shared, which is only downloaded.
  *
- * The client holds the account login and vault key, so it gets its own pod and
+ * The client holds the account login and vault keys, so it gets its own pod and
  * volume, and the API container beside it mounts neither.
  *
  * Deploys idle. To set it up, once:
@@ -61,9 +62,15 @@ export interface ObsidianProps {
  *     ob sync-config --path /data/vault --excluded-folders "<a>,<b>"
  *   kubectl -n hermes exec deploy/obsidian -c sync -- touch /data/state/enabled
  *
- * The readable folders are the comma-separated FOLDERS field of
- * kv/kubernetes/hermes/obsidian. Errors from the client are in the pod log, the
- * rest in /data/state/obsidian-headless/sync/<id>/sync.log.
+ * and for the Shared vault, which reuses the login:
+ *
+ *   kubectl -n hermes exec -it deploy/obsidian -c sync-shared -- \
+ *     ob sync-setup --vault Shared --path /data/shared --device-name hermes
+ *   kubectl -n hermes exec deploy/obsidian -c sync-shared -- touch /data/state/shared-enabled
+ *
+ * The readable folders of the main vault are the comma-separated FOLDERS field
+ * of kv/kubernetes/hermes/obsidian. Errors from the client are in the pod log,
+ * the rest in /data/state/obsidian-headless/sync/<id>/sync.log.
  */
 export class Obsidian extends Chart {
   constructor(scope: Construct, id: string, props: ObsidianProps) {
@@ -146,6 +153,7 @@ export class Obsidian extends Chart {
     server.mount("/code", code, { readOnly: true });
     server.mount("/vault", data, { subPath: "vault", readOnly: true });
     server.mount("/vault/Hermes Inbox", data, { subPath: "vault/Hermes Inbox" });
+    server.mount("/shared", data, { subPath: "shared", readOnly: true });
     server.mount("/status", data, { subPath: "status", readOnly: true });
     server.mount(
       "/folders",
@@ -184,7 +192,7 @@ export class Obsidian extends Chart {
       command: [
         "sh",
         "-ec",
-        'mkdir -p /data/state /data/status "/data/vault/Hermes Inbox"; chmod 700 /data/state',
+        'mkdir -p /data/state /data/status /data/shared "/data/vault/Hermes Inbox"; chmod 700 /data/state',
       ],
       securityContext: securityContext,
       volumeMounts: [{ path: "/data", volume: data }],
@@ -194,29 +202,42 @@ export class Obsidian extends Chart {
       },
     });
 
-    api.Deployment.addContainer({
-      name: "sync",
-      image: nodeImage,
-      imagePullPolicy: ImagePullPolicy.IF_NOT_PRESENT,
-      command: ["sh", "/code/sync.sh"],
-      envVariables: {
-        TZ: EnvValue.fromValue(TZ),
-        HOME: EnvValue.fromValue("/data/state"),
-        XDG_CONFIG_HOME: EnvValue.fromValue("/data/state"),
-        PATH: EnvValue.fromValue("/opt/ob/node_modules/.bin:/usr/local/bin:/usr/bin:/bin"),
-      },
-      securityContext: securityContext,
-      volumeMounts: [
-        { path: "/code", volume: code, readOnly: true },
-        { path: "/opt/ob", volume: modules, readOnly: true },
-        { path: "/data", volume: data },
-        { path: "/tmp", volume: tmp },
+    // One client per vault. Arguments are those of obsidian/sync.sh.
+    for (const [container, ...args] of [
+      ["sync", "/data/vault", "bidirectional", "/data/state/enabled", "/data/status/ready"],
+      // Other people write in this one, so nothing is ever uploaded to it.
+      [
+        "sync-shared",
+        "/data/shared",
+        "pull-only",
+        "/data/state/shared-enabled",
+        "/data/status/shared-ready",
       ],
-      resources: {
-        cpu: { request: Cpu.millis(20), limit: Cpu.units(1) },
-        memory: { request: Size.mebibytes(128), limit: Size.gibibytes(1) },
-      },
-    });
+    ]) {
+      api.Deployment.addContainer({
+        name: container,
+        image: nodeImage,
+        imagePullPolicy: ImagePullPolicy.IF_NOT_PRESENT,
+        command: ["sh", "/code/sync.sh", ...args],
+        envVariables: {
+          TZ: EnvValue.fromValue(TZ),
+          HOME: EnvValue.fromValue("/data/state"),
+          XDG_CONFIG_HOME: EnvValue.fromValue("/data/state"),
+          PATH: EnvValue.fromValue("/opt/ob/node_modules/.bin:/usr/local/bin:/usr/bin:/bin"),
+        },
+        securityContext: securityContext,
+        volumeMounts: [
+          { path: "/code", volume: code, readOnly: true },
+          { path: "/opt/ob", volume: modules, readOnly: true },
+          { path: "/data", volume: data },
+          { path: "/tmp", volume: tmp },
+        ],
+        resources: {
+          cpu: { request: Cpu.millis(20), limit: Cpu.units(1) },
+          memory: { request: Size.mebibytes(128), limit: Size.gibibytes(1) },
+        },
+      });
+    }
 
     new NetworkPolicy(this, "network-policy", {
       metadata: { name: name, namespace: props.namespace },
