@@ -26,12 +26,14 @@ agent:
 streaming:
   enabled: true
 
-# Telegram hides tool calls by default, so a long run looks stuck.
+# Tool calls show up as truncated shell commands, which is noise in a chat. The
+# "still working" message, typing indicator and the model's own updates are
+# enough to tell a long run from a stuck one.
 display:
   platforms:
     telegram:
-      tool_progress: all
-      # Remove the progress messages once the answer arrives.
+      tool_progress: "off"
+      # Remove the "still working" message once the answer arrives.
       cleanup_progress: true
 
 # The default waits for half of the model's 1M window. A chat gets slow and
