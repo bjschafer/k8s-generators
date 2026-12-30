@@ -107,7 +107,7 @@ spec:
               value: /data/state
             - name: PATH
               value: /opt/ob/node_modules/.bin:/usr/local/bin:/usr/bin:/bin
-          image: docker.io/library/node:24-bookworm-slim
+          image: docker.io/library/node:26-bookworm-slim
           imagePullPolicy: IfNotPresent
           name: sync
           resources:
@@ -156,7 +156,7 @@ spec:
               value: /data/state
             - name: PATH
               value: /opt/ob/node_modules/.bin:/usr/local/bin:/usr/bin:/bin
-          image: docker.io/library/node:24-bookworm-slim
+          image: docker.io/library/node:26-bookworm-slim
           imagePullPolicy: IfNotPresent
           name: sync-shared
           resources:
@@ -200,7 +200,7 @@ spec:
           env:
             - name: HOME
               value: /tmp
-          image: docker.io/library/node:24-bookworm-slim
+          image: docker.io/library/node:26-bookworm-slim
           imagePullPolicy: IfNotPresent
           name: install
           resources:
@@ -233,7 +233,7 @@ spec:
             - sh
             - -ec
             - mkdir -p /data/state /data/status /data/shared "/data/vault/Hermes Inbox"; chmod 700 /data/state
-          image: docker.io/library/node:24-bookworm-slim
+          image: docker.io/library/node:26-bookworm-slim
           imagePullPolicy: IfNotPresent
           name: layout
           resources:
