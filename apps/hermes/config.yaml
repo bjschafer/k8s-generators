@@ -83,6 +83,15 @@ platform_toolsets:
     - no_mcp
 
 platforms:
+  telegram:
+    extra:
+      # Declared so /topic doesn't rename it. The id is also in app.ts and in
+      # the alerts route below.
+      dm_topics:
+        - chat_id: 834388479
+          topics:
+            - name: Alerts
+              thread_id: 466106
   webhook:
     enabled: true
     extra:
@@ -92,6 +101,8 @@ platforms:
         alerts:
           signature: gitlab
           deliver: telegram
+          deliver_extra:
+            thread_id: "466106"
           # So a reply to the alert in Telegram has its context.
           mirror_to_session: true
           toolsets:

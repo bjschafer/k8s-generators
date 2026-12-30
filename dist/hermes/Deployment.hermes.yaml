@@ -40,6 +40,8 @@ spec:
               value: "834388479"
             - name: TELEGRAM_HOME_CHANNEL
               value: "834388479"
+            - name: TELEGRAM_CRON_THREAD_ID
+              value: "466106"
             - name: TELEGRAM_BOT_TOKEN
               valueFrom:
                 secretKeyRef:

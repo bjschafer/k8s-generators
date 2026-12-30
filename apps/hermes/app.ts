@@ -57,6 +57,9 @@ const webhookPort = 8644;
 // Telegram user id. A private chat's id is the user's id, so it's also where
 // alerts and cron results go.
 const telegramUser = "834388479";
+// The Alerts topic in that chat. Replies in the root chat don't reach a session
+// in topic mode. Also in config.yaml.
+const telegramAlertsTopic = "466106";
 
 NewArgoApp(name, {
   namespace: namespace,
@@ -165,6 +168,7 @@ const hermes = new AppPlus(app, `${name}-app`, {
     KUBECONFIG: EnvValue.fromValue("/opt/homelab/kubeconfig"),
     TELEGRAM_ALLOWED_USERS: EnvValue.fromValue(telegramUser),
     TELEGRAM_HOME_CHANNEL: EnvValue.fromValue(telegramUser),
+    TELEGRAM_CRON_THREAD_ID: EnvValue.fromValue(telegramAlertsTopic),
     ...telegram.toEnvValues(),
     ...brave.toEnvValues(),
     ...webhookSecret.toEnvValues(),
