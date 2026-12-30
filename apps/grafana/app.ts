@@ -13,8 +13,7 @@ import {
 } from "../../imports/operator.victoriametrics.com";
 import { OpenBaoSecret } from "../../lib/secrets";
 import { infraResources } from "../../lib/util";
-// json2ts names the type after the schema's $id, which is just the repo URL
-import { HttpsGithubComGrafanaCommunityHelmCharts as GrafanaValues } from "../../imports/helm-values/grafana-values.schema";
+import { GrafanaValuesSchema } from "../../imports/helm-values/grafana-values.schema";
 
 const namespace = basename(__dirname);
 const name = namespace;
@@ -47,7 +46,7 @@ class Grafana extends Chart {
   constructor(scope: Construct, id: string) {
     super(scope, id);
 
-    new HelmApp<GrafanaValues>(this, "grafana", {
+    new HelmApp<GrafanaValuesSchema>(this, "grafana", {
       chart: "grafana",
       repo: "https://grafana-community.github.io/helm-charts",
       version: version,

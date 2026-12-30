@@ -5,7 +5,7 @@
  * and run json-schema-to-typescript to regenerate this file.
  */
 
-export interface HttpsGithubComGrafanaCommunityHelmCharts {
+export interface GrafanaValuesSchema {
   global?: {
     /**
      * Overrides the Docker registry globally for all images

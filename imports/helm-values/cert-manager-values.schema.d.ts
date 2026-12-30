@@ -447,10 +447,6 @@ export type HelmValuesImageTag = string;
  */
 export type HelmValuesImageNamespace = string;
 /**
- * The container registry used for all cert-manager images by default. This can include path prefixes (e.g. `artifactory.example.com/docker`).
- */
-export type HelmValuesImageRegistry1 = string;
-/**
  * Optional default issuer group to use for ingress resources.
  */
 export type HelmValuesIngressShimDefaultIssuerGroup = string;
@@ -951,54 +947,143 @@ export type HelmValuesWebhookVolumes = unknown[];
 
 export interface CertManagerValuesSchema {
   acmesolver?: HelmValuesAcmesolver;
+  /**
+   * @default {}
+   */
   affinity?: HelmValuesAffinity;
+  /**
+   * @default ["issuers.cert-manager.io/*","clusterissuers.cert-manager.io/*"]
+   */
   approveSignerNames?: HelmValuesApproveSignerNames;
   automountServiceAccountToken?: HelmValuesAutomountServiceAccountToken;
   cainjector?: HelmValuesCainjector;
+  /**
+   * @default ""
+   */
   clusterResourceNamespace?: HelmValuesClusterResourceNamespace;
+  /**
+   * @default {}
+   */
   config?: HelmValuesConfig;
+  /**
+   * @default {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}
+   */
   containerSecurityContext?: HelmValuesContainerSecurityContext;
   crds?: HelmValuesCrds;
+  /**
+   * @default "helm"
+   */
   creator?: HelmValuesCreator;
   deploymentAnnotations?: HelmValuesDeploymentAnnotations;
+  /**
+   * @default false
+   */
   disableAutoApproval?: HelmValuesDisableAutoApproval;
+  /**
+   * @default ""
+   */
   dns01RecursiveNameservers?: HelmValuesDns01RecursiveNameservers;
+  /**
+   * @default false
+   */
   dns01RecursiveNameserversOnly?: HelmValuesDns01RecursiveNameserversOnly;
+  /**
+   * @default false
+   */
   enableCertificateOwnerRef?: HelmValuesEnableCertificateOwnerRef;
+  /**
+   * @default false
+   */
   enableServiceLinks?: HelmValuesEnableServiceLinks;
+  /**
+   * @default true
+   */
   enabled?: HelmValuesEnabled;
   externalIssuers?: HelmValuesExternalIssuers;
+  /**
+   * @default []
+   */
   extraArgs?: HelmValuesExtraArgs;
+  /**
+   * @default []
+   */
   extraContainers?: HelmValuesExtraContainers;
+  /**
+   * @default []
+   */
   extraEnv?: HelmValuesExtraEnv;
+  /**
+   * @default []
+   */
   extraObjects?: HelmValuesExtraObjects;
+  /**
+   * @default ""
+   */
   featureGates?: HelmValuesFeatureGates;
   fullnameOverride?: HelmValuesFullnameOverride;
   global?: HelmValuesGlobal;
+  /**
+   * @default []
+   */
   hostAliases?: HelmValuesHostAliases;
   http_proxy?: HelmValuesHttpProxy;
   https_proxy?: HelmValuesHttpsProxy;
   image?: HelmValuesImage;
+  /**
+   * @default "jetstack"
+   */
   imageNamespace?: HelmValuesImageNamespace;
-  imageRegistry?: HelmValuesImageRegistry1;
+  /**
+   * The container registry used for all cert-manager images by default. This can include path prefixes (e.g. `artifactory.example.com/docker`).
+   *
+   * @default "quay.io"
+   */
+  imageRegistry?: HelmValuesImageRegistry;
   ingressShim?: HelmValuesIngressShim;
+  /**
+   * @default false
+   */
   installCRDs?: HelmValuesInstallCRDs;
   livenessProbe?: HelmValuesLivenessProbe;
+  /**
+   * @default 60
+   */
   maxConcurrentChallenges?: HelmValuesMaxConcurrentChallenges;
   nameOverride?: HelmValuesNameOverride;
+  /**
+   * @default ""
+   */
   namespace?: HelmValuesNamespace;
   networkPolicy?: HelmValuesNetworkPolicy;
   no_proxy?: HelmValuesNoProxy;
+  /**
+   * @default {"kubernetes.io/os":"linux"}
+   */
   nodeSelector?: HelmValuesNodeSelector;
   podAnnotations?: HelmValuesPodAnnotations;
   podDisruptionBudget?: HelmValuesPodDisruptionBudget;
   podDnsConfig?: HelmValuesPodDnsConfig;
   podDnsPolicy?: HelmValuesPodDnsPolicy;
+  /**
+   * @default {}
+   */
   podLabels?: HelmValuesPodLabels;
   prometheus?: HelmValuesPrometheus;
+  /**
+   * @default 1
+   */
   replicaCount?: HelmValuesReplicaCount;
+  /**
+   * @default {}
+   */
   resources?: HelmValuesResources;
+  /**
+   * @default ""
+   */
   runtimeClassName?: HelmValuesRuntimeClassName;
+  /**
+   * @default {"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}
+   */
   securityContext?: HelmValuesSecurityContext;
   serviceAccount?: HelmValuesServiceAccount;
   serviceAnnotations?: HelmValuesServiceAnnotations;
@@ -1006,23 +1091,53 @@ export interface CertManagerValuesSchema {
   serviceIPFamilyPolicy?: HelmValuesServiceIPFamilyPolicy;
   serviceLabels?: HelmValuesServiceLabels;
   startupapicheck?: HelmValuesStartupapicheck;
+  /**
+   * @default {}
+   */
   strategy?: HelmValuesStrategy;
+  /**
+   * @default []
+   */
   tolerations?: HelmValuesTolerations;
+  /**
+   * @default []
+   */
   topologySpreadConstraints?: HelmValuesTopologySpreadConstraints;
+  /**
+   * @default {}
+   */
   "vault-issuer"?: HelmValuesVaultIssuer;
+  /**
+   * @default []
+   */
   volumeMounts?: HelmValuesVolumeMounts;
+  /**
+   * @default []
+   */
   volumes?: HelmValuesVolumes;
   webhook?: HelmValuesWebhook;
 }
 export interface HelmValuesAcmesolver {
   image?: HelmValuesAcmesolverImage;
+  /**
+   * @default ""
+   */
   runtimeClassName?: HelmValuesAcmesolverRuntimeClassName;
 }
 export interface HelmValuesAcmesolverImage {
   digest?: HelmValuesAcmesolverImageDigest;
+  /**
+   * @default "cert-manager-acmesolver"
+   */
   name?: HelmValuesAcmesolverImageName;
+  /**
+   * @default "IfNotPresent"
+   */
   pullPolicy?: HelmValuesAcmesolverImagePullPolicy;
   registry?: HelmValuesAcmesolverImageRegistry;
+  /**
+   * @default ""
+   */
   repository?: HelmValuesAcmesolverImageRepository;
   tag?: HelmValuesAcmesolverImageTag;
 }
@@ -1044,33 +1159,93 @@ export interface HelmValuesAffinity {
   [k: string]: unknown;
 }
 export interface HelmValuesCainjector {
+  /**
+   * @default {}
+   */
   affinity?: HelmValuesCainjectorAffinity;
   automountServiceAccountToken?: HelmValuesCainjectorAutomountServiceAccountToken;
+  /**
+   * @default {}
+   */
   config?: HelmValuesCainjectorConfig;
+  /**
+   * @default {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}
+   */
   containerSecurityContext?: HelmValuesCainjectorContainerSecurityContext;
   deploymentAnnotations?: HelmValuesCainjectorDeploymentAnnotations;
+  /**
+   * @default false
+   */
   enableServiceLinks?: HelmValuesCainjectorEnableServiceLinks;
+  /**
+   * @default true
+   */
   enabled?: HelmValuesCainjectorEnabled;
+  /**
+   * @default []
+   */
   extraArgs?: HelmValuesCainjectorExtraArgs;
+  /**
+   * @default []
+   */
   extraEnv?: HelmValuesCainjectorExtraEnv;
+  /**
+   * @default ""
+   */
   featureGates?: HelmValuesCainjectorFeatureGates;
   image?: HelmValuesCainjectorImage;
   networkPolicy?: HelmValuesCainjectorNetworkPolicy;
+  /**
+   * @default {"kubernetes.io/os":"linux"}
+   */
   nodeSelector?: HelmValuesCainjectorNodeSelector;
   podAnnotations?: HelmValuesCainjectorPodAnnotations;
   podDisruptionBudget?: HelmValuesCainjectorPodDisruptionBudget;
+  /**
+   * @default {}
+   */
   podLabels?: HelmValuesCainjectorPodLabels;
+  /**
+   * @default 1
+   */
   replicaCount?: HelmValuesCainjectorReplicaCount;
+  /**
+   * @default {}
+   */
   resources?: HelmValuesCainjectorResources;
+  /**
+   * @default ""
+   */
   runtimeClassName?: HelmValuesCainjectorRuntimeClassName;
+  /**
+   * @default {"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}
+   */
   securityContext?: HelmValuesCainjectorSecurityContext;
   serviceAccount?: HelmValuesCainjectorServiceAccount;
   serviceAnnotations?: HelmValuesCainjectorServiceAnnotations;
+  /**
+   * @default {}
+   */
   serviceLabels?: HelmValuesCainjectorServiceLabels;
+  /**
+   * @default {}
+   */
   strategy?: HelmValuesCainjectorStrategy;
+  /**
+   * @default []
+   */
   tolerations?: HelmValuesCainjectorTolerations;
+  /**
+   * @default []
+   */
   topologySpreadConstraints?: HelmValuesCainjectorTopologySpreadConstraints;
+  /**
+   * @default []
+   */
   volumeMounts?: HelmValuesCainjectorVolumeMounts;
+  /**
+   * @default []
+   */
   volumes?: HelmValuesCainjectorVolumes;
 }
 /**
@@ -1129,15 +1304,30 @@ export interface HelmValuesCainjectorDeploymentAnnotations {
 }
 export interface HelmValuesCainjectorImage {
   digest?: HelmValuesCainjectorImageDigest;
+  /**
+   * @default "cert-manager-cainjector"
+   */
   name?: HelmValuesCainjectorImageName;
+  /**
+   * @default "IfNotPresent"
+   */
   pullPolicy?: HelmValuesCainjectorImagePullPolicy;
   registry?: HelmValuesCainjectorImageRegistry;
+  /**
+   * @default ""
+   */
   repository?: HelmValuesCainjectorImageRepository;
   tag?: HelmValuesCainjectorImageTag;
 }
 export interface HelmValuesCainjectorNetworkPolicy {
   egress?: HelmValuesCainjectorNetworkPolicyEgress;
+  /**
+   * @default false
+   */
   enabled?: HelmValuesCainjectorNetworkPolicyEnabled;
+  /**
+   * @default [{"ports":[{"port":"http-metrics","protocol":"TCP"}]}]
+   */
   ingress?: HelmValuesCainjectorNetworkPolicyIngress;
 }
 /**
@@ -1155,6 +1345,9 @@ export interface HelmValuesCainjectorPodAnnotations {
   [k: string]: unknown;
 }
 export interface HelmValuesCainjectorPodDisruptionBudget {
+  /**
+   * @default false
+   */
   enabled?: HelmValuesCainjectorPodDisruptionBudgetEnabled;
   maxUnavailable?: HelmValuesCainjectorPodDisruptionBudgetMaxUnavailable;
   minAvailable?: HelmValuesCainjectorPodDisruptionBudgetMinAvailable;
@@ -1186,7 +1379,13 @@ export interface HelmValuesCainjectorSecurityContext {
 }
 export interface HelmValuesCainjectorServiceAccount {
   annotations?: HelmValuesCainjectorServiceAccountAnnotations;
+  /**
+   * @default true
+   */
   automountServiceAccountToken?: HelmValuesCainjectorServiceAccountAutomountServiceAccountToken;
+  /**
+   * @default true
+   */
   create?: HelmValuesCainjectorServiceAccountCreate;
   labels?: HelmValuesCainjectorServiceAccountLabels;
   name?: HelmValuesCainjectorServiceAccountName;
@@ -1293,7 +1492,13 @@ export interface HelmValuesContainerSecurityContext {
   [k: string]: unknown;
 }
 export interface HelmValuesCrds {
+  /**
+   * @default false
+   */
   enabled?: HelmValuesCrdsEnabled;
+  /**
+   * @default true
+   */
   keep?: HelmValuesCrdsKeep;
 }
 /**
@@ -1303,22 +1508,43 @@ export interface HelmValuesDeploymentAnnotations {
   [k: string]: unknown;
 }
 export interface HelmValuesExternalIssuers {
+  /**
+   * @default false
+   */
   vault?: HelmValuesExternalIssuersVault;
 }
 /**
  * Global values shared across all (sub)charts
  */
 export interface HelmValuesGlobal {
+  /**
+   * @default {}
+   */
   commonLabels?: HelmValuesGlobalCommonLabels;
   hostUsers?: HelmValuesGlobalHostUsers;
+  /**
+   * @default []
+   */
   imagePullSecrets?: HelmValuesGlobalImagePullSecrets;
   leaderElection?: HelmValuesGlobalLeaderElection;
+  /**
+   * @default 2
+   */
   logLevel?: HelmValuesGlobalLogLevel;
+  /**
+   * @default {}
+   */
   nodeSelector?: HelmValuesGlobalNodeSelector;
   podSecurityPolicy?: HelmValuesGlobalPodSecurityPolicy;
+  /**
+   * @default ""
+   */
   priorityClassName?: HelmValuesGlobalPriorityClassName;
   rbac?: HelmValuesGlobalRbac;
   revisionHistoryLimit?: HelmValuesGlobalRevisionHistoryLimit;
+  /**
+   * @default ""
+   */
   runtimeClassName?: HelmValuesGlobalRuntimeClassName;
   [k: string]: unknown;
 }
@@ -1333,6 +1559,9 @@ export interface HelmValuesGlobalCommonLabels {
 }
 export interface HelmValuesGlobalLeaderElection {
   leaseDuration?: HelmValuesGlobalLeaderElectionLeaseDuration;
+  /**
+   * @default "kube-system"
+   */
   namespace?: HelmValuesGlobalLeaderElectionNamespace;
   renewDeadline?: HelmValuesGlobalLeaderElectionRenewDeadline;
   retryPeriod?: HelmValuesGlobalLeaderElectionRetryPeriod;
@@ -1349,20 +1578,41 @@ export interface HelmValuesGlobalNodeSelector {
   [k: string]: unknown;
 }
 export interface HelmValuesGlobalPodSecurityPolicy {
+  /**
+   * @default false
+   */
   enabled?: HelmValuesGlobalPodSecurityPolicyEnabled;
+  /**
+   * @default true
+   */
   useAppArmor?: HelmValuesGlobalPodSecurityPolicyUseAppArmor;
   [k: string]: unknown;
 }
 export interface HelmValuesGlobalRbac {
+  /**
+   * @default true
+   */
   aggregateClusterRoles?: HelmValuesGlobalRbacAggregateClusterRoles;
+  /**
+   * @default true
+   */
   create?: HelmValuesGlobalRbacCreate;
   [k: string]: unknown;
 }
 export interface HelmValuesImage {
   digest?: HelmValuesImageDigest;
+  /**
+   * @default "cert-manager-controller"
+   */
   name?: HelmValuesImageName;
+  /**
+   * @default "IfNotPresent"
+   */
   pullPolicy?: HelmValuesImagePullPolicy;
   registry?: HelmValuesImageRegistry;
+  /**
+   * @default ""
+   */
   repository?: HelmValuesImageRepository;
   tag?: HelmValuesImageTag;
 }
@@ -1382,7 +1632,13 @@ export interface HelmValuesLivenessProbe {
 }
 export interface HelmValuesNetworkPolicy {
   egress?: HelmValuesNetworkPolicyEgress;
+  /**
+   * @default false
+   */
   enabled?: HelmValuesNetworkPolicyEnabled;
+  /**
+   * @default [{"ports":[{"port":"http-metrics","protocol":"TCP"},{"port":"http-healthz","protocol":"TCP"}]}]
+   */
   ingress?: HelmValuesNetworkPolicyIngress;
 }
 /**
@@ -1400,6 +1656,9 @@ export interface HelmValuesPodAnnotations {
   [k: string]: unknown;
 }
 export interface HelmValuesPodDisruptionBudget {
+  /**
+   * @default false
+   */
   enabled?: HelmValuesPodDisruptionBudgetEnabled;
   maxUnavailable?: HelmValuesPodDisruptionBudgetMaxUnavailable;
   minAvailable?: HelmValuesPodDisruptionBudgetMinAvailable;
@@ -1418,19 +1677,46 @@ export interface HelmValuesPodLabels {
   [k: string]: unknown;
 }
 export interface HelmValuesPrometheus {
+  /**
+   * @default true
+   */
   enabled?: HelmValuesPrometheusEnabled;
   podmonitor?: HelmValuesPrometheusPodmonitor;
   servicemonitor?: HelmValuesPrometheusServicemonitor;
 }
 export interface HelmValuesPrometheusPodmonitor {
+  /**
+   * @default {}
+   */
   annotations?: HelmValuesPrometheusPodmonitorAnnotations;
+  /**
+   * @default false
+   */
   enabled?: HelmValuesPrometheusPodmonitorEnabled;
+  /**
+   * @default {}
+   */
   endpointAdditionalProperties?: HelmValuesPrometheusPodmonitorEndpointAdditionalProperties;
+  /**
+   * @default false
+   */
   honorLabels?: HelmValuesPrometheusPodmonitorHonorLabels;
+  /**
+   * @default "60s"
+   */
   interval?: HelmValuesPrometheusPodmonitorInterval;
+  /**
+   * @default {}
+   */
   labels?: HelmValuesPrometheusPodmonitorLabels;
   namespace?: HelmValuesPrometheusPodmonitorNamespace;
+  /**
+   * @default "default"
+   */
   prometheusInstance?: HelmValuesPrometheusPodmonitorPrometheusInstance;
+  /**
+   * @default "30s"
+   */
   scrapeTimeout?: HelmValuesPrometheusPodmonitorScrapeTimeout;
 }
 /**
@@ -1469,14 +1755,38 @@ export interface HelmValuesPrometheusPodmonitorLabels {
   [k: string]: unknown;
 }
 export interface HelmValuesPrometheusServicemonitor {
+  /**
+   * @default {}
+   */
   annotations?: HelmValuesPrometheusServicemonitorAnnotations;
+  /**
+   * @default false
+   */
   enabled?: HelmValuesPrometheusServicemonitorEnabled;
+  /**
+   * @default {}
+   */
   endpointAdditionalProperties?: HelmValuesPrometheusServicemonitorEndpointAdditionalProperties;
+  /**
+   * @default false
+   */
   honorLabels?: HelmValuesPrometheusServicemonitorHonorLabels;
+  /**
+   * @default "60s"
+   */
   interval?: HelmValuesPrometheusServicemonitorInterval;
+  /**
+   * @default {}
+   */
   labels?: HelmValuesPrometheusServicemonitorLabels;
   namespace?: HelmValuesPrometheusServicemonitorNamespace;
+  /**
+   * @default "default"
+   */
   prometheusInstance?: HelmValuesPrometheusServicemonitorPrometheusInstance;
+  /**
+   * @default "30s"
+   */
   scrapeTimeout?: HelmValuesPrometheusServicemonitorScrapeTimeout;
 }
 /**
@@ -1526,7 +1836,13 @@ export interface HelmValuesSecurityContext {
 }
 export interface HelmValuesServiceAccount {
   annotations?: HelmValuesServiceAccountAnnotations;
+  /**
+   * @default true
+   */
   automountServiceAccountToken?: HelmValuesServiceAccountAutomountServiceAccountToken;
+  /**
+   * @default true
+   */
   create?: HelmValuesServiceAccountCreate;
   labels?: HelmValuesServiceAccountLabels;
   name?: HelmValuesServiceAccountName;
@@ -1559,28 +1875,76 @@ export interface HelmValuesServiceLabels {
   [k: string]: unknown;
 }
 export interface HelmValuesStartupapicheck {
+  /**
+   * @default {}
+   */
   affinity?: HelmValuesStartupapicheckAffinity;
   automountServiceAccountToken?: HelmValuesStartupapicheckAutomountServiceAccountToken;
+  /**
+   * @default 4
+   */
   backoffLimit?: HelmValuesStartupapicheckBackoffLimit;
+  /**
+   * @default {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}
+   */
   containerSecurityContext?: HelmValuesStartupapicheckContainerSecurityContext;
+  /**
+   * @default false
+   */
   enableServiceLinks?: HelmValuesStartupapicheckEnableServiceLinks;
+  /**
+   * @default true
+   */
   enabled?: HelmValuesStartupapicheckEnabled;
+  /**
+   * @default ["-v"]
+   */
   extraArgs?: HelmValuesStartupapicheckExtraArgs;
+  /**
+   * @default []
+   */
   extraEnv?: HelmValuesStartupapicheckExtraEnv;
   image?: HelmValuesStartupapicheckImage;
   jobAnnotations?: HelmValuesStartupapicheckJobAnnotations;
+  /**
+   * @default {"kubernetes.io/os":"linux"}
+   */
   nodeSelector?: HelmValuesStartupapicheckNodeSelector;
   podAnnotations?: HelmValuesStartupapicheckPodAnnotations;
+  /**
+   * @default {}
+   */
   podLabels?: HelmValuesStartupapicheckPodLabels;
   rbac?: HelmValuesStartupapicheckRbac;
+  /**
+   * @default {}
+   */
   resources?: HelmValuesStartupapicheckResources;
+  /**
+   * @default ""
+   */
   runtimeClassName?: HelmValuesStartupapicheckRuntimeClassName;
+  /**
+   * @default {"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}
+   */
   securityContext?: HelmValuesStartupapicheckSecurityContext;
   serviceAccount?: HelmValuesStartupapicheckServiceAccount;
+  /**
+   * @default "1m"
+   */
   timeout?: HelmValuesStartupapicheckTimeout;
+  /**
+   * @default []
+   */
   tolerations?: HelmValuesStartupapicheckTolerations;
   ttlSecondsAfterFinished?: HelmValuesStartupapicheckTtlSecondsAfterFinished;
+  /**
+   * @default []
+   */
   volumeMounts?: HelmValuesStartupapicheckVolumeMounts;
+  /**
+   * @default []
+   */
   volumes?: HelmValuesStartupapicheckVolumes;
 }
 /**
@@ -1607,9 +1971,18 @@ export interface HelmValuesStartupapicheckContainerSecurityContext {
 }
 export interface HelmValuesStartupapicheckImage {
   digest?: HelmValuesStartupapicheckImageDigest;
+  /**
+   * @default "cert-manager-startupapicheck"
+   */
   name?: HelmValuesStartupapicheckImageName;
+  /**
+   * @default "IfNotPresent"
+   */
   pullPolicy?: HelmValuesStartupapicheckImagePullPolicy;
   registry?: HelmValuesStartupapicheckImageRegistry;
+  /**
+   * @default ""
+   */
   repository?: HelmValuesStartupapicheckImageRepository;
   tag?: HelmValuesStartupapicheckImageTag;
 }
@@ -1668,7 +2041,13 @@ export interface HelmValuesStartupapicheckSecurityContext {
 }
 export interface HelmValuesStartupapicheckServiceAccount {
   annotations?: HelmValuesStartupapicheckServiceAccountAnnotations;
+  /**
+   * @default true
+   */
   automountServiceAccountToken?: HelmValuesStartupapicheckServiceAccountAutomountServiceAccountToken;
+  /**
+   * @default true
+   */
   create?: HelmValuesStartupapicheckServiceAccountCreate;
   labels?: HelmValuesStartupapicheckServiceAccountLabels;
   name?: HelmValuesStartupapicheckServiceAccountName;
@@ -1719,18 +2098,51 @@ export interface HelmValuesVaultIssuer {
   [k: string]: unknown;
 }
 export interface HelmValuesWebhook {
+  /**
+   * @default {}
+   */
   affinity?: HelmValuesWebhookAffinity;
+  /**
+   * @default ""
+   */
   apiserverClientCertSubjects?: HelmValuesWebhookApiserverClientCertSubjects;
   automountServiceAccountToken?: HelmValuesWebhookAutomountServiceAccountToken;
+  /**
+   * @default ""
+   */
   clientCAFile?: HelmValuesWebhookClientCAFile;
+  /**
+   * @default {}
+   */
   config?: HelmValuesWebhookConfig;
+  /**
+   * @default {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}
+   */
   containerSecurityContext?: HelmValuesWebhookContainerSecurityContext;
   deploymentAnnotations?: HelmValuesWebhookDeploymentAnnotations;
+  /**
+   * @default false
+   */
   enableClientVerification?: HelmValuesWebhookEnableClientVerification;
+  /**
+   * @default false
+   */
   enableServiceLinks?: HelmValuesWebhookEnableServiceLinks;
+  /**
+   * @default []
+   */
   extraArgs?: HelmValuesWebhookExtraArgs;
+  /**
+   * @default []
+   */
   extraEnv?: HelmValuesWebhookExtraEnv;
+  /**
+   * @default ""
+   */
   featureGates?: HelmValuesWebhookFeatureGates;
+  /**
+   * @default false
+   */
   hostNetwork?: HelmValuesWebhookHostNetwork;
   image?: HelmValuesWebhookImage;
   livenessProbe?: HelmValuesWebhookLivenessProbe;
@@ -1738,30 +2150,84 @@ export interface HelmValuesWebhook {
   mutatingWebhookConfiguration?: HelmValuesWebhookMutatingWebhookConfiguration;
   mutatingWebhookConfigurationAnnotations?: HelmValuesWebhookMutatingWebhookConfigurationAnnotations;
   networkPolicy?: HelmValuesWebhookNetworkPolicy;
+  /**
+   * @default {"kubernetes.io/os":"linux"}
+   */
   nodeSelector?: HelmValuesWebhookNodeSelector;
   podAnnotations?: HelmValuesWebhookPodAnnotations;
   podDisruptionBudget?: HelmValuesWebhookPodDisruptionBudget;
+  /**
+   * @default {}
+   */
   podLabels?: HelmValuesWebhookPodLabels;
   readinessProbe?: HelmValuesWebhookReadinessProbe;
+  /**
+   * @default 1
+   */
   replicaCount?: HelmValuesWebhookReplicaCount;
+  /**
+   * @default {}
+   */
   resources?: HelmValuesWebhookResources;
+  /**
+   * @default ""
+   */
   runtimeClassName?: HelmValuesWebhookRuntimeClassName;
+  /**
+   * @default 10250
+   */
   securePort?: HelmValuesWebhookSecurePort;
+  /**
+   * @default {"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}
+   */
   securityContext?: HelmValuesWebhookSecurityContext;
   serviceAccount?: HelmValuesWebhookServiceAccount;
   serviceAnnotations?: HelmValuesWebhookServiceAnnotations;
+  /**
+   * @default []
+   */
   serviceIPFamilies?: HelmValuesWebhookServiceIPFamilies;
+  /**
+   * @default ""
+   */
   serviceIPFamilyPolicy?: HelmValuesWebhookServiceIPFamilyPolicy;
+  /**
+   * @default {}
+   */
   serviceLabels?: HelmValuesWebhookServiceLabels;
+  /**
+   * @default "ClusterIP"
+   */
   serviceType?: HelmValuesWebhookServiceType;
+  /**
+   * @default {}
+   */
   strategy?: HelmValuesWebhookStrategy;
+  /**
+   * @default 30
+   */
   timeoutSeconds?: HelmValuesWebhookTimeoutSeconds;
+  /**
+   * @default []
+   */
   tolerations?: HelmValuesWebhookTolerations;
+  /**
+   * @default []
+   */
   topologySpreadConstraints?: HelmValuesWebhookTopologySpreadConstraints;
+  /**
+   * @default {}
+   */
   url?: HelmValuesWebhookUrl;
   validatingWebhookConfiguration?: HelmValuesWebhookValidatingWebhookConfiguration;
   validatingWebhookConfigurationAnnotations?: HelmValuesWebhookValidatingWebhookConfigurationAnnotations;
+  /**
+   * @default []
+   */
   volumeMounts?: HelmValuesWebhookVolumeMounts;
+  /**
+   * @default []
+   */
   volumes?: HelmValuesWebhookVolumes;
 }
 /**
@@ -1830,9 +2296,18 @@ export interface HelmValuesWebhookDeploymentAnnotations {
 }
 export interface HelmValuesWebhookImage {
   digest?: HelmValuesWebhookImageDigest;
+  /**
+   * @default "cert-manager-webhook"
+   */
   name?: HelmValuesWebhookImageName;
+  /**
+   * @default "IfNotPresent"
+   */
   pullPolicy?: HelmValuesWebhookImagePullPolicy;
   registry?: HelmValuesWebhookImageRegistry;
+  /**
+   * @default ""
+   */
   repository?: HelmValuesWebhookImageRepository;
   tag?: HelmValuesWebhookImageTag;
 }
@@ -1844,6 +2319,9 @@ export interface HelmValuesWebhookLivenessProbe {
   [k: string]: unknown;
 }
 export interface HelmValuesWebhookMutatingWebhookConfiguration {
+  /**
+   * @default {}
+   */
   namespaceSelector?: HelmValuesWebhookMutatingWebhookConfigurationNamespaceSelector;
 }
 /**
@@ -1860,6 +2338,9 @@ export interface HelmValuesWebhookMutatingWebhookConfigurationAnnotations {
 }
 export interface HelmValuesWebhookNetworkPolicy {
   egress?: HelmValuesWebhookNetworkPolicyEgress;
+  /**
+   * @default false
+   */
   enabled?: HelmValuesWebhookNetworkPolicyEnabled;
   ingress?: HelmValuesWebhookNetworkPolicyIngress;
 }
@@ -1878,6 +2359,9 @@ export interface HelmValuesWebhookPodAnnotations {
   [k: string]: unknown;
 }
 export interface HelmValuesWebhookPodDisruptionBudget {
+  /**
+   * @default false
+   */
   enabled?: HelmValuesWebhookPodDisruptionBudgetEnabled;
   maxUnavailable?: HelmValuesWebhookPodDisruptionBudgetMaxUnavailable;
   minAvailable?: HelmValuesWebhookPodDisruptionBudgetMinAvailable;
@@ -1916,7 +2400,13 @@ export interface HelmValuesWebhookSecurityContext {
 }
 export interface HelmValuesWebhookServiceAccount {
   annotations?: HelmValuesWebhookServiceAccountAnnotations;
+  /**
+   * @default true
+   */
   automountServiceAccountToken?: HelmValuesWebhookServiceAccountAutomountServiceAccountToken;
+  /**
+   * @default true
+   */
   create?: HelmValuesWebhookServiceAccountCreate;
   labels?: HelmValuesWebhookServiceAccountLabels;
   name?: HelmValuesWebhookServiceAccountName;

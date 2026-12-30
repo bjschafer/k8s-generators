@@ -16,9 +16,6 @@ export interface ReloaderValuesSchema {
     };
     service?: {
       ipFamilyPolicy?: "SingleStack" | "PreferDualStack" | "RequireDualStack";
-      /**
-       * @maxItems 2
-       */
       ipFamilies?: [] | [string] | [string, string];
       [k: string]: unknown;
     };
