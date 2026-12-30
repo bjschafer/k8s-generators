@@ -31,7 +31,7 @@ import { OpenBaoSecret } from "../../lib/secrets";
 import { StorageClass } from "../../lib/volume";
 
 // renovate: datasource=docker depName=docker.io/library/node
-const nodeVersion = "24-bookworm-slim";
+const nodeVersion = "26-bookworm-slim";
 // renovate: datasource=docker depName=docker.io/library/python
 const pythonVersion = "3.15-alpine";
 
