@@ -1,9 +1,10 @@
-"""Fastmail writes: drafts and private events for Hermes, sending for approval.
+"""Fastmail writes: drafts and events for Hermes, sending for approval.
 
-ACTIONS creates only things nobody else sees. PRIVILEGED reaches other people
-(mail, invitations) and is run by the approval bot alone, with its own
-credentials. Every value that leaves the account is in `args`, apart from the
-fixed sender and calendar, so what gets approved is what gets sent.
+ACTIONS emails nobody: drafts, and events without attendees on his calendar or
+Shared, whose members do see them. PRIVILEGED sends mail or invitations and is
+run by the approval bot alone, with its own credentials. Every value that
+leaves the account is in `args`, apart from the fixed sender and calendar, so
+what gets approved is what gets sent.
 
 Fastmail has no draft-only token and no invite-free app password, so these
 limits are enforced here. Calendars are CalDAV only; there is no JMAP API yet.
@@ -320,19 +321,28 @@ def create_invite_event(args):
 
 
 def create_shared_event(args):
-    _keys(args, ("title", "start", "end"), ("location", "description", "attendees"))
+    _keys(args, ("title", "start", "end"), ("location", "description"))
+    result = _put_event(args, "FASTMAIL_CALDAV_PASSWORD", MAX_DRAFT_BODY, [], shared=True)
+    return {**result, "calendar": "Shared"}
+
+
+def create_shared_invite_event(args):
+    _keys(args, ("title", "start", "end", "attendees"), ("location", "description"))
     attendees = _addresses(args, "attendees")
-    password = "FASTMAIL_INVITE_CALDAV_PASSWORD" if attendees else "FASTMAIL_CALDAV_PASSWORD"
-    result = _put_event(args, password, MAX_INVITE_DESCRIPTION, attendees, shared=True)
+    need(attendees, "attendees needs at least one address")
+    result = _put_event(
+        args, "FASTMAIL_INVITE_CALDAV_PASSWORD", MAX_INVITE_DESCRIPTION, attendees, shared=True
+    )
     return {**result, "calendar": "Shared", "attendees": attendees}
 
 
 ACTIONS = {
     "create_email_draft": create_email_draft,
     "create_private_event": create_private_event,
+    "create_shared_event": create_shared_event,
 }
 PRIVILEGED = {
-    "create_shared_event": create_shared_event,
     "send_email": send_email,
     "create_invite_event": create_invite_event,
+    "create_shared_invite_event": create_shared_invite_event,
 }

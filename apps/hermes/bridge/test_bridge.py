@@ -172,12 +172,12 @@ class Bridge(unittest.TestCase):
             self.assertEqual(req.call_args.kwargs['data'],
                              {**old, 'date':'2026-12-31', 'endDate':'2027-01-01', 'entryType':'lunch'})
 
-    def test_shared_calendar_requires_approval_and_has_distinct_uid(self):
+    def test_shared_calendar_needs_approval_only_to_invite_and_has_distinct_uid(self):
         import mail
         args = dict(title='Dinner', start='2030-01-02', end='2030-01-02')
         private = mail.CALDAV_PREFIX + 'personal/'
         shared = mail.CALDAV_PREFIX + 'family/'
-        self.assertNotIn('create_shared_event', mail.ACTIONS)
+        self.assertNotIn('create_shared_invite_event', mail.ACTIONS)
         with patch.dict(os.environ, FASTMAIL_ADDRESS='test@example.org', FASTMAIL_CALDAV_PASSWORD='events',
                         FASTMAIL_INVITE_CALDAV_PASSWORD='invites', FASTMAIL_CALENDAR_URL=private,
                         FASTMAIL_SHARED_CALENDAR_URL=shared), patch.object(mail, 'request') as put:
@@ -186,12 +186,20 @@ class Bridge(unittest.TestCase):
             put.assert_not_called()
             first = mail.create_private_event(args)
             self.assertEqual(put.call_args.args[0], private + first['uid'] + '.ics')
-            create = mail.PRIVILEGED['create_shared_event']
-            second = create(args)
+            second = server.dispatch('/do/create_shared_event', json.dumps(args).encode())[1]
             self.assertNotEqual(first['uid'], second['uid'])
             self.assertEqual(put.call_args.args[0], shared + second['uid'] + '.ics')
             self.assertNotIn(b'ATTENDEE', put.call_args.kwargs['data'])
-            invited = create({**args, 'attendees': ['person@example.org']})
+            put.reset_mock()
+            invite = {**args, 'attendees': ['person@example.org']}
+            with self.assertRaises(ApiError) as raised:
+                server.dispatch('/do/create_shared_event', json.dumps(invite).encode())
+            self.assertEqual(raised.exception.status, 400)
+            with patch.object(approvals, 'propose', return_value={'status': 'pending'}) as propose:
+                self.assertEqual(server.dispatch('/do/create_shared_invite_event', json.dumps(invite).encode())[0], 202)
+            propose.assert_called_once_with('create_shared_invite_event', invite)
+            put.assert_not_called()
+            invited = mail.PRIVILEGED['create_shared_invite_event'](invite)
             self.assertEqual(put.call_args.args[0], shared + invited['uid'] + '.ics')
             unfolded = put.call_args.kwargs['data'].replace(b'\r\n ', b'')
             self.assertIn(b'mailto:person@example.org', unfolded)
