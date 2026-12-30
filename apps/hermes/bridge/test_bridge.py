@@ -203,3 +203,75 @@ class Bridge(unittest.TestCase):
             self.assertEqual(put.call_args.args[0], shared + invited['uid'] + '.ics')
             unfolded = put.call_args.kwargs['data'].replace(b'\r\n ', b'')
             self.assertIn(b'mailto:person@example.org', unfolded)
+
+    def test_event_changes_keep_the_rest_and_refuse_what_they_should_not_touch(self):
+        import mail
+        own = 'hermes-' + 'a' * 40
+        def ics(uid, *extra, start='DTSTART;TZID=America/Chicago:20300131T190000'):
+            return '\r\n'.join(['BEGIN:VCALENDAR', 'BEGIN:VTIMEZONE', 'BEGIN:STANDARD', 'DTSTART:19700101T000000',
+                                'END:STANDARD', 'END:VTIMEZONE', 'BEGIN:VEVENT', 'UID:' + uid, 'SUMMARY:Grab phone\\, ',
+                                ' now', start, 'DURATION:PT15M', 'DESCRIPTION:Old', 'SEQUENCE:2', *extra,
+                                'BEGIN:VALARM', 'TRIGGER:-PT15M', 'DESCRIPTION:Alarm', 'END:VALARM',
+                                'END:VEVENT', 'END:VCALENDAR', ''])
+        def reply(*events):
+            return ('<d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">' + ''.join(
+                f'<d:response><d:href>/dav/x/{name}.ics</d:href><d:propstat><d:prop><d:getetag>"e1"</d:getetag>'
+                f'<c:calendar-data>{text}</c:calendar-data></d:prop></d:propstat></d:response>'
+                for name, text in events) + '</d:multistatus>').encode()
+        target = dict(calendar='Calendar', title='Grab phone, now', start='2030-01-31T19:00-06:00')
+        personal = mail.CALDAV_PREFIX + 'personal/'
+        with patch.dict(os.environ, FASTMAIL_ADDRESS='test@example.org', FASTMAIL_CALDAV_PASSWORD='events',
+                        FASTMAIL_CALENDAR_URL=personal, FASTMAIL_SHARED_CALENDAR_URL=mail.CALDAV_PREFIX + 'family/'):
+            def run(action, args, *replies):
+                with patch.object(mail, 'request', side_effect=[*replies, None]) as req:
+                    try:
+                        return action(args), req
+                    except ApiError as error:
+                        self.assertLessEqual(req.call_count, 1, 'refused after writing')
+                        return error.status, req
+
+            change = {**target, 'changes': {'title': 'Phone', 'description': None,
+                                            'start': '2030-01-31T20:00-06:00', 'end': '2030-01-31T20:15-06:00'}}
+            result, req = run(mail.update_own_event, change, reply((own, ics(own))))
+            self.assertTrue(result['updated'])
+            self.assertEqual((req.call_args.args[0], req.call_args.kwargs['method']), (personal + own + '.ics', 'PUT'))
+            self.assertEqual(req.call_args.kwargs['headers']['If-Match'], '"e1"')
+            lines = req.call_args.kwargs['data'].decode().split('\r\n')
+            for line in ('SUMMARY:Phone', 'DTSTART:20300201T020000Z', 'DTEND:20300201T021500Z', 'SEQUENCE:3',
+                         'UID:' + own, 'TRIGGER:-PT15M', 'DESCRIPTION:Alarm', 'DTSTART:19700101T000000'):
+                self.assertEqual(lines.count(line), 1, line)
+            for gone in ('DURATION:PT15M', 'DESCRIPTION:Old', 'SEQUENCE:2'):
+                self.assertNotIn(gone, lines)
+
+            result, req = run(mail.delete_own_event, target, reply((own, ics(own))))
+            self.assertEqual((req.call_args.args[0], req.call_args.kwargs['method']), (personal + own + '.ics', 'DELETE'))
+            self.assertEqual(req.call_args.kwargs['headers']['If-Match'], '"e1"')
+
+            other = reply(('b', ics('b')))
+            self.assertEqual(run(mail.delete_own_event, target, other)[0], 409)
+            self.assertEqual(run(mail.update_own_event, change, other)[0], 409)
+            self.assertTrue(run(mail.delete_event, target, other)[0]['deleted'])
+            for status, events in (
+                (409, [(own, ics(own, 'ATTENDEE:mailto:person@example.org'))]),
+                (409, [(own, ics(own, 'RRULE:FREQ=DAILY'))]),
+                (409, [(own, ics(own)), ('b', ics('b'))]),
+                (409, [(own, ics(own, start='DTSTART;TZID=GMT-0700:20300131T190000'))]),
+                (404, [(own, ics(own, start='DTSTART;VALUE=DATE:20300131'))]),
+                (404, []),
+            ):
+                for action in (mail.delete_own_event, mail.delete_event):
+                    self.assertEqual(run(action, target, reply(*events))[0], status)
+            with patch.object(mail, 'request', side_effect=[reply((own, ics(own))), ApiError(412, '')]):
+                with self.assertRaises(ApiError) as raised:
+                    mail.delete_own_event(target)
+                self.assertEqual(raised.exception.status, 409)
+            for bad in ({**target, 'calendar': 'Work'}, {**target, 'uid': own}):
+                self.assertEqual(run(mail.delete_event, bad)[0], 400)
+            for changes in ({}, {'start': '2030-01-31'}, {'title': None}, {'attendees': ['a@example.org']}):
+                self.assertEqual(run(mail.update_event, {**target, 'changes': changes})[0], 400)
+
+        for action in ('update_event', 'delete_event'):
+            self.assertNotIn(action, server.ACTIONS)
+            with patch.object(approvals, 'propose', return_value={'status': 'pending'}) as propose:
+                self.assertEqual(server.dispatch('/do/' + action, json.dumps(target).encode())[0], 202)
+            propose.assert_called_once_with(action, target)

@@ -1,10 +1,12 @@
 """Fastmail writes: drafts and events for Hermes, sending for approval.
 
-ACTIONS emails nobody: drafts, and events without attendees on his calendar or
-Shared, whose members do see them. PRIVILEGED sends mail or invitations and is
-run by the approval bot alone, with its own credentials. Every value that
-leaves the account is in `args`, apart from the fixed sender and calendar, so
-what gets approved is what gets sent.
+ACTIONS emails nobody: drafts, events without attendees on his calendar or
+Shared, whose members do see them, and changes to events made here. PRIVILEGED
+sends mail or invitations, or changes any other event, and is run by the
+approval bot alone. Every value that leaves the account is in `args`, apart
+from the fixed sender and calendar, so what gets approved is what gets sent.
+Events are changed by title and start rather than UID, so the approval names
+something he can recognize.
 
 Fastmail has no draft-only token and no invite-free app password, so these
 limits are enforced here. Calendars are CalDAV only; there is no JMAP API yet.
@@ -15,6 +17,8 @@ import hashlib
 import json
 import re
 from datetime import date, datetime, timedelta, timezone
+from xml.etree import ElementTree
+from zoneinfo import ZoneInfo
 
 from common import ApiError, env, need, request
 
@@ -43,6 +47,13 @@ HIDDEN = re.compile(
 )
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 DATE_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})")
+PROPERTY = re.compile(r'([\w-]+)((?:"[^"]*"|[^":])*):(.*)', re.DOTALL)
+ICS_TIME = re.compile(r"(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)(Z?))?")
+EVENT_QUERY = """<c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
+<d:prop><d:getetag/><c:calendar-data/></d:prop>
+<c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT">
+<c:time-range start="{:%Y%m%d}T000000Z" end="{:%Y%m%d}T000000Z"/>
+</c:comp-filter></c:comp-filter></c:filter></c:calendar-query>"""
 
 
 def _keys(args, required, optional=()):
@@ -206,24 +217,31 @@ def send_email(args):
     return {"sent": True, "submission_id": submission["id"], "recipients": recipients}
 
 
-def _times(args):
-    """The DTSTART and DTEND lines. All-day end dates are inclusive here."""
-    start, end = args["start"], args["end"]
-    need(isinstance(start, str) and isinstance(end, str), "start and end must be text")
+def _moment(value):
+    """A date for all-day events, otherwise a UTC datetime."""
+    need(
+        isinstance(value, str) and (DATE.fullmatch(value) or DATE_TIME.fullmatch(value)),
+        "start and end must both be YYYY-MM-DD, or both like 2030-01-31T15:00-06:00",
+    )
     try:
-        if DATE.fullmatch(start) and DATE.fullmatch(end):
-            first, last = date.fromisoformat(start), date.fromisoformat(end)
-            need(first <= last, "end is before start")
-            after = last + timedelta(days=1)
-            return [f"DTSTART;VALUE=DATE:{first:%Y%m%d}", f"DTEND;VALUE=DATE:{after:%Y%m%d}"]
-        need(
-            DATE_TIME.fullmatch(start) and DATE_TIME.fullmatch(end),
-            "start and end must both be YYYY-MM-DD, or both like 2030-01-31T15:00-06:00",
-        )
-        first = datetime.fromisoformat(start).astimezone(timezone.utc)
-        last = datetime.fromisoformat(end).astimezone(timezone.utc)
+        if DATE.fullmatch(value):
+            moment = date.fromisoformat(value)
+        else:
+            moment = datetime.fromisoformat(value).astimezone(timezone.utc)
     except (ValueError, OverflowError):
         raise ApiError(400, "start or end is not a real date") from None
+    need(1900 <= moment.year < 2200, "start or end is not a plausible year")
+    return moment
+
+
+def _times(args):
+    """The DTSTART and DTEND lines. All-day end dates are inclusive here."""
+    first, last = _moment(args["start"]), _moment(args["end"])
+    need(type(first) is type(last), "start and end must both be dates, or both have a time")
+    if not isinstance(first, datetime):
+        need(first <= last, "end is before start")
+        after = last + timedelta(days=1)
+        return [f"DTSTART;VALUE=DATE:{first:%Y%m%d}", f"DTEND;VALUE=DATE:{after:%Y%m%d}"]
     need(first < last, "end must be after start")
     return [f"DTSTART:{first:%Y%m%dT%H%M%SZ}", f"DTEND:{last:%Y%m%dT%H%M%SZ}"]
 
@@ -248,29 +266,44 @@ def _fold(line):
     return "\r\n".join(parts)
 
 
-def _put_event(args, password_name, description_limit, attendees, *, shared=False):
-    title = _text(args, "title", 200)
-    times = _times(args)
-    details = [f"SUMMARY:{_escape(title)}"]
+def _details(args, description_limit):
+    details = []
+    if "title" in args:
+        details.append(f"SUMMARY:{_escape(_text(args, 'title', 200))}")
     if "location" in args:
         details.append(f"LOCATION:{_escape(_text(args, 'location', 200))}")
     if "description" in args:
         description = _text(args, "description", description_limit, multiline=True)
         details.append(f"DESCRIPTION:{_escape(description)}")
+    return details
 
-    address = env("FASTMAIL_ADDRESS")
+
+def _calendar(shared, password_name):
+    """The calendar's URL, and the header that authorizes requests to it."""
+    key = "FASTMAIL_SHARED_CALENDAR_URL" if shared else "FASTMAIL_CALENDAR_URL"
+    calendar = env(key)
+    if not re.fullmatch(re.escape(CALDAV_PREFIX) + r"[^?#]+/", calendar) or "/../" in calendar:
+        raise ApiError(503, f"{key} must be a Fastmail calendar URL ending in /")
+    credentials = f"{env('FASTMAIL_ADDRESS')}:{env(password_name)}".encode()
+    return calendar, {"Authorization": f"Basic {base64.b64encode(credentials).decode()}"}
+
+
+def _ics(lines):
+    return "".join(_fold(line) + "\r\n" for line in lines).encode()
+
+
+def _put_event(args, password_name, description_limit, attendees, *, shared=False):
+    times = _times(args)
+    details = _details(args, description_limit)
+
+    calendar, authorization = _calendar(shared, password_name)
     if attendees:
         # Fastmail emails the invitations itself when this is saved (RFC 6638).
-        details.append(f"ORGANIZER:mailto:{address}")
+        details.append(f"ORGANIZER:mailto:{env('FASTMAIL_ADDRESS')}")
         details += [
             f"ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:{attendee}"
             for attendee in attendees
         ]
-
-    calendar_key = "FASTMAIL_SHARED_CALENDAR_URL" if shared else "FASTMAIL_CALENDAR_URL"
-    calendar = env(calendar_key)
-    if not re.fullmatch(re.escape(CALDAV_PREFIX) + r"[^?#]+/", calendar) or "/../" in calendar:
-        raise ApiError(503, f"{calendar_key} must be a Fastmail calendar URL ending in /")
 
     # Derived from the arguments, so a retry can't add or invite twice.
     payload = json.dumps(args, sort_keys=True).encode()
@@ -287,17 +320,16 @@ def _put_event(args, password_name, description_limit, attendees, *, shared=Fals
         "END:VEVENT",
         "END:VCALENDAR",
     ]
-    credentials = base64.b64encode(f"{address}:{env(password_name)}".encode()).decode()
     try:
         request(
             f"{calendar}{uid}.ics",
             method="PUT",
             headers={
-                "Authorization": f"Basic {credentials}",
+                **authorization,
                 "Content-Type": "text/calendar; charset=utf-8",
                 "If-None-Match": "*",
             },
-            data="".join(_fold(line) + "\r\n" for line in lines).encode(),
+            data=_ics(lines),
             timeout=30,
         )
     except ApiError as error:
@@ -336,13 +368,185 @@ def create_shared_invite_event(args):
     return {**result, "calendar": "Shared", "attendees": attendees}
 
 
+def _event_properties(lines):
+    """(name, parameters, value, line number) of the event's own properties, not its alarms'."""
+    path = []
+    for number, line in enumerate(lines):
+        match = PROPERTY.fullmatch(line)
+        if not match:
+            continue
+        name, parameters, value = match[1].upper(), match[2], match[3]
+        if name == "BEGIN":
+            path.append(value.upper())
+        elif name == "END":
+            path.pop()
+        elif path == ["VCALENDAR", "VEVENT"]:
+            yield name, parameters, value, number
+
+
+def _ics_moment(parameters, value):
+    """Like _moment, or None if the time zone isn't one that can be looked up."""
+    match = ICS_TIME.fullmatch(value)
+    if not match:
+        return None
+    *parts, utc = match.groups()
+    if parts[3] is None:
+        return date(*map(int, parts[:3]))
+    zone = re.search(r';TZID="?([^;"]+)', parameters, re.IGNORECASE)
+    try:
+        tzinfo = timezone.utc if utc else ZoneInfo(zone[1]) if zone else None
+    except (KeyError, ValueError, OSError):
+        return None
+    if tzinfo is None:
+        return None
+    return datetime(*map(int, parts), tzinfo=tzinfo).astimezone(timezone.utc)
+
+
+def _find_event(args, *, own):
+    """The one event with this title and start: its URL, headers for changing it, and lines."""
+    name, title, start = args["calendar"], args["title"], _moment(args["start"])
+    need(name in ("Calendar", "Shared"), "calendar must be Calendar or Shared")
+    need(isinstance(title, str) and title.strip(), "title must be the event's current title")
+    calendar, authorization = _calendar(name == "Shared", "FASTMAIL_CALDAV_PASSWORD")
+    # Wide enough that no time zone puts the event outside it.
+    window = start - timedelta(days=1), start + timedelta(days=2)
+    found = request(
+        calendar,
+        method="REPORT",
+        headers={**authorization, "Content-Type": "application/xml; charset=utf-8", "Depth": "1"},
+        data=EVENT_QUERY.format(*window).encode(),
+        timeout=30,
+        raw=True,
+    )
+    try:
+        responses = ElementTree.fromstring(found).findall("{DAV:}response")
+    except ElementTree.ParseError:
+        raise ApiError(502, "Fastmail returned an unreadable calendar") from None
+
+    matches, unsupported = [], None
+    for response in responses:
+        data = response.findtext(".//{urn:ietf:params:xml:ns:caldav}calendar-data") or ""
+        lines = [line for line in re.split(r"\r?\n", re.sub(r"\r?\n[ \t]", "", data)) if line]
+        event = {key: (parameters, value) for key, parameters, value, _ in _event_properties(lines)}
+        summary = re.sub(
+            r"\\(.)", lambda m: "\n" if m[1] in "nN" else m[1], event.get("SUMMARY", ("", ""))[1]
+        )
+        if summary.strip() != title.strip():
+            continue
+        if event.keys() & {"RRULE", "RDATE", "RECURRENCE-ID"} or lines.count("BEGIN:VEVENT") != 1:
+            unsupported = "That event repeats, so it has to be changed in Fastmail"
+            continue
+        moment = _ics_moment(*event["DTSTART"])
+        if moment is None:
+            unsupported = "That event's time zone isn't readable, so change it in Fastmail"
+        elif moment == start:
+            matches.append((response, lines, event))
+    if len(matches) > 1:
+        raise ApiError(409, "More than one event has that title and start; change it in Fastmail")
+    if not matches:
+        raise ApiError(
+            409 if unsupported else 404,
+            unsupported or f"No event on {name} has exactly that title and start",
+        )
+
+    response, lines, event = matches[0]
+    # Fastmail would email them about the change.
+    if event.keys() & {"ATTENDEE", "ORGANIZER"}:
+        raise ApiError(409, "That event has guests, so it has to be changed in Fastmail")
+    file = response.findtext("{DAV:}href", "").strip().rsplit("/", 1)[-1]
+    etag = response.findtext(".//{DAV:}getetag", "").strip()
+    need_upstream(file and etag, "Fastmail didn't identify the event")
+    uid = event["UID"][1]
+    if own and not (re.fullmatch(r"hermes-[0-9a-f]{40}", uid) and file == f"{uid}.ics"):
+        raise ApiError(
+            409, "Hermes didn't create that event; update_event and delete_event need approval"
+        )
+    return calendar + file, {**authorization, "If-Match": etag}, lines
+
+
+def _write_event(url, **kwargs):
+    try:
+        request(url, timeout=30, raw=True, **kwargs)
+    except ApiError as error:
+        if error.status != 412:
+            raise
+        raise ApiError(409, "The event changed in the meantime; look at it again") from None
+
+
+def _update_event(args, *, own):
+    _keys(args, ("calendar", "title", "start", "changes"))
+    changes = args["changes"]
+    _keys(changes, (), ("title", "start", "end", "location", "description"))
+    need(changes, "changes is empty")
+    need(("start" in changes) == ("end" in changes), "Moving an event needs both start and end")
+    cleared = {key for key in ("location", "description") if key in changes and changes[key] is None}
+    added = _details({k: v for k, v in changes.items() if k not in cleared}, MAX_DRAFT_BODY)
+    # Includes the other forms of a value that clients would keep showing.
+    replaced = {"DTSTAMP", "LAST-MODIFIED", "SEQUENCE"}
+    if "title" in changes:
+        replaced.add("SUMMARY")
+    if "start" in changes:
+        added += _times(changes)
+        replaced |= {"DTSTART", "DTEND", "DURATION"}
+    if "location" in changes:
+        replaced |= {"LOCATION", "GEO", "X-APPLE-STRUCTURED-LOCATION"}
+    if "description" in changes:
+        replaced |= {"DESCRIPTION", "STYLED-DESCRIPTION", "X-ALT-DESC"}
+
+    url, headers, lines = _find_event(args, own=own)
+    dropped, sequence = set(), 0
+    for name, _, value, number in _event_properties(lines):
+        if name == "SEQUENCE":
+            sequence = int(value)
+        if name in replaced:
+            dropped.add(number)
+    now = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
+    added += [f"DTSTAMP:{now}", f"LAST-MODIFIED:{now}", f"SEQUENCE:{sequence + 1}"]
+    kept = [line for number, line in enumerate(lines) if number not in dropped]
+    top = kept.index("BEGIN:VEVENT") + 1
+    _write_event(
+        url,
+        method="PUT",
+        headers={**headers, "Content-Type": "text/calendar; charset=utf-8"},
+        data=_ics([*kept[:top], *added, *kept[top:]]),
+    )
+    return {"updated": True, "calendar": args["calendar"], "changed": sorted(changes)}
+
+
+def _delete_event(args, *, own):
+    _keys(args, ("calendar", "title", "start"))
+    url, headers, _ = _find_event(args, own=own)
+    _write_event(url, method="DELETE", headers=headers)
+    return {"deleted": True, "calendar": args["calendar"], "title": args["title"]}
+
+
+def update_own_event(args):
+    return _update_event(args, own=True)
+
+
+def delete_own_event(args):
+    return _delete_event(args, own=True)
+
+
+def update_event(args):
+    return _update_event(args, own=False)
+
+
+def delete_event(args):
+    return _delete_event(args, own=False)
+
+
 ACTIONS = {
     "create_email_draft": create_email_draft,
     "create_private_event": create_private_event,
     "create_shared_event": create_shared_event,
+    "update_own_event": update_own_event,
+    "delete_own_event": delete_own_event,
 }
 PRIVILEGED = {
     "send_email": send_email,
     "create_invite_event": create_invite_event,
     "create_shared_invite_event": create_shared_invite_event,
+    "update_event": update_event,
+    "delete_event": delete_event,
 }
