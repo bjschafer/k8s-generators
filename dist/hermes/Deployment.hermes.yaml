@@ -173,6 +173,48 @@ spec:
               name: tools
               readOnly: true
               subPath: jq
+        - command:
+            - python3
+            - -Bu
+            - /topics/topics.py
+          env:
+            - name: TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: TELEGRAM_BOT_TOKEN
+                  name: telegram
+            - name: TELEGRAM_USER
+              value: "834388479"
+            - name: TELEGRAM_THREAD
+              value: "466106"
+          image: docker.io/nousresearch/hermes-agent
+          imagePullPolicy: IfNotPresent
+          name: topics
+          resources:
+            limits:
+              cpu: 500m
+              memory: 128Mi
+            requests:
+              cpu: 5m
+              memory: 24Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 10000
+            runAsNonRoot: true
+            runAsUser: 10000
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - mountPath: /opt/data
+              name: pvc-data
+            - mountPath: /topics
+              name: configmap-topics-code
+              readOnly: true
       dnsPolicy: ClusterFirst
       enableServiceLinks: false
       hostNetwork: false
@@ -240,6 +282,9 @@ spec:
           name: configmap-hermes-config
         - emptyDir: {}
           name: tools
+        - configMap:
+            name: topics-code
+          name: configmap-topics-code
         - image:
             pullPolicy: IfNotPresent
             reference: docker.io/rancher/kubectl:v1.36.2

@@ -27,6 +27,7 @@ import {
   DEFAULT_APP_PROPS,
   DEFAULT_SECURITY_CONTEXT,
   KUBECTL_IMAGE_VERSION,
+  NONROOT_SECURITY_CONTEXT_UID,
   RELOADER_ENABLED,
   RUNTIME_DEFAULT_SECCOMP,
   TZ,
@@ -296,6 +297,38 @@ ApiObject.of(hermes.Deployment).addJsonPatch(
       readOnly: true,
     }),
   ]),
+);
+
+// Hermes' own image, for its Python: this shares the volume, so it has to run
+// on the same node anyway.
+const topics = hermes.Deployment.addContainer({
+  name: "topics",
+  image: image,
+  imagePullPolicy: ImagePullPolicy.IF_NOT_PRESENT,
+  command: ["python3", "-Bu", "/topics/topics.py"],
+  securityContext: { ...NONROOT_SECURITY_CONTEXT_UID(10000, 10000), readOnlyRootFilesystem: true },
+  envVariables: {
+    ...telegram.toEnvValues(),
+    TELEGRAM_USER: EnvValue.fromValue(telegramUser),
+    TELEGRAM_THREAD: EnvValue.fromValue(telegramAlertsTopic),
+  },
+  resources: {
+    cpu: { request: Cpu.millis(5), limit: Cpu.millis(500) },
+    memory: { request: Size.mebibytes(24), limit: Size.mebibytes(128) },
+  },
+});
+topics.mount("/opt/data", dataVol);
+topics.mount(
+  "/topics",
+  Volume.fromConfigMap(
+    configChart,
+    "topics-vol",
+    new ConfigMap(configChart, "topics", {
+      metadata: { name: "topics-code", namespace: namespace },
+      data: { "topics.py": readFileSync(join(__dirname, "topics/topics.py"), "utf-8") },
+    }),
+  ),
+  { readOnly: true },
 );
 
 const gateway = new Gateway(app, "gateway", {
