@@ -19,7 +19,7 @@ const namespace = basename(__dirname);
 const name = namespace;
 const app = new App(DEFAULT_APP_PROPS(namespace));
 // renovate: datasource=helm depName=grafana registryUrl=https://grafana-community.github.io/helm-charts
-const version = "15.7.1";
+const version = "15.9.0";
 
 NewArgoApp(name, {
   namespace: namespace,

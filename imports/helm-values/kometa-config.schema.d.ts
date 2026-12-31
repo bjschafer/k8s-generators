@@ -481,6 +481,9 @@ export type OverlayPath = (
 export type Operations =
   | Operations1
   | {
+      radarr_remove_by_tag?: RemoveByTag;
+      sonarr_remove_by_tag?: RemoveByTag;
+      lidarr_remove_by_tag?: RemoveByTag;
       [k: string]: unknown;
     }[];
 export type MassMetadataSource = string | number | (string | number | string[])[];
@@ -519,6 +522,10 @@ export type MassMetadataImage =
       ignore_locked?: boolean;
       ignore_overlays?: boolean;
     };
+/**
+ * One tag, a comma-separated string of tags or a list of tags. Only items that have all of them are removed. false or null turns it off.
+ */
+export type RemoveByTag = string | string[] | false | null;
 export type Radarr = (
   | {
       add_existing?: never;
@@ -713,7 +720,13 @@ export type PlaylistFiles = (
 
 export interface KometaConfigSchema {
   libraries?: Libraries;
-  plex: PlexServer;
+  plex?: PlexServer;
+  /**
+   * Named media servers. A library selects one with server. Libraries that omit server use plex.
+   */
+  media_servers?: {
+    [k: string]: MediaServer;
+  };
   tmdb: Tmdb;
   tautulli?: Tautulli;
   tracearr?: Tracearr;
@@ -735,10 +748,12 @@ export interface KometaConfigSchema {
   trakt?: Trakt;
   yamtrack?: Yamtrack;
   flicklist?: Flicklist;
+  listrr?: Listrr;
   wetrakr?: Wetrakr;
   serializd?: Serializd;
   floppy?: Floppy;
   github?: Github;
+  people_posters?: PeoplePosters;
   playlist_files?: PlaylistFiles;
   simkl?: Simkl;
   [k: string]: unknown;
@@ -750,7 +765,14 @@ export interface Libraries {
    * via the `patternProperty` "^(?!plex|tmdb|tautulli|webhooks|omdb|mdblist|notifiarr|gotify|ntfy|anidb|radarr|sonarr|seerr|lidarr|lastfm|ytmusic|trakt|yamtrack|flicklist|serializd|floppy|mal).+$".
    */
   [k: string]:
-    | {
+    | ((
+        | {
+            server?: never;
+          }
+        | {
+            servers?: never;
+          }
+      ) & {
         /**
          * The metadata_files attribute is used to define Metadata Files by specifying the path of the files that will be executed against the parent library.
          */
@@ -782,6 +804,26 @@ export interface Libraries {
          * Required only when trying to use multiple servers with the same name. Each library that the user wants Kometa to interact with must be documented with a library attribute. A library attribute is represented by the mapping name (i.e. Movies or TV Shows), this must have a unique name that correlates with a library of the same name within the Plex Media Server. In the situation that two servers are being connected to which both have libraries of the same name, the library_name attribute can be utilized to specify the real Library Name, whilst the library attribute's mapping name can be made into a placeholder.
          */
         library_name?: string;
+        /**
+         * Automatically group Silo collections using a collection file's separator heading.
+         *
+         * @default false
+         */
+        silo_shelves?: boolean;
+        /**
+         * Named server targets with per-target library overrides. Mutually exclusive with server.
+         */
+        servers?: {
+          [k: string]: {
+            server?: never;
+            servers?: never;
+            [k: string]: unknown;
+          };
+        };
+        /**
+         * Name of an entry under media_servers. Omit to use the plex server.
+         */
+        server?: string;
         /**
          * Location to save the YAML Report file for a library.
          * The report_path attribute is used to define where to save the YAML Report file. This file is used to store information about what media is added, removed, filtered, and missing from the Plex library compared to what is expected from the Collection, Metadata, Overlay or Playlist file. If your Collection file creates a collection with Movie 1, Movie 2 and Movie 3 but your Plex library only has Movie 1 and Movie 3, then the missing YAML file will be updated to inform the user that Movie 2 was missing from the library.
@@ -823,9 +865,15 @@ export interface Libraries {
          * Used to reset overlays from this library only. This will reset overlays to every item in your library to your source choice. This will use the reset image when overlaying items in your library.
          * This will reset all posters to the desired source on each run and will reapply all overlays on each run, which will result in image bloat.
          */
-        reset_overlays?: "tmdb" | "plex";
+        reset_overlays?: "tmdb" | "server" | "plex" | ["tmdb" | "server" | "plex", ...("tmdb" | "server" | "plex")[]];
+        /**
+         * Where to get a replacement when the poster Kometa is about to use as an item's original already has Kometa's overlays on it. Only those items are affected, and an existing original-poster backup is always used first. Without this, Kometa logs an error and skips the item.
+         * Has no effect on Silo, which removes the marker that Kometa looks for.
+         */
+        replace_overlaid_posters?:
+          "tmdb" | "server" | "plex" | ["tmdb" | "server" | "plex", ...("tmdb" | "server" | "plex")[]];
         run_order?: ("collections" | "metadata" | "operations" | "overlays")[];
-      }
+      })
     | Schedule;
 }
 export interface FilePath {
@@ -1710,7 +1758,7 @@ export interface LegacyDefaultOverlayPath {
   remove_overlays?: boolean;
   reapply_overlays?: boolean;
   reapply_overlay?: boolean;
-  reset_overlays?: "tmdb" | "plex";
+  reset_overlays?: "tmdb" | "server" | "plex";
   schedule?: Schedule;
   asset_directory?:
     | {
@@ -1952,9 +2000,22 @@ export interface TemplateVariablesOverlays {
     | "anidb_score"
     | "mal"
     | "plex_imdb"
+    | "silo_imdb"
     | "plex_tmdb"
+    | "silo_tmdb"
     | "plex_tomatoes"
-    | "plex_tomatoesaudience";
+    | "silo_tomatoes"
+    | "plex_tomatoesaudience"
+    | "silo_tomatoesaudience"
+    | "silo_user"
+    | "jellyfin_community"
+    | "jellyfin_audience"
+    | "jellyfin_critic"
+    | "jellyfin_user"
+    | "emby_community"
+    | "emby_audience"
+    | "emby_critic"
+    | "emby_user";
   rating1_image?:
     | "anidb"
     | "imdb"
@@ -2001,9 +2062,22 @@ export interface TemplateVariablesOverlays {
     | "anidb_score"
     | "mal"
     | "plex_imdb"
+    | "silo_imdb"
     | "plex_tmdb"
+    | "silo_tmdb"
     | "plex_tomatoes"
-    | "plex_tomatoesaudience";
+    | "silo_tomatoes"
+    | "plex_tomatoesaudience"
+    | "silo_tomatoesaudience"
+    | "silo_user"
+    | "jellyfin_community"
+    | "jellyfin_audience"
+    | "jellyfin_critic"
+    | "jellyfin_user"
+    | "emby_community"
+    | "emby_audience"
+    | "emby_critic"
+    | "emby_user";
   rating2_image?:
     | "anidb"
     | "imdb"
@@ -2050,9 +2124,22 @@ export interface TemplateVariablesOverlays {
     | "anidb_score"
     | "mal"
     | "plex_imdb"
+    | "silo_imdb"
     | "plex_tmdb"
+    | "silo_tmdb"
     | "plex_tomatoes"
-    | "plex_tomatoesaudience";
+    | "silo_tomatoes"
+    | "plex_tomatoesaudience"
+    | "silo_tomatoesaudience"
+    | "silo_user"
+    | "jellyfin_community"
+    | "jellyfin_audience"
+    | "jellyfin_critic"
+    | "jellyfin_user"
+    | "emby_community"
+    | "emby_audience"
+    | "emby_critic"
+    | "emby_user";
   rating3_image?:
     | "anidb"
     | "imdb"
@@ -2072,10 +2159,14 @@ export interface TemplateVariablesOverlays {
   rating3_stroke_color?: string;
   rating3_horizontal_offset?: string | number;
   rating3_vertical_offset?: string | number;
-  region?: "us" | "uk" | "ca" | "da" | "de" | "es" | "fr" | "it" | "pt-br";
+  /**
+   * Region for the streaming overlay, as an uppercase ISO 3166-1 code such as `US`, `GB` or `DE`. Picks the regional streaming services and the TMDb watch region.
+   * Default: US
+   */
+  region?: string;
   remove_overlays?: boolean;
   reapply_overlays?: boolean;
-  reset_overlays?: "tmdb" | "plex";
+  reset_overlays?: "tmdb" | "server" | "plex";
   repo?: string;
   scale_height?: string | number;
   scale_width?: string | number;
@@ -2319,7 +2410,7 @@ export interface KometaDefaultOverlayPath {
   remove_overlays?: boolean;
   reapply_overlays?: boolean;
   reapply_overlay?: boolean;
-  reset_overlays?: "tmdb" | "plex";
+  reset_overlays?: "tmdb" | "server" | "plex";
   schedule?: Schedule;
   asset_directory?:
     | {
@@ -2438,6 +2529,26 @@ export interface Operations1 {
       user?: MassMetadataScheduledSource;
       critic?: MassMetadataScheduledSource;
       audience?: MassMetadataScheduledSource;
+      /**
+       * Silo-only rating target; accepts a source, fallback list, 0-10 score, or clear.
+       */
+      silo_imdb?: MassMetadataScheduledSource;
+      /**
+       * Silo-only rating target; accepts a source, fallback list, 0-10 score, or clear.
+       */
+      silo_tmdb?: MassMetadataScheduledSource;
+      /**
+       * Silo-only rating target; accepts a source, fallback list, 0-10 score, or clear.
+       */
+      silo_tomatoes?: MassMetadataScheduledSource;
+      /**
+       * Silo-only rating target; accepts a source, fallback list, 0-10 score, or clear.
+       */
+      silo_tomatoesaudience?: MassMetadataScheduledSource;
+      /**
+       * Silo-only rating target; accepts a source, fallback list, 0-10 score, or clear.
+       */
+      silo_user?: MassMetadataScheduledSource;
       episode_user?: MassMetadataScheduledSource;
       episode_critic?: MassMetadataScheduledSource;
       episode_audience?: MassMetadataScheduledSource;
@@ -2504,6 +2615,7 @@ export interface Operations1 {
         | "plex_csm"
         | "plex_csm0"
         | "omdb"
+        | "tmdb"
         | "mal"
         | "lock"
         | "unlock"
@@ -2518,6 +2630,7 @@ export interface Operations1 {
         | "plex_csm"
         | "plex_csm0"
         | "omdb"
+        | "tmdb"
         | "mal"
         | "lock"
         | "unlock"
@@ -2637,6 +2750,26 @@ export interface Operations1 {
         | "reset"
         | (string & {})
       )[];
+  /**
+   * Silo-only native rating update. Prefer mass_metadata_update.ratings.silo_imdb.
+   */
+  mass_silo_imdb_rating_update?: MassMetadataSource;
+  /**
+   * Silo-only native rating update. Prefer mass_metadata_update.ratings.silo_tmdb.
+   */
+  mass_silo_tmdb_rating_update?: MassMetadataSource;
+  /**
+   * Silo-only native rating update. Prefer mass_metadata_update.ratings.silo_tomatoes.
+   */
+  mass_silo_tomatoes_rating_update?: MassMetadataSource;
+  /**
+   * Silo-only native rating update. Prefer mass_metadata_update.ratings.silo_tomatoesaudience.
+   */
+  mass_silo_tomatoesaudience_rating_update?: MassMetadataSource;
+  /**
+   * Silo-only native rating update. Prefer mass_metadata_update.ratings.silo_user.
+   */
+  mass_silo_user_rating_update?: MassMetadataSource;
   mass_audience_rating_update?:
     | number
     | "anidb_average"
@@ -2660,6 +2793,14 @@ export interface Operations1 {
     | "omdb_metascore"
     | "omdb_tomatoes"
     | "plex_imdb"
+    | "jellyfin_community"
+    | "jellyfin_audience"
+    | "jellyfin_critic"
+    | "jellyfin_user"
+    | "emby_community"
+    | "emby_audience"
+    | "emby_critic"
+    | "emby_user"
     | "plex_tmdb"
     | "plex_tomatoes"
     | "plex_tomatoesaudience"
@@ -2695,6 +2836,14 @@ export interface Operations1 {
         | "omdb_metascore"
         | "omdb_tomatoes"
         | "plex_imdb"
+        | "jellyfin_community"
+        | "jellyfin_audience"
+        | "jellyfin_critic"
+        | "jellyfin_user"
+        | "emby_community"
+        | "emby_audience"
+        | "emby_critic"
+        | "emby_user"
         | "plex_tmdb"
         | "plex_tomatoes"
         | "plex_tomatoesaudience"
@@ -2733,6 +2882,14 @@ export interface Operations1 {
     | "omdb_metascore"
     | "omdb_tomatoes"
     | "plex_imdb"
+    | "jellyfin_community"
+    | "jellyfin_audience"
+    | "jellyfin_critic"
+    | "jellyfin_user"
+    | "emby_community"
+    | "emby_audience"
+    | "emby_critic"
+    | "emby_user"
     | "plex_tmdb"
     | "plex_tomatoes"
     | "plex_tomatoesaudience"
@@ -2768,6 +2925,14 @@ export interface Operations1 {
         | "omdb_metascore"
         | "omdb_tomatoes"
         | "plex_imdb"
+        | "jellyfin_community"
+        | "jellyfin_audience"
+        | "jellyfin_critic"
+        | "jellyfin_user"
+        | "emby_community"
+        | "emby_audience"
+        | "emby_critic"
+        | "emby_user"
         | "plex_tmdb"
         | "plex_tomatoes"
         | "plex_tomatoesaudience"
@@ -2806,6 +2971,14 @@ export interface Operations1 {
     | "omdb_metascore"
     | "omdb_tomatoes"
     | "plex_imdb"
+    | "jellyfin_community"
+    | "jellyfin_audience"
+    | "jellyfin_critic"
+    | "jellyfin_user"
+    | "emby_community"
+    | "emby_audience"
+    | "emby_critic"
+    | "emby_user"
     | "plex_tmdb"
     | "plex_tomatoes"
     | "plex_tomatoesaudience"
@@ -2841,6 +3014,14 @@ export interface Operations1 {
         | "omdb_metascore"
         | "omdb_tomatoes"
         | "plex_imdb"
+        | "jellyfin_community"
+        | "jellyfin_audience"
+        | "jellyfin_critic"
+        | "jellyfin_user"
+        | "emby_community"
+        | "emby_audience"
+        | "emby_critic"
+        | "emby_user"
         | "plex_tmdb"
         | "plex_tomatoes"
         | "plex_tomatoesaudience"
@@ -2879,6 +3060,14 @@ export interface Operations1 {
     | "omdb_metascore"
     | "omdb_tomatoes"
     | "plex_imdb"
+    | "jellyfin_community"
+    | "jellyfin_audience"
+    | "jellyfin_critic"
+    | "jellyfin_user"
+    | "emby_community"
+    | "emby_audience"
+    | "emby_critic"
+    | "emby_user"
     | "plex_tmdb"
     | "plex_tomatoes"
     | "plex_tomatoesaudience"
@@ -2914,6 +3103,14 @@ export interface Operations1 {
         | "omdb_metascore"
         | "omdb_tomatoes"
         | "plex_imdb"
+        | "jellyfin_community"
+        | "jellyfin_audience"
+        | "jellyfin_critic"
+        | "jellyfin_user"
+        | "emby_community"
+        | "emby_audience"
+        | "emby_critic"
+        | "emby_user"
         | "plex_tmdb"
         | "plex_tomatoes"
         | "plex_tomatoesaudience"
@@ -2952,6 +3149,14 @@ export interface Operations1 {
     | "omdb_metascore"
     | "omdb_tomatoes"
     | "plex_imdb"
+    | "jellyfin_community"
+    | "jellyfin_audience"
+    | "jellyfin_critic"
+    | "jellyfin_user"
+    | "emby_community"
+    | "emby_audience"
+    | "emby_critic"
+    | "emby_user"
     | "plex_tmdb"
     | "plex_tomatoes"
     | "plex_tomatoesaudience"
@@ -2987,6 +3192,14 @@ export interface Operations1 {
         | "omdb_metascore"
         | "omdb_tomatoes"
         | "plex_imdb"
+        | "jellyfin_community"
+        | "jellyfin_audience"
+        | "jellyfin_critic"
+        | "jellyfin_user"
+        | "emby_community"
+        | "emby_audience"
+        | "emby_critic"
+        | "emby_user"
         | "plex_tmdb"
         | "plex_tomatoes"
         | "plex_tomatoesaudience"
@@ -3025,6 +3238,14 @@ export interface Operations1 {
     | "omdb_metascore"
     | "omdb_tomatoes"
     | "plex_imdb"
+    | "jellyfin_community"
+    | "jellyfin_audience"
+    | "jellyfin_critic"
+    | "jellyfin_user"
+    | "emby_community"
+    | "emby_audience"
+    | "emby_critic"
+    | "emby_user"
     | "plex_tmdb"
     | "plex_tomatoes"
     | "plex_tomatoesaudience"
@@ -3060,6 +3281,14 @@ export interface Operations1 {
         | "omdb_metascore"
         | "omdb_tomatoes"
         | "plex_imdb"
+        | "jellyfin_community"
+        | "jellyfin_audience"
+        | "jellyfin_critic"
+        | "jellyfin_user"
+        | "emby_community"
+        | "emby_audience"
+        | "emby_critic"
+        | "emby_user"
         | "plex_tmdb"
         | "plex_tomatoes"
         | "plex_tomatoesaudience"
@@ -3080,11 +3309,12 @@ export interface Operations1 {
       | "tmdb"
       | "trakt"
       | "tvdb"
+      | "server"
       | "plex"
       | "ytmusic"
       | "lock"
       | "unlock"
-      | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")[];
+      | ("tmdb" | "trakt" | "tvdb" | "server" | "plex" | "ytmusic" | "lock" | "unlock")[];
     language?: string;
     seasons?: boolean;
     episodes?: boolean;
@@ -3096,11 +3326,12 @@ export interface Operations1 {
       | "tmdb"
       | "trakt"
       | "tvdb"
+      | "server"
       | "plex"
       | "ytmusic"
       | "lock"
       | "unlock"
-      | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")[];
+      | ("tmdb" | "trakt" | "tvdb" | "server" | "plex" | "ytmusic" | "lock" | "unlock")[];
     language?: string;
     seasons?: boolean;
     episodes?: boolean;
@@ -3112,6 +3343,7 @@ export interface Operations1 {
       | "tmdb"
       | "trakt"
       | "tvdb"
+      | "server"
       | "plex"
       | "ytmusic"
       | "lock"
@@ -3121,11 +3353,12 @@ export interface Operations1 {
             | "tmdb"
             | "trakt"
             | "tvdb"
+            | "server"
             | "plex"
             | "ytmusic"
             | "lock"
             | "unlock"
-            | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")[];
+            | ("tmdb" | "trakt" | "tvdb" | "server" | "plex" | "ytmusic" | "lock" | "unlock")[];
           language?: string;
           seasons?: boolean;
           episodes?: boolean;
@@ -3136,6 +3369,7 @@ export interface Operations1 {
       | "tmdb"
       | "trakt"
       | "tvdb"
+      | "server"
       | "plex"
       | "ytmusic"
       | "lock"
@@ -3145,11 +3379,12 @@ export interface Operations1 {
             | "tmdb"
             | "trakt"
             | "tvdb"
+            | "server"
             | "plex"
             | "ytmusic"
             | "lock"
             | "unlock"
-            | ("tmdb" | "trakt" | "tvdb" | "plex" | "ytmusic" | "lock" | "unlock")[];
+            | ("tmdb" | "trakt" | "tvdb" | "server" | "plex" | "ytmusic" | "lock" | "unlock")[];
           language?: string;
           seasons?: boolean;
           episodes?: boolean;
@@ -3160,6 +3395,7 @@ export interface Operations1 {
       | "tmdb"
       | "trakt"
       | "tvdb"
+      | "server"
       | "plex"
       | "lock"
       | "unlock"
@@ -3168,33 +3404,35 @@ export interface Operations1 {
             | "tmdb"
             | "trakt"
             | "tvdb"
+            | "server"
             | "plex"
             | "lock"
             | "unlock"
-            | ("tmdb" | "trakt" | "tvdb" | "plex" | "lock" | "unlock")[];
+            | ("tmdb" | "trakt" | "tvdb" | "server" | "plex" | "lock" | "unlock")[];
           language?: string;
           ignore_locked?: boolean;
         };
     square_art?:
       | "tvdb"
+      | "server"
       | "plex"
       | "lock"
       | "unlock"
       | {
-          source?: "tvdb" | "plex" | "lock" | "unlock" | ("tvdb" | "plex" | "lock" | "unlock")[];
+          source?: "tvdb" | "server" | "plex" | "lock" | "unlock" | ("tvdb" | "server" | "plex" | "lock" | "unlock")[];
           ignore_locked?: boolean;
         };
   };
   mass_imdb_parental_labels?: "none" | "mild" | "moderate" | "severe";
   mass_collection_mode?: "default" | "hide" | "hide_items" | "show_items";
-  radarr_remove_by_tag?: string[];
-  sonarr_remove_by_tag?: string[];
+  radarr_remove_by_tag?: RemoveByTag;
+  sonarr_remove_by_tag?: RemoveByTag;
   lidarr_add_all_existing?: boolean;
-  lidarr_remove_by_tag?: string[];
+  lidarr_remove_by_tag?: RemoveByTag;
   delete_collections?: {
     configured?: boolean;
     managed?: boolean;
-    less?: number;
+    less?: number | "all";
     ignore_empty_smart_collections?: boolean;
     [k: string]: unknown;
   };
@@ -3211,6 +3449,11 @@ export interface Operations1 {
     add_blank_entries?: boolean;
     [k: string]: unknown;
   };
+  unused_assets_report?:
+    | boolean
+    | {
+        path?: string;
+      };
 }
 export interface MetadataMapping {
   [k: string]: string | number | null;
@@ -3311,6 +3554,12 @@ export interface Settings {
     tmdb_pages?: string;
     parallel_sources?: boolean;
   };
+  /**
+   * Allow smart_filter and smart_label definitions to fall back to ordinary collections on servers without native support for their rules. Set false to skip these definitions with a warning. Can be overridden in library settings.
+   *
+   * @default true
+   */
+  allow_smart_fallback?: boolean;
   /**
    * Used to control minimum items requires to build a collection/playlist.
    * Set the minimum number of items that must be found in order to build or update a collection/playlist.
@@ -3414,7 +3663,7 @@ export interface Settings {
   show_unfiltered?: boolean;
   /**
    * Used to show attribute options from plex.
-   * While show_options is true the available options for an attribute when using plex_search, smart_filter or filters will be shown. i.e. a smart_filter on the genre attribute will return all of the attributes within the specified library.
+   * While show_options is true the available options for an attribute when using library_search, smart_filter or filters will be shown. i.e. a smart_filter on the genre attribute will return all of the attributes within the specified library.
    */
   show_options?: boolean;
   /**
@@ -3688,9 +3937,9 @@ export interface PlexServerLib {
    */
   timeout?: number;
   /**
-   * Sets DB Cache value for this Plex server in MB
+   * Sets DB Cache value for this Plex server in MB. Plex accepts 8 to 1024; Kometa uses 1024 for a larger value and 8 for a smaller one. 0 leaves the server's setting alone.
    */
-  db_cache?: number | string | null;
+  db_cache?: ((0 | number) & number) | string | null;
   /**
    * true/false - If 'true', cleans metadata bundles on this Plex server
    */
@@ -3781,8 +4030,8 @@ export interface TemplateVariablesLibrary {
   [k: string]: unknown;
 }
 /**
- * Describes the primary Plex server to which Kometa can connect.
- * This attribute is REQUIRED.  It can be overridden at the library level.
+ * Plex server used by libraries that do not set server.
+ * Provide a URL and token here, on the library, or with a media_servers entry of type plex. Omit this block when every library selects another server.
  */
 export interface PlexServer {
   /**
@@ -3798,9 +4047,9 @@ export interface PlexServer {
    */
   timeout?: number;
   /**
-   * Sets DB Cache value for this Plex server in MB
+   * Sets DB Cache value for this Plex server in MB. Plex accepts 8 to 1024; Kometa uses 1024 for a larger value and 8 for a smaller one. 0 leaves the server's setting alone.
    */
-  db_cache?: number | string | null;
+  db_cache?: ((0 | number) & number) | string | null;
   /**
    * true/false - If 'true', cleans metadata bundles on this Plex server
    */
@@ -3817,6 +4066,71 @@ export interface PlexServer {
    * Turn SSL Verification on or off for only Plex.
    */
   verify_ssl?: boolean | null;
+}
+/**
+ * A named media server. type selects the server. A library uses the name with server.
+ */
+export interface MediaServer {
+  /**
+   * Media server type.
+   */
+  type: "plex" | "silo" | "jellyfin" | "emby";
+  /**
+   * Server URL. For Silo, /api/v2 is added when the URL does not already end with it.
+   */
+  url: string;
+  /**
+   * Bearer session token or API key.
+   */
+  token: string;
+  /**
+   * Connection timeout in seconds.
+   */
+  timeout?: number;
+  /**
+   * Turn SSL verification on or off for this server.
+   */
+  verify_ssl?: boolean | null;
+  /**
+   * Plex database cache size in MB. Used when type is plex. Plex accepts 8 to 1024; Kometa uses 1024 for a larger value and 8 for a smaller one. 0 leaves the server's setting alone.
+   */
+  db_cache?: ((0 | number) & number) | string | null;
+  /**
+   * Silo profile name, matched case-insensitively against profiles available to the token. Set either profile_name or profile_id, not both. Duplicate names require profile_id.
+   */
+  profile_name?: string;
+  /**
+   * Silo profile id. Catalog reads send it as the X-Profile-Id header. Set either profile_id or profile_name, not both.
+   */
+  profile_id?: string;
+  /**
+   * Silo only. Space requests at least 0.5 seconds apart to reduce rate-limit responses. Disabled by default; automatic 429 retries remain enabled.
+   *
+   * @default false
+   */
+  pace_requests?: boolean;
+  /**
+   * Jellyfin or Emby user id. Catalog and playlist calls use this user. When omitted, Kometa uses the first administrator.
+   */
+  user?: string;
+  /**
+   * Plex only. Run Clean Bundles on this server after its libraries are processed: true, false or a schedule option. Overrides the global plex block.
+   */
+  clean_bundles?: boolean | string;
+  /**
+   * Plex only. Run Empty Trash on this server's libraries after they are processed: true, false or a schedule option. Overrides the global plex block.
+   */
+  empty_trash?: boolean | string;
+  /**
+   * Plex only. Run Optimize Database on this server after its libraries are processed: true, false or a schedule option. Overrides the global plex block.
+   */
+  optimize?: boolean | string;
+  /**
+   * Jellyfin or Emby only. How libraries on this server share collections with the same name: shared (one collection; each library manages only its own items in it) or library (each library keeps its own collection, named '<name> (<library>)').
+   *
+   * @default "shared"
+   */
+  collection_scope?: "shared" | "library";
 }
 /**
  * API Information to connect to TMDb; REQUIRED for the script to run
@@ -4548,6 +4862,9 @@ export interface Yamtrack {
 export interface Flicklist {
   api_key?: string;
 }
+export interface Listrr {
+  apikey?: string;
+}
 export interface Wetrakr {
   client_id?: string | null;
   [k: string]: unknown;
@@ -4569,6 +4886,39 @@ export interface Github {
    * GitHub Personal Access Token. Generate at https://github.com/settings/tokens
    */
   token?: string;
+}
+/**
+ * Where Kometa gets People Poster source images and how it caches the posters it generates from them.
+ */
+export interface PeoplePosters {
+  /**
+   * GitHub repository (owner/name) holding the original person photographs, used as-is for the original style.
+   *
+   * @default "Kometa-Team/People-Images-1500"
+   */
+  original_repo?: string;
+  /**
+   * GitHub repository (owner/name) holding the transparent person images that styled posters are generated from.
+   *
+   * @default "Kometa-Team/People-Images-transparent-1500"
+   */
+  transparent_repo?: string;
+  /**
+   * Branch to read from both repositories. Leave blank to use each repository's default branch.
+   */
+  branch?: string | null;
+  /**
+   * Delete cached posters and source images that have not been used for this many days. 0 keeps them forever.
+   *
+   * @default 90
+   */
+  prune_days?: number;
+  /**
+   * Maximum number of posters to generate in one run; the rest are generated on later runs. 0 means no limit.
+   *
+   * @default 250
+   */
+  render_limit?: number;
 }
 export interface LegacyDefaultPlaylistPath {
   pmm: "playlist";
