@@ -138,6 +138,7 @@ const skills = [
   "printing",
   "tasks",
   "watches",
+  "weather",
 ];
 const config = new ConfigMap(configChart, "config", {
   metadata: { name: "hermes-config", namespace: namespace },
@@ -151,6 +152,8 @@ const config = new ConfigMap(configChart, "config", {
       }),
     ),
     "SOUL.md": readFileSync(join(__dirname, "SOUL.md"), "utf-8"),
+    // Run by a cron job, which lives on the volume like Hermes' other jobs.
+    "snow_watch.py": readFileSync(join(__dirname, "snow/snow_watch.py"), "utf-8"),
     kubeconfig: JSON.stringify({
       apiVersion: "v1",
       kind: "Config",
@@ -224,6 +227,8 @@ const hermes = new AppPlus(app, `${name}-app`, {
     ["hindsight.json", "/opt/data/.hindsight/config.json"],
     // Not skills.external_dirs: Hermes ignores that key in managed scope.
     ...skills.map((skill) => [`${skill}-skill.md`, `/opt/data/skills/${skill}/SKILL.md`]),
+    // Cron only runs scripts from this directory.
+    ["snow_watch.py", "/opt/data/scripts/snow_watch.py"],
     ["kubeconfig", "/opt/homelab/kubeconfig"],
   ].map(([key, mountPath]) => ({ name: config.name, mountPath: mountPath, subPath: key })),
   extraVolumeMounts: [
@@ -287,10 +292,10 @@ hermes.Deployment.addInitContainer({
   command: [
     "sh",
     "-ec",
-    // The skill's subPath mount would otherwise make the kubelet create skills/
-    // as root, and Hermes could neither unpack its bundled skills nor write
-    // its own.
-    `install -d -o 10000 -g 10000 /opt/data /opt/data/skills
+    // The subPath mounts would otherwise make the kubelet create skills/ and
+    // scripts/ as root, and Hermes could neither unpack its bundled skills nor
+    // write its own.
+    `install -d -o 10000 -g 10000 /opt/data /opt/data/skills /opt/data/scripts
 install -m 0755 ${tools.map((tool) => `/images/${tool.name}/${tool.path}`).join(" ")} /tools/`,
   ],
   securityContext: {

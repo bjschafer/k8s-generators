@@ -169,6 +169,12 @@ spec:
             - mountPath: /opt/data/skills/watches/SKILL.md
               name: configmap-hermes-config
               subPath: watches-skill.md
+            - mountPath: /opt/data/skills/weather/SKILL.md
+              name: configmap-hermes-config
+              subPath: weather-skill.md
+            - mountPath: /opt/data/scripts/snow_watch.py
+              name: configmap-hermes-config
+              subPath: snow_watch.py
             - mountPath: /opt/homelab/kubeconfig
               name: configmap-hermes-config
               subPath: kubeconfig
@@ -234,7 +240,7 @@ spec:
             - sh
             - -ec
             - |-
-              install -d -o 10000 -g 10000 /opt/data /opt/data/skills
+              install -d -o 10000 -g 10000 /opt/data /opt/data/skills /opt/data/scripts
               install -m 0755 /images/kubectl/bin/kubectl /images/jq/jq /tools/
           image: docker.io/nousresearch/hermes-agent
           imagePullPolicy: IfNotPresent

@@ -10,5 +10,6 @@ On a run, don't manage jobs, propose actions or write anything. Check the local 
 - First commitment, schedule conflicts or changes from Fastmail calendar. Look for actual delivery updates due today in recent mail, not marketing. Never include codes, addresses or private message text.
 - Unresolved pages or unusual overnight incidents, failed or late backups. Use `homelab` for active alerts and the last 12 hours of firing metrics. Don't repeat transient noise.
 - Overnight print completions or failures and requests due today via `printing`.
+- Snow, ice or a weather alert that affects today, in one line, via `weather`.
 
-Use the sources you can verify. Don't infer an all-clear from failed checks. One phone screen, no greeting, weather filler, unread counts, task nudges or list of healthy systems. If there's nothing material on a scheduled run, respond with exactly `[SILENT]`. Only the final response is delivered. For an on-demand request, say when there's nothing notable and name any missing checks.
+Use the sources you can verify. Don't infer an all-clear from failed checks. One phone screen, no greeting, routine weather, unread counts, task nudges or list of healthy systems. If there's nothing material on a scheduled run, respond with exactly `[SILENT]`. Only the final response is delivered. For an on-demand request, say when there's nothing notable and name any missing checks.
