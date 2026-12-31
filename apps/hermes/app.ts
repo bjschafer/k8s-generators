@@ -21,11 +21,13 @@ import {
   Volume,
 } from "cdk8s-plus-34";
 import { Construct } from "constructs";
+import { Middleware } from "../../imports/traefik.io";
 import { AppPlus } from "../../lib/app-plus";
 import { NewArgoApp } from "../../lib/argo";
 import {
   DEFAULT_APP_PROPS,
   DEFAULT_SECURITY_CONTEXT,
+  INTERNAL_NETWORKS,
   KUBECTL_IMAGE_VERSION,
   NONROOT_SECURITY_CONTEXT_UID,
   RELOADER_ENABLED,
@@ -43,6 +45,8 @@ import {
   GATEWAY_HERMES_PORTS,
   GATEWAY_IMAGE,
   GATEWAY_NAME,
+  LOGIN_HOST,
+  LOGIN_IP,
 } from "./gateway";
 
 const namespace = basename(__dirname);
@@ -57,8 +61,7 @@ const image = "docker.io/nousresearch/hermes-agent";
 // renovate: datasource=docker depName=ghcr.io/jqlang/jq
 const jqVersion = "1.8.2";
 const webhookPort = 8644;
-// Only the cloudflared-hermes tunnel reaches it, so Cloudflare Access is always
-// in front, on the LAN too. Also in config.yaml and tf/cloudflare.
+// Also in config.yaml.
 const webappPort = 9120;
 // Telegram user id. A private chat's id is the user's id, so it's also where
 // alerts and cron results go.
@@ -106,6 +109,17 @@ const telegram = new OpenBaoSecret(app, "telegram", {
   name: "telegram",
   namespace: namespace,
   keys: ["TELEGRAM_BOT_TOKEN"],
+});
+
+const oidc = new OpenBaoSecret(app, "oidc", {
+  name: "oidc",
+  namespace: namespace,
+  refs: {
+    HERMES_DASHBOARD_OIDC_CLIENT_SECRET: {
+      path: `${namespace}/authentik`,
+      property: "client_secret",
+    },
+  },
 });
 
 const configChart = new Chart(app, "config", { namespace: namespace });
@@ -202,6 +216,7 @@ const hermes = new AppPlus(app, `${name}-app`, {
     ...telegram.toEnvValues(),
     ...brave.toEnvValues(),
     ...webhookSecret.toEnvValues(),
+    ...oidc.toEnvValues(),
   },
   configmapMounts: [
     ["config.yaml", "/etc/hermes/config.yaml"],
@@ -238,8 +253,21 @@ const hermes = new AppPlus(app, `${name}-app`, {
   // Two gateways on one volume would corrupt its databases. AppPlus only infers
   // this for claims it creates itself.
   deploymentStrategy: DeploymentStrategy.recreate(),
-  disableIngress: true,
+  ingressHosts: [{ host: `${name}.cmdcentral.xyz`, port: webappPort }],
 });
+hermes.Deployment.addHostAlias({ ip: LOGIN_IP, hostnames: [LOGIN_HOST] });
+
+// Being signed in amounts to a shell in this pod, so guest and IoT devices don't
+// even get the login page. Outside the LAN, Cloudflare Access is in front.
+// Base cdk8s: Middleware is a traefik CRD with no cdk8s-plus equivalent.
+const internalOnly = new Middleware(new Chart(app, "internal-only"), "middleware", {
+  metadata: { name: "internal-only", namespace: namespace },
+  spec: { ipAllowList: { sourceRange: INTERNAL_NETWORKS } },
+});
+hermes.Ingress!.metadata.addAnnotation(
+  "traefik.ingress.kubernetes.io/router.middlewares",
+  `${namespace}-${internalOnly.name}@kubernetescrd`,
+);
 
 // Binaries Hermes' image doesn't ship, copied out of their own images.
 const tools = [
@@ -372,11 +400,11 @@ class HermesNetworkPolicies extends Chart {
         rules: [
           { peer: gateway.app.Deployment, ports: [NetworkPolicyPort.tcp(webhookPort)] },
           {
-            peer: Pods.select(this, "tunnel-pods", {
-              namespaces: Namespaces.select(this, "cloudflared-ns", {
-                labels: { "kubernetes.io/metadata.name": "cloudflared" },
+            peer: Pods.select(this, "traefik-pods", {
+              namespaces: Namespaces.select(this, "traefik-ns", {
+                labels: { "kubernetes.io/metadata.name": "kube-system" },
               }),
-              labels: { "app.kubernetes.io/name": "cloudflared-hermes" },
+              labels: { "app.kubernetes.io/name": "traefik" },
             }),
             ports: [NetworkPolicyPort.tcp(webappPort)],
           },
@@ -391,8 +419,7 @@ class HermesNetworkPolicies extends Chart {
             ports: GATEWAY_HERMES_PORTS.map((port) => NetworkPolicyPort.tcp(port)),
           },
           {
-            // Telegram, Cloudflare Access for the web app's sign-in, and the web
-            // for its browser.
+            // Telegram, and the web for its browser.
             peer: NetworkPolicyIpBlock.ipv4(this, "internet", "0.0.0.0/0", [
               "10.0.0.0/8",
               "100.64.0.0/10",

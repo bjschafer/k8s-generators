@@ -57,6 +57,11 @@ spec:
                 secretKeyRef:
                   key: WEBHOOK_SECRET
                   name: webhook-secret
+            - name: HERMES_DASHBOARD_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: HERMES_DASHBOARD_OIDC_CLIENT_SECRET
+                  name: oidc
           image: docker.io/nousresearch/hermes-agent
           imagePullPolicy: IfNotPresent
           livenessProbe:
@@ -219,6 +224,10 @@ spec:
               readOnly: true
       dnsPolicy: ClusterFirst
       enableServiceLinks: false
+      hostAliases:
+        - hostnames:
+            - login.cmdcentral.xyz
+          ip: 10.43.0.53
       hostNetwork: false
       initContainers:
         - command:

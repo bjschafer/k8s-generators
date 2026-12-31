@@ -18,6 +18,9 @@ spec:
     - name: fastmail
       port: 8083
       targetPort: 8083
+    - name: login
+      port: 8443
+      targetPort: 8443
     - name: alerts
       port: 8090
       targetPort: 8090

@@ -78,6 +78,19 @@ export const CLUSTER_ISSUER = {
   name: "letsencrypt",
 };
 
+export const POD_NETWORK = "10.42.0.0/16";
+// Same list as the "Is Internal" policy in tf/authentik, plus pods. The DMZ can
+// reach Traefik on 443, so "any private address" is too wide. WARP clients
+// arrive from a cloudflared connector (a pod, a node or infra2), so they're
+// covered.
+export const INTERNAL_NETWORKS = [
+  "10.0.3.0/24",
+  "10.0.10.0/24",
+  "10.0.11.0/24",
+  "10.0.30.0/24",
+  POD_NETWORK,
+];
+
 export function GET_SERVICE_URL(
   name: string,
   namespace: string,

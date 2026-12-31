@@ -137,6 +137,8 @@ spec:
               name: hindsight
             - containerPort: 8083
               name: fastmail
+            - containerPort: 8443
+              name: login
             - containerPort: 8090
               name: alerts
           readinessProbe:
@@ -168,6 +170,9 @@ spec:
           volumeMounts:
             - mountPath: /etc/caddy
               name: configmap-gateway-config
+              readOnly: true
+            - mountPath: /certs
+              name: secret-login-tls
               readOnly: true
         - args:
             - proxy
@@ -384,6 +389,9 @@ spec:
         - configMap:
             name: gateway-config
           name: configmap-gateway-config
+        - name: secret-login-tls
+          secret:
+            secretName: login-tls
         - configMap:
             name: bridge-code
           name: configmap-bridge-code

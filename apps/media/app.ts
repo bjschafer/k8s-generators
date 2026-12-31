@@ -7,9 +7,11 @@ import { ArgoAppSource, ArgoUpdaterImageProps, NewArgoApp } from "../../lib/argo
 import {
   CLUSTER_ISSUER,
   DEFAULT_APP_PROPS,
+  INTERNAL_NETWORKS,
   MEDIA_GID,
   MEDIA_UID,
   NONROOT_SECURITY_CONTEXT_UID,
+  POD_NETWORK,
 } from "../../lib/consts";
 import { NewKustomize } from "../../lib/kustomize";
 import { Alert, PRIORITY } from "../../lib/monitoring/alerts";
@@ -61,14 +63,10 @@ nfsVols.Add("nfs-media-videos-tvshows", {
   },
 });
 
-// Networks that may open the apps here that don't (reliably) ask for a login:
-// the *arrs (see lanWithoutLogin), SABnzbd and checkrr, which have none, and
-// Cleanuparr, whose settings API answered the DMZ without one. The DMZ can
-// reach Traefik on 443, so "any private address" is too wide. Same list as the
-// "Is Internal" policy in tf/authentik, plus pods. WARP clients arrive from a
-// cloudflared connector (a pod, a node or infra2), so they're covered.
+// For the apps here that don't (reliably) ask for a login: the *arrs (see
+// lanWithoutLogin), SABnzbd and checkrr, which have none, and Cleanuparr, whose
+// settings API answered the DMZ without one.
 // Base cdk8s: Middleware is a traefik CRD with no cdk8s-plus equivalent.
-const POD_NETWORK = "10.42.0.0/16";
 const arrLanOnly = new Middleware(new Chart(app, "arr-lan-only"), "middleware", {
   metadata: {
     name: "arr-lan-only",
@@ -79,7 +77,7 @@ const arrLanOnly = new Middleware(new Chart(app, "arr-lan-only"), "middleware", 
   },
   spec: {
     ipAllowList: {
-      sourceRange: ["10.0.3.0/24", "10.0.10.0/24", "10.0.11.0/24", "10.0.30.0/24", POD_NETWORK],
+      sourceRange: INTERNAL_NETWORKS,
     },
   },
 });

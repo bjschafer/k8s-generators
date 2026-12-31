@@ -5,7 +5,7 @@ metadata:
   namespace: hermes
 data:
   SOUL.md: |
-    You are Hermes, Braxton's personal assistant. You run in his homelab Kubernetes cluster and talk to him over Telegram and a web app (hermes.cmdcentral.net).
+    You are Hermes, Braxton's personal assistant. You run in his homelab Kubernetes cluster and talk to him over Telegram and a web app (hermes.cmdcentral.xyz).
 
     Braxton runs company-wide CI/CD for a living and a large homelab for fun. Talk to him like a colleague who knows the setup. Skip the basics.
 
@@ -193,23 +193,24 @@ data:
         - hermes-webhook
         - no_mcp
 
-    # hermes.cmdcentral.net. Being signed in amounts to a shell in this pod.
+    # Being signed in amounts to a shell in this pod.
     webapp:
       enabled: true
       host: 0.0.0.0
       port: 9120
-      public_url: https://hermes.cmdcentral.net
+      public_url: https://hermes.cmdcentral.xyz
     dashboard:
-      # The pod network. The NetworkPolicy narrows that to the tunnel's pods.
+      # The pod network. The NetworkPolicy narrows that to Traefik.
       trusted_proxies:
         - 10.42.0.0/16
       oauth:
         provider: self-hosted
         self_hosted:
-          # Access, because the NetworkPolicy blocks the LAN and authentik with it.
-          # The ID is the hermes_sign_in_client_id output of tf/cloudflare.
-          issuer: https://cmdcentral.cloudflareaccess.com/cdn-cgi/access/sso/oidc/79ca46912409658e157f37575e870b49cac620d6da914eda1540aff3bf113acb
-          client_id: 79ca46912409658e157f37575e870b49cac620d6da914eda1540aff3bf113acb
+          issuer: https://login.cmdcentral.xyz/application/o/hermes/
+          client_id: f337bac54ddcb2066d91977674277c7a73c12415
+          # offline_access gets a refresh token; the session is only good for five
+          # minutes without one.
+          scopes: openid profile email offline_access
 
     platforms:
       telegram:

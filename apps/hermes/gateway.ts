@@ -11,6 +11,8 @@ import {
   PersistentVolumeAccessMode,
   PersistentVolumeClaim,
   Probe,
+  Secret,
+  Service,
   ServiceAccount,
   Volume,
 } from "cdk8s-plus-34";
@@ -32,10 +34,15 @@ const bridgeVersion = "3.15-slim";
 
 export const GATEWAY_IMAGE = "docker.io/library/caddy";
 export const GATEWAY_NAME = "gateway";
-// Listeners in the Caddyfile. Only Hermes gets the first four.
-export const GATEWAY_HERMES_PORTS = [8080, 8081, 8082, 8083];
+const LOGIN_PORT = 8443;
+// Listeners in the Caddyfile. Only Hermes gets these.
+export const GATEWAY_HERMES_PORTS = [8080, 8081, 8082, 8083, LOGIN_PORT];
 export const GATEWAY_ALERT_PORT = 8090;
-const LOGIN_HOST = "login.cmdcentral.xyz";
+// Hermes resolves the first to the second (app.ts) and gets authentik's OIDC
+// endpoints, without everything else behind Traefik. A hosts entry needs a fixed
+// address, and this one is in the range Kubernetes keeps for those.
+export const LOGIN_HOST = "login.cmdcentral.xyz";
+export const LOGIN_IP = "10.43.0.53";
 
 export interface GatewayProps {
   readonly namespace: string;
@@ -192,6 +199,7 @@ export class Gateway extends Chart {
         { number: 8081, name: "workers-ai" },
         { number: 8082, name: "hindsight" },
         { number: 8083, name: "fastmail" },
+        { number: LOGIN_PORT, name: "login" },
         { number: GATEWAY_ALERT_PORT, name: "alerts" },
       ],
       resources: {
@@ -222,10 +230,26 @@ export class Gateway extends Chart {
           mountPath: "/etc/caddy",
           options: { readOnly: true },
         },
+        {
+          volume: Volume.fromSecret(
+            this,
+            "login-tls-vol",
+            Secret.fromSecretName(this, "login-tls", "login-tls"),
+          ),
+          mountPath: "/certs",
+          options: { readOnly: true },
+        },
       ],
       readinessProbe: Probe.fromHttpGet("/healthz", { port: 8080 }),
       livenessProbe: Probe.fromHttpGet("/healthz", { port: 8080 }),
       disableIngress: true,
+    });
+
+    new Service(this, "login", {
+      metadata: { name: "login", namespace: props.namespace },
+      clusterIP: LOGIN_IP,
+      selector: this.app.Deployment,
+      ports: [{ name: "https", port: 443, targetPort: LOGIN_PORT }],
     });
 
     // Keeps the ServiceAccount token current, which Caddy can't: it reads env

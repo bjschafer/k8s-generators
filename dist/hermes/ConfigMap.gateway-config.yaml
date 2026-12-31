@@ -353,6 +353,37 @@ data:
     	}
     }
 
+    # authentik, for the web app's sign-in: what the OIDC client calls, and only for
+    # Hermes' own application. Traefik is where everyone else reaches it, but also
+    # where the *arrs, SABnzbd and Alertmanager answer the pod network with no login.
+    :8443 {
+    	tls /certs/tls.crt /certs/tls.key
+    	log
+
+    	# `route` keeps this order; Caddy otherwise sorts handles by path.
+    	route {
+    		import unambiguous
+
+    		@discovery {
+    			method GET
+    			path /application/o/hermes/.well-known/openid-configuration /application/o/hermes/jwks/
+    		}
+    		@token {
+    			method POST
+    			path /application/o/token/ /application/o/revoke/
+    		}
+    		handle @discovery {
+    			reverse_proxy authentik-server.authentik.svc.cluster.local:9000
+    		}
+    		handle @token {
+    			reverse_proxy authentik-server.authentik.svc.cluster.local:9000
+    		}
+    		handle {
+    			respond 403
+    		}
+    	}
+    }
+
     # Alertmanager to Hermes. Alertmanager can't sign a body the way Hermes wants,
     # and a shared-token header is the one scheme that needs no signature.
     :8090 {

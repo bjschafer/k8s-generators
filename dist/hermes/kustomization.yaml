@@ -14,8 +14,11 @@ resources:
   - ExternalSecret.bridge.yaml
   - ExternalSecret.gateway.yaml
   - ExternalSecret.obsidian.yaml
+  - ExternalSecret.oidc.yaml
   - ExternalSecret.telegram.yaml
   - ExternalSecret.webhook-secret.yaml
+  - Ingress.hermes.yaml
+  - Middleware.internal-only.yaml
   - NetworkPolicy.gateway.yaml
   - NetworkPolicy.hermes.yaml
   - NetworkPolicy.obsidian.yaml
@@ -25,5 +28,6 @@ resources:
   - PersistentVolumeClaim.obsidian-data.yaml
   - Service.gateway.yaml
   - Service.hermes.yaml
+  - Service.login.yaml
   - Service.obsidian.yaml
   - ServiceAccount.gateway.yaml

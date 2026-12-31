@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: login
+  namespace: hermes
+spec:
+  clusterIP: 10.43.0.53
+  externalIPs: []
+  ports:
+    - name: https
+      port: 443
+      targetPort: 8443
+  selector:
+    cdk8s.io/metadata.addr: gateway-app-app-deployment-c8620520
+  type: ClusterIP
