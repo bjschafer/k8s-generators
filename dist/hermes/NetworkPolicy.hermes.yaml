@@ -54,6 +54,16 @@ spec:
       ports:
         - port: 8644
           protocol: TCP
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cloudflared
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cloudflared-hermes
+      ports:
+        - port: 9120
+          protocol: TCP
   podSelector:
     matchLabels:
       cdk8s.io/metadata.addr: hermes-app-hermes-app-deployment-c8a6d3c7

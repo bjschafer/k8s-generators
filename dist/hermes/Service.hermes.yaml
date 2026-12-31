@@ -9,6 +9,9 @@ spec:
     - name: webhook
       port: 8644
       targetPort: 8644
+    - name: webapp
+      port: 9120
+      targetPort: 9120
   selector:
     cdk8s.io/metadata.addr: hermes-app-hermes-app-deployment-c8a6d3c7
   type: ClusterIP

@@ -1,7 +1,10 @@
 resources:
+  - Deployment.cloudflared-hermes.yaml
   - Deployment.cloudflared-seafile.yaml
   - Deployment.cloudflared.yaml
+  - ExternalSecret.cloudflared-hermes.yaml
   - ExternalSecret.cloudflared-seafile.yaml
   - ExternalSecret.cloudflared.yaml
+  - VMPodScrape.cloudflared-hermes.yaml
   - VMPodScrape.cloudflared-seafile.yaml
   - VMPodScrape.cloudflared.yaml

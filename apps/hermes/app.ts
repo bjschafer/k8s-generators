@@ -49,13 +49,17 @@ const namespace = basename(__dirname);
 const name = namespace;
 const app = new App(DEFAULT_APP_PROPS(namespace));
 
-// Personal assistant over Telegram (hermes-agent.nousresearch.com), on Workers
-// AI. Its pod holds only its bot token and a search key; everything else goes
-// through the gateway (Caddyfile, gateway.ts).
+// Personal assistant over Telegram and its own web app
+// (hermes-agent.nousresearch.com), on Workers AI. Its pod holds only its bot
+// token and a search key; everything else goes through the gateway (Caddyfile,
+// gateway.ts).
 const image = "docker.io/nousresearch/hermes-agent";
 // renovate: datasource=docker depName=ghcr.io/jqlang/jq
 const jqVersion = "1.8.2";
 const webhookPort = 8644;
+// Only the cloudflared-hermes tunnel reaches it, so Cloudflare Access is always
+// in front, on the LAN too. Also in config.yaml and tf/cloudflare.
+const webappPort = 9120;
 // Telegram user id. A private chat's id is the user's id, so it's also where
 // alerts and cron results go.
 const telegramUser = "834388479";
@@ -160,7 +164,10 @@ const hermes = new AppPlus(app, `${name}-app`, {
   // Config files are subPath mounts, which never update in place.
   annotations: RELOADER_ENABLED,
   args: ["gateway", "run"],
-  ports: [{ number: webhookPort, name: "webhook" }],
+  ports: [
+    { number: webhookPort, name: "webhook" },
+    { number: webappPort, name: "webapp" },
+  ],
   resources: {
     cpu: { request: Cpu.millis(200), limit: Cpu.units(2) },
     // Chromium is most of the headroom.
@@ -362,7 +369,18 @@ class HermesNetworkPolicies extends Chart {
       selector: hermes.Deployment,
       ingress: {
         default: NetworkPolicyTrafficDefault.DENY,
-        rules: [{ peer: gateway.app.Deployment, ports: [NetworkPolicyPort.tcp(webhookPort)] }],
+        rules: [
+          { peer: gateway.app.Deployment, ports: [NetworkPolicyPort.tcp(webhookPort)] },
+          {
+            peer: Pods.select(this, "tunnel-pods", {
+              namespaces: Namespaces.select(this, "cloudflared-ns", {
+                labels: { "kubernetes.io/metadata.name": "cloudflared" },
+              }),
+              labels: { "app.kubernetes.io/name": "cloudflared-hermes" },
+            }),
+            ports: [NetworkPolicyPort.tcp(webappPort)],
+          },
+        ],
       },
       egress: {
         default: NetworkPolicyTrafficDefault.DENY,
@@ -373,7 +391,8 @@ class HermesNetworkPolicies extends Chart {
             ports: GATEWAY_HERMES_PORTS.map((port) => NetworkPolicyPort.tcp(port)),
           },
           {
-            // Telegram, and the web for its browser.
+            // Telegram, Cloudflare Access for the web app's sign-in, and the web
+            // for its browser.
             peer: NetworkPolicyIpBlock.ipv4(this, "internet", "0.0.0.0/0", [
               "10.0.0.0/8",
               "100.64.0.0/10",

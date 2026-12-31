@@ -70,6 +70,8 @@ spec:
           ports:
             - containerPort: 8644
               name: webhook
+            - containerPort: 9120
+              name: webapp
           readinessProbe:
             failureThreshold: 3
             httpGet:

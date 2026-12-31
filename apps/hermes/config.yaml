@@ -73,7 +73,7 @@ mcp_servers:
     url: http://gateway:8083/mcp
 
 platform_toolsets:
-  telegram:
+  telegram: &chat
     - terminal
     - file
     - search
@@ -86,10 +86,30 @@ platform_toolsets:
     - session_search
     - clarify
     - delegation
+  # The web app's chats, and `hermes chat` in the pod.
+  cli: *chat
   # An alert run handles text from arbitrary pods, so it gets no mail.
   webhook:
     - hermes-webhook
     - no_mcp
+
+# hermes.cmdcentral.net. Being signed in amounts to a shell in this pod.
+webapp:
+  enabled: true
+  host: 0.0.0.0
+  port: 9120
+  public_url: https://hermes.cmdcentral.net
+dashboard:
+  # The pod network. The NetworkPolicy narrows that to the tunnel's pods.
+  trusted_proxies:
+    - 10.42.0.0/16
+  oauth:
+    provider: self-hosted
+    self_hosted:
+      # Access, because the NetworkPolicy blocks the LAN and authentik with it.
+      # The ID is the hermes_sign_in_client_id output of tf/cloudflare.
+      issuer: https://cmdcentral.cloudflareaccess.com/cdn-cgi/access/sso/oidc/79ca46912409658e157f37575e870b49cac620d6da914eda1540aff3bf113acb
+      client_id: 79ca46912409658e157f37575e870b49cac620d6da914eda1540aff3bf113acb
 
 platforms:
   telegram:
