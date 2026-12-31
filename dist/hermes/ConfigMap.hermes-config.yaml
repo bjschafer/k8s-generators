@@ -123,6 +123,9 @@ data:
       reasoning_effort: max
       # Seconds between "still working" updates.
       gateway_notify_interval: 60
+      # How long a running turn gets to finish on shutdown. The default of 0 cuts it
+      # off. The rest of the pod's 60-second grace period is for cleanup.
+      restart_drain_timeout: 45
 
     streaming:
       enabled: true

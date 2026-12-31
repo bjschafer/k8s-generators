@@ -191,7 +191,9 @@ const hermes = new AppPlus(app, `${name}-app`, {
     memory: { request: Size.mebibytes(768), limit: Size.gibibytes(4) },
   },
   // Starts as root to fix volume ownership, then runs everything, including
-  // the agent's shell, as uid 10000. These are the capabilities that takes.
+  // the agent's shell, as uid 10000. These are the capabilities that takes, plus
+  // KILL: without it root can't pass a stop signal on to uid 10000, and every
+  // restart ends in SIGKILL.
   containerSecurityContext: {
     ensureNonRoot: false,
     readOnlyRootFilesystem: false,
@@ -202,6 +204,7 @@ const hermes = new AppPlus(app, `${name}-app`, {
         Capability.CHOWN,
         Capability.DAC_OVERRIDE,
         Capability.FOWNER,
+        Capability.KILL,
         Capability.SETGID,
         Capability.SETUID,
       ],
@@ -253,7 +256,8 @@ const hermes = new AppPlus(app, `${name}-app`, {
     periodSeconds: Duration.seconds(10),
     failureThreshold: 60,
   }),
-  // Lets a running turn finish and unsent memories get written out.
+  // Lets a running turn finish and unsent memories get written out. Has to stay
+  // above restart_drain_timeout in config.yaml.
   terminationGracePeriod: Duration.seconds(60),
   // Two gateways on one volume would corrupt its databases. AppPlus only infers
   // this for claims it creates itself.

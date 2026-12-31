@@ -97,6 +97,7 @@ spec:
                 - CHOWN
                 - DAC_OVERRIDE
                 - FOWNER
+                - KILL
                 - SETGID
                 - SETUID
               drop:
