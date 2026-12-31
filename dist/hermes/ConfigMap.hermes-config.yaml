@@ -216,6 +216,17 @@ data:
           # minutes without one.
           scopes: openid profile email offline_access
 
+    plugins:
+      # On by default: installs new plugin code daily, then announces it above
+      # whichever chat reply comes next. Update Hindsight, the only one in use, with
+      # `hermes plugins update hindsight`.
+      auto_apply: false
+      # Adapters for QQ and WeChat, which Hermes installs by default. Removing them
+      # from the volume instead wouldn't survive a new one.
+      disabled:
+        - qqbot
+        - weixin
+
     platforms:
       telegram:
         # Every config change or image update restarts it, so this is noise. Also
