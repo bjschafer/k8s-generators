@@ -6,7 +6,9 @@ copy of the conversation, so this only drops Telegram's.
 
 import json
 import os
+import signal
 import sqlite3
+import sys
 import time
 from contextlib import closing
 from urllib.error import HTTPError
@@ -96,4 +98,6 @@ def main():
 
 
 if __name__ == "__main__":
+    # As PID 1 the default SIGTERM disposition doesn't stop this process.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     main()
