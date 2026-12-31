@@ -116,13 +116,12 @@ dashboard:
       scopes: openid profile email offline_access
 
 plugins:
-  # On by default: installs new plugin code daily, then announces it above
-  # whichever chat reply comes next. Update Hindsight, the only one in use, with
-  # `hermes plugins update hindsight`.
-  auto_apply: false
-  # Adapters for QQ and WeChat, which Hermes installs by default. Removing them
-  # from the volume instead wouldn't survive a new one.
+  # Installed by default, and updated daily (with a notice in chat) even while
+  # disabled. Listing them here stops a new volume from installing them; on an
+  # existing one, also run `hermes plugins remove <name>`. That leaves the daily
+  # update to Hindsight and the mobile app connector.
   disabled:
+    - google
     - qqbot
     - weixin
 
