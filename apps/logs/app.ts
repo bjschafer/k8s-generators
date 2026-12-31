@@ -1,7 +1,8 @@
-import { App, Chart, Helm } from "cdk8s";
+import { App, Chart } from "cdk8s";
 import { Protocol, Service, ServiceType } from "cdk8s-plus-34";
 import { basename } from "path";
 import { CLUSTER_ISSUER, DEFAULT_APP_PROPS, externalDnsHostname } from "../../lib/consts";
+import { CachedHelm } from "../../lib/helm";
 import { ArgoAppSource, NewArgoApp } from "../../lib/argo";
 import { Construct } from "constructs";
 import { StorageClass } from "../../lib/volume";
@@ -44,7 +45,7 @@ class VMLogs extends Chart {
     const authKeyDir = "/etc/vlogs-auth";
     const authKeyFile = `file://${authKeyDir}/ADMIN_AUTH_KEY`;
 
-    new Helm(this, "vmlogs", {
+    new CachedHelm(this, "vmlogs", {
       chart: "victoria-logs-single",
       repo: "https://victoriametrics.github.io/helm-charts/",
       version: version,

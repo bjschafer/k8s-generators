@@ -57,6 +57,18 @@ jobs:
           restore-keys: |
             bun-${{ runner.os }}-
 
+      # lib/charts.ts downloads each pinned chart once and reuses it, so a
+      # GitHub outage only matters to a run that needs a chart it hasn't seen.
+      # The app.ts hash just decides when to save a new cache; the prefix match
+      # is what brings the unchanged charts back after a bump.
+      - name: Cache Helm charts
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/k8s-generators/charts
+          key: charts-${{ runner.os }}-${{ hashFiles('apps/*/app.ts') }}
+          restore-keys: |
+            charts-${{ runner.os }}-
+
       - name: Install dependencies
         run: mise run install
 

@@ -13,6 +13,7 @@ import { execFileSync } from "child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { basename, dirname, join } from "path";
+import { cachedChart } from "../lib/charts";
 import { REPO_ROOT, resolveVersion } from "./sources";
 import { type SchemaSource, schemaSources } from "./schemas";
 
@@ -28,11 +29,7 @@ async function fetchSchema(source: SchemaSource, version?: string): Promise<stri
       // land them in dist/-adjacent globs.
       const dir = mkdtempSync(join(tmpdir(), `schema-${source.name}-`));
       try {
-        execFileSync(
-          "helm",
-          ["pull", chart, "--repo", repo, "--version", version, "--untar", "--untardir", dir],
-          { stdio: ["ignore", "ignore", "pipe"] },
-        );
+        execFileSync("tar", ["-xzf", cachedChart({ chart, repo, version }), "-C", dir]);
         // Helm requires values.schema.json at the chart root, so this path is
         // fixed -- a subchart's schema would need its own source stanza.
         const rel = join(chart, "values.schema.json");

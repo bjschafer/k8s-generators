@@ -1,7 +1,8 @@
-import { App, Chart, Helm } from "cdk8s";
+import { App, Chart } from "cdk8s";
 import { basename } from "path";
 import { ArgoAppSource, NewArgoApp } from "../../lib/argo";
 import { DEFAULT_APP_PROPS } from "../../lib/consts";
+import { CachedHelm } from "../../lib/helm";
 import { MonitoringRule } from "../../lib/monitoring/victoriametrics";
 import { Construct } from "constructs";
 import { VmServiceScrape } from "../../imports/operator.victoriametrics.com";
@@ -52,7 +53,7 @@ class Runner extends Chart {
   constructor(scope: Construct, id: string) {
     super(scope, id);
 
-    new Helm(this, "gitlab-runner", {
+    new CachedHelm(this, "gitlab-runner", {
       chart: "gitlab-runner",
       repo: "https://charts.gitlab.io",
       version: version,
