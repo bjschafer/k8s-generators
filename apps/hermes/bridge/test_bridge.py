@@ -80,6 +80,42 @@ class Bridge(unittest.TestCase):
                 everyday.klipper_cancel({'printer':'trident','job_id':'old','filename':'part.gcode'})
             self.assertEqual(raised.exception.status, 409)
 
+    def test_home_controls_reach_only_the_named_devices(self):
+        with patch.dict(os.environ, HASS_TOKEN='test'), \
+             patch.object(everyday, 'request', return_value={'state': 'on'}) as req:
+            for action, args in (
+                ('light_set', {'entity_id': 'switch.server_room_a_side_power_outlet_powershare_outlet_1', 'on': False}),
+                ('light_set', {'entity_id': 'fan.air_purifier', 'on': False}),
+                ('light_set', {'entity_id': ['switch.garage_lights'], 'on': False}),
+                ('fan_set', {'entity_id': 'fan.printlab_bambuzled_cooling_fan', 'on': False}),
+                ('fan_set', {'entity_id': 'fan.air_purifier', 'on': 'off'}),
+                ('vacuum_set', {'command': 'send_command'}),
+                ('vacuum_set', {'command': 'start', 'entity_id': 'vacuum.robit_4_litter_box'}),
+            ):
+                with self.subTest(args), self.assertRaises(ApiError) as raised:
+                    server.dispatch('/do/' + action, json.dumps(args).encode())
+                self.assertEqual(raised.exception.status, 400)
+            req.assert_not_called()
+            for action, args, service, entity_id in (
+                ('light_set', {'entity_id': 'light.living_room_floor_lamp', 'on': True},
+                 'light/turn_on', 'light.living_room_floor_lamp'),
+                ('light_set', {'entity_id': 'switch.garage_lights', 'on': False},
+                 'switch/turn_off', 'switch.garage_lights'),
+                ('fan_set', {'entity_id': 'fan.air_purifier', 'on': True}, 'fan/turn_on', 'fan.air_purifier'),
+                ('vacuum_set', {'command': 'dock'}, 'vacuum/return_to_base', everyday.VACUUM),
+            ):
+                server.dispatch('/do/' + action, json.dumps(args).encode())
+                self.assertEqual(req.call_args.args[0], f'{everyday.HASS}/services/{service}')
+                self.assertEqual(req.call_args.kwargs['data'], {'entity_id': entity_id})
+            req.reset_mock()
+            req.return_value = {'state': 'unavailable'}
+            for action, args in (('light_set', {'entity_id': 'switch.garage_lights', 'on': True}),
+                                 ('vacuum_set', {'command': 'start'})):
+                with self.assertRaises(ApiError) as raised:
+                    server.dispatch('/do/' + action, json.dumps(args).encode())
+                self.assertEqual(raised.exception.status, 409)
+            self.assertEqual(req.call_count, 2)
+
     def test_watch_cutoff_survives_reconfiguration(self):
         spec = {'repo':'example/project', 'pr':3}
         watches._add('pr', spec, spec, {}, 60)

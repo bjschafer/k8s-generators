@@ -30,6 +30,20 @@ DEVICE_STATUSES = ("offline", "active", "planned", "staged", "failed", "inventor
 THERMOSTAT = "climate.upstairs"
 THERMOSTAT_MIN_F = 60
 THERMOSTAT_MAX_F = 78
+# Lights Home Assistant exposes as switches. Listed by name, because switch.*
+# also covers the server room outlets, camera settings and the car.
+LIGHT_SWITCHES = (
+    "switch.downstairs_hallway_main_lights",
+    "switch.front_porch_overhead_light",
+    "switch.garage_lights",
+    "switch.hallway_lights",
+    "switch.patio_string_lights",
+    "switch.stairs_lights",
+)
+# Listed by name, because fan.* also covers the Bambu printer's cooling fans.
+FANS = ("fan.living_room_ceiling_fan", "fan.air_purifier", "fan.downstairs_air_purifier")
+VACUUM = "vacuum.downstairs_robit"
+VACUUM_SERVICES = {"start": "start", "pause": "pause", "dock": "return_to_base"}
 
 
 def _keys(args, required, optional=()):
@@ -151,19 +165,47 @@ def _hass_state(entity_id):
     return state
 
 
+def _turn(args):
+    entity_id = args["entity_id"]
+    need(type(args["on"]) is bool, "on must be true or false")
+    # A service call for an entity that doesn't exist succeeds silently.
+    _hass_state(entity_id)
+    domain = entity_id.split(".")[0]
+    service = "turn_on" if args["on"] else "turn_off"
+    request(f"{HASS}/services/{domain}/{service}", method="POST", headers=_bearer("HASS_TOKEN"), data={"entity_id": entity_id})
+    return {"entity_id": entity_id, "requested": "on" if args["on"] else "off"}
+
+
 def light_set(args):
     _keys(args, ("entity_id", "on"))
     entity_id = args["entity_id"]
     need(
-        isinstance(entity_id, str) and re.fullmatch(r"light\.[a-z0-9_]{1,200}", entity_id),
-        "entity_id must be a light.* entity",
+        isinstance(entity_id, str)
+        and (entity_id in LIGHT_SWITCHES or re.fullmatch(r"light\.[a-z0-9_]{1,200}", entity_id)),
+        f"entity_id must be a light.* entity or one of: {', '.join(LIGHT_SWITCHES)}",
     )
-    need(type(args["on"]) is bool, "on must be true or false")
-    # A service call for an entity that doesn't exist succeeds silently.
-    _hass_state(entity_id)
-    service = "turn_on" if args["on"] else "turn_off"
-    request(f"{HASS}/services/light/{service}", method="POST", headers=_bearer("HASS_TOKEN"), data={"entity_id": entity_id})
-    return {"entity_id": entity_id, "requested": "on" if args["on"] else "off"}
+    return _turn(args)
+
+
+def fan_set(args):
+    _keys(args, ("entity_id", "on"))
+    _choice(args["entity_id"], "entity_id", FANS)
+    return _turn(args)
+
+
+def vacuum_set(args):
+    _keys(args, ("command",))
+    command = _choice(args["command"], "command", tuple(VACUUM_SERVICES))
+    previous = _hass_state(VACUUM)["state"]
+    # Docking pauses a running vacuum first, which can take 10 seconds.
+    request(
+        f"{HASS}/services/vacuum/{VACUUM_SERVICES[command]}",
+        method="POST",
+        headers=_bearer("HASS_TOKEN"),
+        data={"entity_id": VACUUM},
+        timeout=30,
+    )
+    return {"entity_id": VACUUM, "previous": previous, "requested": command}
 
 
 def thermostat_set(args):
@@ -330,6 +372,8 @@ ACTIONS = {
     "spool_add": spool_add,
     "spool_update": spool_update,
     "light_set": light_set,
+    "fan_set": fan_set,
+    "vacuum_set": vacuum_set,
 }
 
 PRIVILEGED = {
