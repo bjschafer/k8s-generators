@@ -15,9 +15,11 @@ import {
   Volume,
 } from "cdk8s-plus-34";
 import { Construct } from "constructs";
+import { Certificate } from "../../imports/cert-manager.io";
 import { KubeClusterRole, KubeClusterRoleBinding } from "../../imports/k8s";
 import { AppPlus } from "../../lib/app-plus";
 import {
+  CLUSTER_ISSUER,
   KUBECTL_IMAGE_VERSION,
   NONROOT_SECURITY_CONTEXT_UID,
   RELOADER_ENABLED,
@@ -33,6 +35,7 @@ export const GATEWAY_NAME = "gateway";
 // Listeners in the Caddyfile. Only Hermes gets the first four.
 export const GATEWAY_HERMES_PORTS = [8080, 8081, 8082, 8083];
 export const GATEWAY_ALERT_PORT = 8090;
+const LOGIN_HOST = "login.cmdcentral.xyz";
 
 export interface GatewayProps {
   readonly namespace: string;
@@ -165,6 +168,17 @@ export class Gateway extends Chart {
     const config = new ConfigMap(this, "config", {
       metadata: { name: "gateway-config", namespace: props.namespace },
       data: { Caddyfile: readFileSync(join(__dirname, "Caddyfile"), "utf-8") },
+    });
+
+    // For the :8443 listener, which has to answer as authentik's hostname: OIDC
+    // clients reject any other issuer, and Hermes won't use one without TLS.
+    new Certificate(this, "login-certificate", {
+      metadata: { name: "login", namespace: props.namespace },
+      spec: {
+        dnsNames: [LOGIN_HOST],
+        issuerRef: CLUSTER_ISSUER,
+        secretName: "login-tls",
+      },
     });
 
     const securityContext = NONROOT_SECURITY_CONTEXT_UID(1000, 1000);

@@ -1,4 +1,5 @@
 resources:
+  - Certificate.login.yaml
   - ClusterRole.hermes-gateway.yaml
   - ClusterRoleBinding.hermes-gateway.yaml
   - ConfigMap.bridge-code.yaml

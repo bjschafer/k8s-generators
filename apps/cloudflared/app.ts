@@ -130,9 +130,5 @@ connector({
   tunnelArgs: ["--protocol", "http2"],
 });
 
-// The `hermes` tunnel, serving only hermes.cmdcentral.net, straight to the
-// Service. Hermes' NetworkPolicy lets in these pods and no other tunnel's.
-connector({ name: `${name}-hermes`, id: `${name}-hermes`, podMonitorId: "pm-hermes" });
-
 app.synth();
 NewKustomize(app.outdir);
