@@ -218,6 +218,10 @@ data:
 
     platforms:
       telegram:
+        # Every config change or image update restarts it, so this is noise. Also
+        # drops the notice for a scheduled job cut off by one; a chat turn that's
+        # cut off still says so.
+        gateway_restart_notification: false
         extra:
           # Declared so /topic doesn't rename it. The id is also in app.ts and in
           # the alerts route below.
