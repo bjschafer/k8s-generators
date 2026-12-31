@@ -61,7 +61,7 @@ curl -sS "$HOMELAB/hass/api/states/<entity_id>"
 curl -sS "$HOMELAB/hass/api/history/period?filter_entity_id=<entity_id>&minimal_response"
 ```
 
-For light, fan, air purifier, Roomba and thermostat changes see `everyday`. For media or recipes use `entertainment`.
+For light, fan, air purifier, Roomba, garage door and thermostat changes see `everyday`. For media or recipes use `entertainment`.
 
 ## GitHub and GitLab
 

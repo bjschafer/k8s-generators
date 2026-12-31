@@ -116,6 +116,116 @@ class Bridge(unittest.TestCase):
                 self.assertEqual(raised.exception.status, 409)
             self.assertEqual(req.call_count, 2)
 
+    def test_garage_door_is_pressed_once_and_only_when_open(self):
+        clock, door, calls, presses = [1000.0], ['open'], [], []
+
+        def hass(url, **kwargs):
+            calls.append(url.removeprefix(everyday.HASS))
+            if url.endswith('/cover/close_cover'):
+                self.assertEqual(calls[-3], '/services/homeassistant/update_entity')
+                presses.append(kwargs['data']['entity_id'])
+            return {'state': door[0]}
+
+        def ask(**args):
+            return server.dispatch('/do/garage_close', json.dumps(args).encode())[1]
+
+        def at(seconds, state):
+            clock[0], door[0] = 1000.0 + seconds, state
+            watches._tick()
+
+        def reset():
+            clock[0], door[0] = 1000.0, 'open'
+            presses.clear()
+            send.reset_mock()
+
+        with patch.dict(os.environ, HASS_TOKEN='test'), patch.object(everyday, 'request', side_effect=hass), \
+             patch.object(watches.time, 'time', side_effect=lambda: clock[0]), \
+             patch.object(watches, '_send') as send:
+            for bad in ({'door': 'front', 'in_minutes': 1}, {'door': ['workshop'], 'in_minutes': 1},
+                        {'door': 'workshop'}, {'door': 'workshop', 'in_minutes': -1},
+                        {'door': 'workshop', 'in_minutes': 721}, {'door': 'workshop', 'in_minutes': 1, 'open': True}):
+                with self.subTest(bad), self.assertRaises(ApiError) as raised:
+                    ask(**bad)
+                self.assertEqual(raised.exception.status, 400)
+            for state in ('closed', 'closing', 'unavailable'):
+                door[0] = state
+                with self.assertRaises(ApiError) as raised:
+                    ask(door='workshop', in_minutes=1)
+                self.assertEqual(raised.exception.status, 409)
+            self.assertEqual(watches.watch_list({})['watches'], [])
+
+            # Moved from 1 minute to 5, then closed at 5 and not before.
+            reset()
+            first = ask(door='workshop', in_minutes=1)
+            self.assertEqual(ask(door='workshop', in_minutes=5)['id'], first['id'])
+            at(70, 'open')
+            at(299, 'open')
+            self.assertEqual(presses, [])
+            at(300, 'open')
+            self.assertEqual(presses, ['cover.opengarage'])
+            with self.assertRaises(ApiError):
+                watches.watch_cancel({'id': first['id']})
+            watches._recover()
+            at(316, 'closing')
+            send.assert_not_called()
+            at(332, 'closed')
+            at(400, 'open')
+            self.assertEqual(len(presses), 1)
+            send.assert_called_once()
+            self.assertIn('Closed the workshop', send.call_args.args[0])
+
+            # Still open afterwards: say so, and don't press again.
+            reset()
+            ask(door='jackie', in_minutes=0)
+            for seconds in (0, 20, 60, 121, 300):
+                at(seconds, 'open')
+            self.assertEqual(presses, ['cover.jackie_s_side'])
+            send.assert_called_once()
+            self.assertIn("it's open", send.call_args.args[0])
+
+            # Closed by hand and opened again: the timer is gone.
+            reset()
+            ask(door='workshop', in_minutes=5)
+            at(100, 'closed')
+            at(300, 'open')
+            self.assertEqual(presses, [])
+            send.assert_called_once()
+
+            reset()
+            watches.watch_cancel({'id': ask(door='workshop', in_minutes=5)['id']})
+            at(300, 'open')
+            self.assertEqual(presses, [])
+            send.assert_not_called()
+
+            # Unreachable at its time, then back in time or too late.
+            for back, pressed in ((400, ['cover.opengarage']), (900, [])):
+                reset()
+                ask(door='workshop', in_minutes=5)
+                at(300, 'unavailable')
+                at(back, 'open')
+                self.assertEqual(presses, pressed)
+                at(back + 20, 'closed')
+                send.assert_called_once()
+
+            # Cancelled while the opener was being asked for its state.
+            reset()
+            timer = ask(door='workshop', in_minutes=0)
+            with patch.object(everyday, 'garage_door_state',
+                              side_effect=lambda *a, **k: watches.watch_cancel({'id': timer['id']}) and 'open'):
+                at(0, 'open')
+            self.assertEqual(presses, [])
+            send.assert_not_called()
+
+            # The reply to the press is lost: report the door, not the error.
+            reset()
+            ask(door='workshop', in_minutes=0)
+            with patch.object(everyday, 'press_garage_close', side_effect=ApiError(502, 'timeout')) as press:
+                at(0, 'open')
+                at(20, 'open')
+                at(40, 'closed')
+            press.assert_called_once()
+            self.assertIn('Closed the workshop', send.call_args.args[0])
+
     def test_watch_cutoff_survives_reconfiguration(self):
         spec = {'repo':'example/project', 'pr':3}
         watches._add('pr', spec, spec, {}, 60)

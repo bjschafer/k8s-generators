@@ -24,7 +24,7 @@ On success, tell him the `id`, `waiting_for` and `deadline`. `existing: true` me
 - `watch_pr`: `{repo: "owner/name", pr: 12}`. Fires when every check on the newest commit has passed for two minutes. Failed checks don't end it: it keeps waiting for a rerun or a new push until the deadline. A merge or a close ends it, with a message saying so.
 - `watch_entity`: `{entity_id, state: "open", for_minutes: 10, nobody_home: false}`. Look up the entity and its exact state strings first. If it has already held that long, the message comes right away.
 - `watch_alert`: `{alertname, on: "fire" | "resolve", labels: {namespace: "media"}}`. `fire` is for "tell me if it comes back" and the alert must not be firing now; `resolve` needs it firing now, and waits for it to stay gone for `clear_minutes` (default 10, 5 to 120). `labels` is optional and narrows which instances count.
-- `watch_list`: `{}`. Shows pending watches and the last day's finished ones, with any `error`.
+- `watch_list`: `{}`. Shows pending watches and the last day's finished ones, with any `error`. Garage door timers from `everyday` are listed too.
 - `watch_cancel`: `{id}`.
 
 ## Deadlines

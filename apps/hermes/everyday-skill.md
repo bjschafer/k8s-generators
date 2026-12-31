@@ -1,6 +1,6 @@
 ---
 name: everyday
-description: Making changes Braxton asks for around the house. Use to request a movie or show, change a print request's status, register a new filament spool or change a spool's location or remaining weight, turn a light, fan or air purifier on or off, start or dock the Roomba, pause or cancel a print, change the thermostat, or update a device's status or location in NetBox.
+description: Making changes Braxton asks for around the house. Use to request a movie or show, change a print request's status, register a new filament spool or change a spool's location or remaining weight, turn a light, fan or air purifier on or off, close a garage door now or after a delay, start or dock the Roomba, pause or cancel a print, change the thermostat, or update a device's status or location in NetBox.
 ---
 
 # Everyday changes
@@ -26,7 +26,14 @@ jq -n '{media_type: "movie", tmdb_id: 603}' |
 - `fan_set`: `entity_id`, `on`. `fan.living_room_ceiling_fan`, `fan.downstairs_air_purifier` or `fan.air_purifier` (the upstairs one). No speed or mode; turning the ceiling fan on sets it to 50%. An automation turns a purifier back on after 30 minutes off, so say so when you turn one off.
 - `vacuum_set`: `command` (`start`, `pause` or `dock`), for the downstairs Roomba, `vacuum.downstairs_robit`. `start` resumes a paused run.
 
-For these three, "requested" only means Home Assistant took the command. Read the entity's state a few seconds later before saying it's done.
+For those three, "requested" only means Home Assistant took the command. Read the entity's state a few seconds later before saying it's done.
+
+- `garage_close`: `door` (`workshop`, `braxton` or `jackie`) and `in_minutes` (0 to 720, 0 for now). Nothing can open a door.
+  - The gateway keeps the timer and closes the door itself, so don't schedule a cron job or a reminder for it. For a clock time, use `$(( ($(date -d 'today 21:00' +%s) - $(date +%s) + 59) / 60 ))`.
+  - Tell him the door and `closes_at` in his time. The door hasn't moved yet, even with 0. The gateway messages the Alerts topic when it has closed, or if it didn't.
+  - Asking again for the same door moves its timer. To cancel, POST `{"id": <id>}` to `watch_cancel`; `watch_list` shows the ids. Once the door has been told to close, it can't be cancelled.
+  - If somebody closes the door first, the timer ends, and opening it again doesn't restart it. A 409 means the door isn't open now.
+  - Never send it twice because the door is still open. The opener has one button, so another press can reverse the door.
 
 ## Needs his approval
 

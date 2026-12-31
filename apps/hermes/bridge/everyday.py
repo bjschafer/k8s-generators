@@ -44,6 +44,11 @@ LIGHT_SWITCHES = (
 FANS = ("fan.living_room_ceiling_fan", "fan.air_purifier", "fan.downstairs_air_purifier")
 VACUUM = "vacuum.downstairs_robit"
 VACUUM_SERVICES = {"start": "start", "pause": "pause", "dock": "return_to_base"}
+GARAGE_DOORS = {
+    "workshop": ("cover.opengarage", "the workshop garage door"),
+    "braxton": ("cover.braxton_s_side", "the garage door on Braxton's side"),
+    "jackie": ("cover.jackie_s_side", "the garage door on Jackie's side"),
+}
 
 
 def _keys(args, required, optional=()):
@@ -206,6 +211,37 @@ def vacuum_set(args):
         timeout=30,
     )
     return {"entity_id": VACUUM, "previous": previous, "requested": command}
+
+
+def garage_door_state(entity_id, fresh=False):
+    """fresh asks the opener itself, instead of using Home Assistant's last poll.
+
+    Home Assistant ignores a second fresh request within 10 seconds.
+    """
+    if fresh:
+        request(
+            f"{HASS}/services/homeassistant/update_entity",
+            method="POST",
+            headers=_bearer("HASS_TOKEN"),
+            data={"entity_id": entity_id},
+            timeout=40,
+        )
+    return _hass_state(entity_id)["state"]
+
+
+def press_garage_close(entity_id):
+    """Call once, only right after a fresh garage_door_state() says open.
+
+    Home Assistant's OpenGarage "close" presses the opener's one button, so it
+    opens a door that has closed since the last poll and stops a moving one.
+    """
+    request(
+        f"{HASS}/services/cover/close_cover",
+        method="POST",
+        headers=_bearer("HASS_TOKEN"),
+        data={"entity_id": entity_id},
+        timeout=40,
+    )
 
 
 def thermostat_set(args):

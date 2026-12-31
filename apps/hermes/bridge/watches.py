@@ -3,7 +3,8 @@
 The gateway polls, not the model. A watch lives in SQLite until its condition is
 met, its deadline passes or it's cancelled, and it only ever messages the chat
 and topic in the environment. Sources are read through the gateway's own
-allowlisted routes.
+allowlisted routes. A garage timer is the one kind that also acts: it closes a
+door at its deadline.
 """
 
 import json
@@ -18,6 +19,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from urllib.parse import quote
 
+import everyday
 from common import ApiError, env, need, request
 
 DB = "/data/watches.sqlite"
@@ -27,12 +29,17 @@ BAMBU = ("h2d", "p3c")
 MAX_ACTIVE = 30
 MAX_MINUTES = 7 * 24 * 60
 # Seconds between checks, by kind.
-INTERVAL = {"print": 30, "pr": 60, "entity": 30, "alert": 60}
+INTERVAL = {"print": 30, "pr": 60, "entity": 30, "alert": 60, "garage": 30}
 # A PR verdict has to hold this long: jobs that `need` others register late.
 SETTLE = 120
 WARN_AFTER = 30 * 60
 GIVE_UP_SENDING = 24 * 60 * 60
 KEEP = 7 * 24 * 60 * 60
+# Past this many seconds after its time, a garage door is left alone: nobody
+# expects it to move any more.
+GARAGE_LATE = 10 * 60
+# Seconds to close. Home Assistant says "closing" for up to 60 either way.
+GARAGE_TRAVEL = 120
 
 _lock = threading.Lock()
 
@@ -114,12 +121,15 @@ OPTIONS = ("deadline", "within_minutes", "quiet_expiry")
 
 
 def _add(kind, identity, spec, args, default_minutes):
+    deadline = _deadline(args, default_minutes, time.time())
+    return _store(kind, identity, spec, deadline, _flag(args, "quiet_expiry"))
+
+
+def _store(kind, identity, spec, deadline, quiet):
     # Refuse a watch that could never be delivered.
     for name in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_USER", "TELEGRAM_THREAD"):
         env(name)
     now = time.time()
-    deadline = _deadline(args, default_minutes, now)
-    quiet = _flag(args, "quiet_expiry")
     key = json.dumps([kind, identity], sort_keys=True)
     with _lock, _db() as db:
         row = db.execute("SELECT * FROM watches WHERE key = ? AND status = 'active'", (key,)).fetchone()
@@ -150,6 +160,8 @@ def _what(kind, spec):
     if kind == "entity":
         away = " with nobody home" if spec["nobody_home"] else ""
         return f"{spec['entity_id']} to stay {spec['state']!r} for {spec['for_minutes']} min{away}"
+    if kind == "garage":
+        return f"the time to close {everyday.GARAGE_DOORS[spec['door']][1]}"
     labels = ", ".join(f"{k}={v}" for k, v in sorted(spec["labels"].items()))
     name = f"{spec['alertname']} ({labels})" if labels else spec["alertname"]
     return f"alert {name} to {'fire again' if spec['on'] == 'fire' else 'resolve'}"
@@ -394,6 +406,79 @@ def _check_alert(spec, state, now):
 CHECKS = {"print": _check_print, "pr": _check_pr, "entity": _check_entity, "alert": _check_alert}
 
 
+# Garage doors
+
+
+def garage_close(args):
+    _fields(args, ("door", "in_minutes"))
+    door = args["door"]
+    need(
+        isinstance(door, str) and door in everyday.GARAGE_DOORS,
+        f"door must be one of {', '.join(everyday.GARAGE_DOORS)}",
+    )
+    minutes = _integer(args["in_minutes"], 0, 12 * 60, "in_minutes")
+    entity_id, name = everyday.GARAGE_DOORS[door]
+    state = everyday.garage_door_state(entity_id)
+    if state != "open":
+        raise ApiError(409, f"{name} is {state}, not open. No timer was set")
+    timer = _store("garage", door, {"door": door}, time.time() + 60 * minutes, False)
+    return {"id": timer["id"], "door": name, "closes_at": timer["deadline"], "rescheduled": timer["existing"]}
+
+
+def _advance(row, status, state, next_check):
+    """False if the timer was cancelled or moved since row was read."""
+    with _db() as db:
+        return db.execute(
+            "UPDATE watches SET status = ?, state = ?, next_check = ?, updated = ?"
+            " WHERE id = ? AND status = ? AND deadline = ?",
+            (status, json.dumps(state), next_check, time.time(), row["id"], row["status"], row["deadline"]),
+        ).rowcount
+
+
+def _poll_garage(row):
+    now, state = time.time(), json.loads(row["state"])
+    entity_id, name = everyday.GARAGE_DOORS[json.loads(row["spec"])["door"]]
+    closing, due = row["status"] == "closing", now >= row["deadline"]
+    late = now - row["deadline"] >= GARAGE_LATE
+    try:
+        door = everyday.garage_door_state(entity_id, fresh=due and not closing)
+        state.pop("error", None)
+        state["checked"] = now
+    except Exception as error:
+        door, state["error"] = "not answering", _clean(error)
+        print(f"watch {row['id']}: check failed: {state['error']}", file=sys.stderr, flush=True)
+
+    message = None
+    if closing:
+        if door == "closed":
+            message = f"Closed {name}."
+        elif now - state["pressed"] >= GARAGE_TRAVEL:
+            message = f"I told {name} to close, but it's {door}. I won't try again, so check on it."
+    elif door == "closed":
+        message = f"Somebody already closed {name}, so its timer is off."
+    elif late:
+        message = f"I didn't close {name}. It's {door}, and it's too long past the time you gave."
+    elif due and door == "open":
+        # Recorded before pressing, so a restart in between can't press twice.
+        state["pressed"] = now
+        if _advance(row, "closing", state, now + 15):
+            try:
+                everyday.press_garage_close(entity_id)
+            except Exception as error:
+                # It may have moved anyway. The checks that follow report what it did.
+                print(f"watch {row['id']}: close failed: {_clean(error)}", file=sys.stderr, flush=True)
+        return
+
+    if message:
+        state.update(message=message, fired=now)
+        if _advance(row, "notify", state, now):
+            _deliver(row["id"])
+    else:
+        # 15 seconds, or Home Assistant would ignore the next fresh request.
+        wait = now + 15 if due else min(now + INTERVAL["garage"], row["deadline"])
+        _advance(row, row["status"], state, wait)
+
+
 # Delivery
 
 
@@ -562,15 +647,18 @@ def _tick():
             (now - KEEP,),
         )
         due = db.execute(
-            "SELECT * FROM watches WHERE status IN ('active', 'notify') AND next_check <= ? ORDER BY next_check",
+            "SELECT * FROM watches WHERE status IN ('active', 'closing', 'notify') AND next_check <= ?"
+            " ORDER BY next_check",
             (now,),
         ).fetchall()
     for row in due:
         try:
-            if row["status"] == "active":
-                _poll(row)
-            else:
+            if row["status"] == "notify":
                 _deliver(row["id"])
+            elif row["kind"] == "garage":
+                _poll_garage(row)
+            else:
+                _poll(row)
         except Exception:
             print(f"watch {row['id']} failed:", file=sys.stderr, flush=True)
             traceback.print_exc()
@@ -597,7 +685,7 @@ def watch_list(args):
     _fields(args, ())
     with _db() as db:
         rows = db.execute(
-            "SELECT * FROM watches WHERE status IN ('active', 'notify', 'sending', 'undeliverable')"
+            "SELECT * FROM watches WHERE status IN ('active', 'closing', 'notify', 'sending', 'undeliverable')"
             " OR updated > ? ORDER BY id",
             (time.time() - 24 * 60 * 60,),
         ).fetchall()
@@ -636,6 +724,7 @@ ACTIONS = {
     "watch_pr": watch_pr,
     "watch_entity": watch_entity,
     "watch_alert": watch_alert,
+    "garage_close": garage_close,
     "watch_list": watch_list,
     "watch_cancel": watch_cancel,
 }
