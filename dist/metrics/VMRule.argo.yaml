@@ -12,7 +12,7 @@ spec:
         - alert: ArgoAppNotSynced
           annotations:
             summary: Argo app {{ $labels.name }} not synced for at least 30 minutes
-          expr: count by (name) (argocd_app_info{sync_status!="Synced", name!="argocd"}) > 0
+          expr: count by (name) (argocd_app_info{sync_status!="Synced"}) > 0
           for: 30m
           labels:
             priority: "0"

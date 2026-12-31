@@ -39,13 +39,14 @@ const uiCss = `.login__box_saml .argo-button { white-space: nowrap; padding-left
 /**
  * ArgoCD itself, self-managed.
  *
- * Deliberately NOT on `automated` sync: this is the one app whose controller is
- * also the thing being reconciled, so a bad render would otherwise roll itself
- * out before anyone could look at it. Sync this one by hand and read the diff.
+ * On `automated` sync like everything else, so merging a chart bump is the
+ * deploy. Renovate never automerges argo-cd (renovate.json): read the dist/
+ * diff in the PR, and merge it when you're around to watch it roll out.
  *
- * If ArgoCD is ever broken badly enough that it can't sync itself, `dist/argocd`
- * is plain YAML -- recover with `kubectl apply -f dist/argocd/ --server-side`
- * from a checkout. That path replaces the old `prod/argocd/upgrade.sh`.
+ * If ArgoCD is ever broken badly enough that it can't sync itself, revert the
+ * bad commit on `main` FIRST, then from that checkout run
+ * `kubectl apply -k dist/argocd/ --server-side --force-conflicts`. In the other
+ * order the recovered controller syncs straight back to the broken commit.
  *
  * ServerSideApply is not optional: the three argoproj.io CRDs the chart ships
  * are far past the 256KB ceiling on the last-applied-configuration annotation a
@@ -53,11 +54,7 @@ const uiCss = `.login__box_saml .argo-button { white-space: nowrap; padding-left
  */
 NewArgoApp(name, {
   namespace: namespace,
-  sync_policy: {
-    ...ENABLE_SERVERSIDE_APPLY.sync_policy,
-    // Explicitly clears NewArgoApp's automated{prune,selfHeal} default.
-    automated: undefined,
-  },
+  ...ENABLE_SERVERSIDE_APPLY,
 });
 
 new HelmApp(app, "helm", {

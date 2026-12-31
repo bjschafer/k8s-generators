@@ -38,7 +38,7 @@
       "automerge": true
     },
     {
-      "description": "The argo-cd chart controls ArgoCD itself, and this cluster runs ArgoCD in manual-sync mode on purpose -- an automerged bump lands on main and Argo notices the new manifest, which leaves it OutOfSync over a change nobody asked to deploy yet. Keep the bump controllable end-to-end by a human: Renovate opens the PR and CI regenerates dist/, but the merge (and therefore the deploy trigger) waits for the same person who is going to actually sync it. Sits below the custom.regex automerge rule so it wins on conflict, matching how the vectorchord and k3s entries opt out of that same blanket.",
+      "description": "The argo-cd chart controls ArgoCD itself, and the argocd app syncs automatically, so merging a bump deploys it to the thing that does the deploying. Renovate opens the PR and CI regenerates dist/, but a human reads the diff and picks a time to merge when they can watch the rollout -- never automerge. Sits below the custom.regex automerge rule so it wins on conflict, matching how the vectorchord and k3s entries opt out of that same blanket.",
       "matchManagers": ["custom.regex"],
       "matchDepNames": ["argo-cd"],
       "automerge": false

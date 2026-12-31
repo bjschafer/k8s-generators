@@ -7,11 +7,10 @@ export function addAlerts(scope: Construct, id: string): void {
     name: "argo",
     rules: [
       {
-        // argocd itself is manual-sync on purpose, so it sits OutOfSync after every chart
-        // bump until someone syncs it. Everything else self-heals within minutes; 30m rides
-        // out an argo-cd upgrade, which leaves every app unsynced for ~15 (2026-12-19).
+        // Every app self-heals within minutes; 30m rides out an argo-cd upgrade, which
+        // leaves every app unsynced for ~15 (2026-12-19).
         alert: "ArgoAppNotSynced",
-        expr: `count by (name) (argocd_app_info{sync_status!="Synced", name!="argocd"}) > 0`,
+        expr: `count by (name) (argocd_app_info{sync_status!="Synced"}) > 0`,
         for: "30m",
         priority: PRIORITY.NORMAL,
         annotations: {

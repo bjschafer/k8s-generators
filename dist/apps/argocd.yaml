@@ -15,6 +15,9 @@ spec:
     repoURL: git@github.com:bjschafer/k8s-generators.git
     targetRevision: main
   syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
