@@ -131,7 +131,7 @@ data:
       enabled: true
 
     # Tool calls show up as truncated shell commands, which is noise in a chat. The
-    # "still working" message, typing indicator and the model's own updates are
+    # reactions below, the "still working" message and the model's own updates are
     # enough to tell a long run from a stuck one.
     display:
       platforms:
@@ -223,6 +223,10 @@ data:
         # cut off still says so.
         gateway_restart_notification: false
         extra:
+          # 👀 on a message when work starts, 👍 or 👎 when it ends. Telegram shows
+          # a bot's typing indicator in the main chat, never in the topic. Drop this
+          # once NousResearch/hermes-agent#123660 is fixed.
+          reactions: true
           # Declared so /topic doesn't rename it. The id is also in app.ts and in
           # the alerts route below.
           dm_topics:
