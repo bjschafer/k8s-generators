@@ -1,7 +1,7 @@
 kustomize:
   images:
   - ghcr.io/paperless-ngx/paperless-ngx:latest@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517
-  - stilliard/pure-ftpd:trixie-1.0.50@sha256:7de4f91505b614581c704d0870c971eaabced9084685676849d9466dff17c77d
+  - stilliard/pure-ftpd:trixie-1.0.50@sha256:3ddf3a763c62888b34d98825eed09fbfcbc659e8debe8bf21d6ca35915955023
   - docker.io/apache/tika:latest@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864
   - gotenberg/gotenberg:8.40.0
   - ghcr.io/valkey-io/valkey:8.1.13
