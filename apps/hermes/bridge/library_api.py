@@ -1,14 +1,14 @@
 """Searches over the document, inventory, model and bookmark apps.
 
-The only write is saving a bookmark. Recheck ownership and exclusions on
-every read, even between Paperless permission updates.
+Bookmarks are the only thing written to. Recheck ownership and exclusions on
+every Paperless read, even between its permission updates.
 """
 
 import ipaddress
 import re
 import socket
 import time
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
 from common import ApiError, env, need, request
 
@@ -22,6 +22,7 @@ LINKWARDEN = "http://bookmarks.bookmarks.svc.cluster.local:3000/api/v1"
 
 PAPERLESS_OWNER = 2  # bschafer
 EXCERPT_CHARS = 1200
+PAGE_CHARS = 8000
 # Linkwarden fetches what it saves, from inside the cluster.
 PRIVATE_SUFFIXES = (
     ".localhost",
@@ -312,14 +313,123 @@ def _link(link):
         "url": link.get("url"),
         "description": _clip(link.get("description")),
         "tags": [tag["name"] for tag in link.get("tags") or []],
+        "collection": _name(link.get("collection")),
+        "pinned": bool(link.get("pinnedBy")),
         "saved": link.get("createdAt"),
     }
 
 
+def _tag(tag):
+    return {"id": tag["id"], "name": tag["name"], "links": tag["_count"]["links"]}
+
+
+def _collection(row):
+    return {
+        "id": row["id"],
+        "name": row["name"],
+        "description": _clip(row.get("description")),
+        "parent_id": row.get("parentId"),
+        "links": row["_count"]["links"],
+    }
+
+
+def _ids(value):
+    need(isinstance(value, list) and 1 <= len(value) <= 50, "ids must be a list of 1 to 50 ids")
+    return list(dict.fromkeys(_int(item, "id") for item in value))
+
+
+def _tag_names(value, name):
+    need(isinstance(value, list) and len(value) <= 20, f"{name} must be a list of at most 20 names")
+    return [_text(tag, name, 50) for tag in value]
+
+
+def _description(value):
+    need(isinstance(value, str) and len(value) <= 2048, "description must be at most 2048 characters")
+    return value
+
+
+def _get_link(link_id):
+    try:
+        return _linkwarden(f"links/{link_id}")["response"]
+    except ApiError as error:
+        # Linkwarden answers 401 for a missing bookmark as well as a bad token.
+        if error.status == 401:
+            raise ApiError(404, f"No bookmark {link_id}, or Linkwarden refused the token") from None
+        raise
+
+
+def _get_collections():
+    return {row["id"]: row for row in _linkwarden("collections")["response"]}
+
+
+def _get_collection(collections, collection_id):
+    if collection_id not in collections:
+        raise ApiError(404, f"No collection {collection_id}")
+    return collections[collection_id]
+
+
+def _get_tags(search=None):
+    tags = []
+    # Linkwarden decodes the search a second time.
+    params = {"search": quote(search, safe="")} if search else {}
+    while True:
+        page = _linkwarden(f"tags?{urlencode(params)}")["data"]
+        tags += page["tags"]
+        if not page["nextCursor"]:
+            return tags
+        params["cursor"] = page["nextCursor"]
+
+
+def _tag_named(name):
+    return next((tag for tag in _get_tags(name) if tag["name"] == name), None)
+
+
 def linkwarden_search(args):
-    query, limit = _search_args(args)
-    result = _linkwarden(f"search?{urlencode({'searchQueryString': query})}")
-    return {"links": [_link(link) for link in result["data"]["links"][:limit]]}
+    _args(args, (), ("query", "tag_id", "pinned", "collection_id", "oldest_first", "cursor", "limit"))
+    # Without Meilisearch, Linkwarden ORs these together instead of narrowing.
+    need(len(args.keys() & {"query", "tag_id", "pinned"}) <= 1, "Use only one of query, tag_id and pinned")
+    need(args.get("pinned", True) is True, "pinned can only be true")
+    need(type(args.get("oldest_first", False)) is bool, "oldest_first must be true or false")
+    limit = _int(args.get("limit", 10), "limit", 1, 50)
+    params = {"sort": 1 if args.get("oldest_first") else 0}
+    if "query" in args:
+        params["searchQueryString"] = _text(args["query"], "query")
+    if "pinned" in args:
+        params["pinnedOnly"] = "true"
+    for name, param in (("tag_id", "tagId"), ("collection_id", "collectionId"), ("cursor", "cursor")):
+        if name in args:
+            params[param] = _int(args[name], name)
+    result = _linkwarden(f"search?{urlencode(params)}")["data"]
+    links = result["links"][:limit]
+    # The cursor is the last link's id, so a page can be cut anywhere.
+    cursor = links[-1]["id"] if len(result["links"]) > limit else result["nextCursor"]
+    return {"links": [_link(link) for link in links], "next_cursor": cursor}
+
+
+def linkwarden_read(args):
+    _args(args, ("id",), ("offset",))
+    offset = _int(args.get("offset", 0), "offset", 0, 10_000_000)
+    link = _get_link(_int(args["id"], "id"))
+    content = link.get("textContent") or ""
+    end = offset + PAGE_CHARS
+    return {
+        **_link(link),
+        "description": link.get("description"),
+        "text": content[offset:end],
+        "next_offset": end if end < len(content) else None,
+        "length": len(content),
+    }
+
+
+def linkwarden_tags(args):
+    _args(args, (), ("query",))
+    tags = _get_tags(_text(args["query"], "query", 50) if "query" in args else None)
+    return {"tags": sorted(map(_tag, tags), key=lambda tag: -tag["links"])}
+
+
+def linkwarden_collections(args):
+    _args(args, ())
+    return {"collections": [_collection(row) for row in _get_collections().values()]}
 
 
 def _public_url(value):
@@ -358,17 +468,154 @@ def _public_url(value):
 
 
 def linkwarden_save(args):
-    _args(args, ("url",), ("name", "tags"))
+    _args(args, ("url",), ("name", "description", "tags", "collection_id"))
     body = {"url": _public_url(args["url"])}
     if "name" in args:
         body["name"] = _text(args["name"], "name")
+    if "description" in args:
+        body["description"] = _description(args["description"])
     if "tags" in args:
-        tags = args["tags"]
-        need(isinstance(tags, list) and len(tags) <= 5, "tags must be a list of at most 5 names")
-        body["tags"] = [{"name": _text(tag, "tag", 50)} for tag in tags]
+        body["tags"] = [{"name": tag} for tag in _tag_names(args["tags"], "tags")]
+    if "collection_id" in args:
+        body["collection"] = {"id": _int(args["collection_id"], "collection_id")}
     # Linkwarden fetches the page's title before it answers.
     link = _linkwarden("links", method="POST", data=body, timeout=30)["response"]
     return _link(link)
+
+
+def _update_link(link_id, changes, add, remove):
+    link = _get_link(link_id)
+    # The PUT replaces the whole bookmark, and an omitted tag is removed.
+    body = {key: link.get(key) for key in ("id", "name", "url", "description", "icon", "iconWeight", "color")}
+    body["collection"] = {key: link["collection"][key] for key in ("id", "ownerId")}
+    dropped = {tag.casefold() for tag in remove}
+    tags = [tag["name"] for tag in link["tags"] if tag["name"].casefold() not in dropped]
+    body["tags"] = [{"name": tag} for tag in dict.fromkeys(tags + add)]
+    body.update({key: changes[key] for key in ("name", "url", "description") if key in changes})
+    if "collection" in changes:
+        body["collection"] = changes["collection"]
+    if "pinned" in changes:
+        # Anything but the owner's own id unpins.
+        body["pinnedBy"] = [{"id": link["collection"]["ownerId"]}] if changes["pinned"] else []
+    return _link(_linkwarden(f"links/{link_id}", method="PUT", data=body)["response"])
+
+
+def linkwarden_update(args):
+    single = ("name", "url", "description")
+    _args(args, ("ids",), (*single, "add_tags", "remove_tags", "collection_id", "pinned"))
+    ids = _ids(args["ids"])
+    need(len(args) > 1, "Nothing to change")
+    need(len(ids) == 1 or not args.keys() & set(single), "name, url and description take one id at a time")
+    changes = {}
+    if "name" in args:
+        changes["name"] = _text(args["name"], "name")
+    if "url" in args:
+        changes["url"] = _public_url(args["url"])
+    if "description" in args:
+        changes["description"] = _description(args["description"])
+    if "pinned" in args:
+        need(type(args["pinned"]) is bool, "pinned must be true or false")
+        changes["pinned"] = args["pinned"]
+    add = _tag_names(args.get("add_tags", []), "add_tags")
+    remove = _tag_names(args.get("remove_tags", []), "remove_tags")
+    if "collection_id" in args:
+        target = _get_collection(_get_collections(), _int(args["collection_id"], "collection_id"))
+        changes["collection"] = {key: target[key] for key in ("id", "ownerId")}
+    updated, failed = [], []
+    for link_id in ids:
+        try:
+            updated.append(_update_link(link_id, changes, add, remove))
+        except ApiError as error:
+            if len(ids) == 1:
+                raise
+            failed.append({"id": link_id, "error": error.message})
+    return {"updated": updated, "failed": failed}
+
+
+def linkwarden_delete(args):
+    _args(args, ("ids",))
+    ids = _ids(args["ids"])
+    # Deletes have no undo, so the reply holds what it takes to save them again.
+    links = [_link(_get_link(link_id)) for link_id in ids]
+    _linkwarden("links", method="DELETE", data={"linkIds": ids})
+    return {"deleted": links}
+
+
+def linkwarden_archive(args):
+    _args(args, ("id",))
+    link = _get_link(_int(args["id"], "id"))
+    need(link.get("url"), "This bookmark is a file, not a page")
+    _public_url(link["url"])
+    _linkwarden(f"links/{link['id']}/archive", method="PUT")
+    return {"requested": _link(link)}
+
+
+def linkwarden_tag_rename(args):
+    _args(args, ("id", "name"))
+    tag_id, name = _int(args["id"], "id"), _text(args["name"], "name", 50)
+    if _tag_named(name):
+        raise ApiError(409, "There is already a tag with that name. Merge them instead.")
+    return _tag(_linkwarden(f"tags/{tag_id}", method="PUT", data={"name": name})["response"])
+
+
+def linkwarden_tags_merge(args):
+    _args(args, ("ids", "name"))
+    ids, name = _ids(args["ids"]), _text(args["name"], "name", 50)
+    merged = [_tag(_linkwarden(f"tags/{tag_id}")["response"]) for tag_id in ids]
+    # Linkwarden creates the result, which fails if a tag left out has its name.
+    existing = _tag_named(name)
+    if existing and existing["id"] not in ids:
+        merged.append(_tag(existing))
+    data = {"tagIds": [tag["id"] for tag in merged], "newTagName": name}
+    new = _linkwarden("tags/merge", method="PUT", data=data)["response"]
+    return {"merged": merged, "tag": _tag(_linkwarden(f"tags/{new['id']}")["response"])}
+
+
+def linkwarden_tags_delete(args):
+    _args(args, ("ids",))
+    ids = _ids(args["ids"])
+    tags = [_tag(_linkwarden(f"tags/{tag_id}")["response"]) for tag_id in ids]
+    _linkwarden("tags", method="DELETE", data={"tagIds": ids})
+    return {"deleted": tags}
+
+
+def linkwarden_collection_create(args):
+    _args(args, ("name",), ("description", "parent_id"))
+    body = {"name": _text(args["name"], "name")}
+    if "description" in args:
+        body["description"] = _description(args["description"])
+    if "parent_id" in args:
+        body["parentId"] = _int(args["parent_id"], "parent_id")
+    return _collection(_linkwarden("collections", method="POST", data=body)["response"])
+
+
+def linkwarden_collection_update(args):
+    _args(args, ("id",), ("name", "description", "parent_id"))
+    need(len(args) > 1, "Nothing to change")
+    row = _get_collection(_get_collections(), _int(args["id"], "id"))
+    # The PUT replaces the members. Sharing isn't something to change from here.
+    members = [{key: member[key] for key in ("userId", "canCreate", "canUpdate", "canDelete")}
+               for member in row["members"]]
+    body = {"id": row["id"], "name": row["name"], "members": members}
+    if "name" in args:
+        body["name"] = _text(args["name"], "name")
+    if "description" in args:
+        body["description"] = _description(args["description"])
+    if "parent_id" in args:
+        parent = args["parent_id"]
+        body["parentId"] = "root" if parent is None else _int(parent, "parent_id")
+    return _collection(_linkwarden(f"collections/{row['id']}", method="PUT", data=body)["response"])
+
+
+def linkwarden_collection_delete(args):
+    _args(args, ("id",))
+    collections = _get_collections()
+    row = _get_collection(collections, _int(args["id"], "id"))
+    # Linkwarden would delete everything inside along with it.
+    if row["_count"]["links"] or any(other["parentId"] == row["id"] for other in collections.values()):
+        raise ApiError(409, "The collection isn't empty. Move or delete what's in it first.")
+    _linkwarden(f"collections/{row['id']}", method="DELETE")
+    return {"deleted": _collection(row)}
 
 
 ACTIONS = {
@@ -381,5 +628,17 @@ ACTIONS = {
     "manyfold_search": manyfold_search,
     "manyfold_model": manyfold_model,
     "linkwarden_search": linkwarden_search,
+    "linkwarden_read": linkwarden_read,
+    "linkwarden_tags": linkwarden_tags,
+    "linkwarden_collections": linkwarden_collections,
     "linkwarden_save": linkwarden_save,
+    "linkwarden_update": linkwarden_update,
+    "linkwarden_delete": linkwarden_delete,
+    "linkwarden_archive": linkwarden_archive,
+    "linkwarden_tag_rename": linkwarden_tag_rename,
+    "linkwarden_tags_merge": linkwarden_tags_merge,
+    "linkwarden_tags_delete": linkwarden_tags_delete,
+    "linkwarden_collection_create": linkwarden_collection_create,
+    "linkwarden_collection_update": linkwarden_collection_update,
+    "linkwarden_collection_delete": linkwarden_collection_delete,
 }

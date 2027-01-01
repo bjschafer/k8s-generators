@@ -259,6 +259,63 @@ class Bridge(unittest.TestCase):
                 library_api.paperless_search({'query': 'receipt'})
             self.assertEqual(raised.exception.status, 503)
 
+    def test_bookmark_edit_keeps_the_rest_and_never_points_linkwarden_inside(self):
+        link = {'id': 5, 'name': 'Old', 'url': 'https://example.com/', 'description': 'Kept', 'icon': 'star',
+                'iconWeight': None, 'color': None, 'collection': {'id': 3, 'ownerId': 1, 'name': 'Inbox'},
+                'tags': [{'id': 1, 'name': 'dev'}, {'id': 2, 'name': 'Android'}], 'pinnedBy': []}
+        with patch.object(library_api, '_linkwarden', return_value={'response': link}) as call:
+            library_api.linkwarden_update({'ids': [5], 'add_tags': ['rust', 'dev'], 'remove_tags': ['android']})
+            self.assertEqual(call.call_args.kwargs['data'], {
+                'id': 5, 'name': 'Old', 'url': 'https://example.com/', 'description': 'Kept', 'icon': 'star',
+                'iconWeight': None, 'color': None, 'collection': {'id': 3, 'ownerId': 1},
+                'tags': [{'name': 'dev'}, {'name': 'rust'}]})
+            call.reset_mock()
+            for args in ({'ids': [5], 'url': 'http://10.0.10.1/'}, {'ids': [5], 'url': 'https://nas.cmdcentral.xyz/'},
+                         {'ids': [5, 6], 'name': 'Same'}, {'ids': [5]}, {'ids': [], 'pinned': True}):
+                with self.assertRaises(ApiError):
+                    library_api.linkwarden_update(args)
+            call.assert_not_called()
+
+    def test_tag_merge_takes_in_the_tag_that_has_the_name(self):
+        tags = {1: 'js', 2: 'JavaScript', 9: 'JavaScript'}
+        def call(path, method='GET', data=None):
+            if path == 'tags/merge':
+                merged.append(data)
+                return {'response': {'id': 9}}
+            if path.startswith('tags?'):
+                return {'data': {'tags': [{'id': 2, 'name': 'JavaScript', '_count': {'links': 4}}], 'nextCursor': None}}
+            tag_id = int(path.removeprefix('tags/'))
+            return {'response': {'id': tag_id, 'name': tags[tag_id], '_count': {'links': 1}}}
+        merged = []
+        with patch.object(library_api, '_linkwarden', call):
+            library_api.linkwarden_tags_merge({'ids': [1], 'name': 'JavaScript'})
+            library_api.linkwarden_tags_merge({'ids': [1, 2], 'name': 'JavaScript'})
+            with self.assertRaises(ApiError) as raised:
+                library_api.linkwarden_tag_rename({'id': 1, 'name': 'JavaScript'})
+        self.assertEqual(merged, [{'tagIds': [1, 2], 'newTagName': 'JavaScript'}] * 2)
+        self.assertEqual(raised.exception.status, 409)
+
+    def test_collection_edit_keeps_members_and_delete_needs_it_empty(self):
+        member = {'userId': 2, 'canCreate': True, 'canUpdate': False, 'canDelete': False}
+        rows = [{'id': 3, 'name': 'Full', 'parentId': None, 'members': [{**member, 'user': {}}], '_count': {'links': 2}},
+                {'id': 4, 'name': 'Parent', 'parentId': None, 'members': [], '_count': {'links': 0}},
+                {'id': 5, 'name': 'Child', 'parentId': 4, 'members': [], '_count': {'links': 0}}]
+        def call(path, method='GET', data=None):
+            if method == 'GET':
+                return {'response': rows}
+            writes.append((method, path, data))
+            return {'response': rows[0]}
+        writes = []
+        with patch.object(library_api, '_linkwarden', call):
+            for pk, status in ((3, 409), (4, 409), (6, 404)):
+                with self.assertRaises(ApiError) as raised:
+                    library_api.linkwarden_collection_delete({'id': pk})
+                self.assertEqual(raised.exception.status, status)
+            library_api.linkwarden_collection_delete({'id': 5})
+            library_api.linkwarden_collection_update({'id': 3, 'parent_id': None})
+        self.assertEqual(writes, [('DELETE', 'collections/5', None), ('PUT', 'collections/3', {
+            'id': 3, 'name': 'Full', 'members': [member], 'parentId': 'root'})])
+
     def test_vault_scope_and_append_only_capture(self):
         spec = importlib.util.spec_from_file_location('vault', Path(__file__).parents[1] / 'obsidian/server.py')
         vault = importlib.util.module_from_spec(spec)
