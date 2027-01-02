@@ -23,6 +23,7 @@ LINKWARDEN = "http://bookmarks.bookmarks.svc.cluster.local:3000/api/v1"
 PAPERLESS_OWNER = 2  # bschafer
 EXCERPT_CHARS = 1200
 PAGE_CHARS = 8000
+TAGGING_METHODS = ("disabled", "generate", "existing", "predefined")
 # Linkwarden fetches what it saves, from inside the cluster.
 PRIVATE_SUFFIXES = (
     ".localhost",
@@ -618,6 +619,39 @@ def linkwarden_collection_delete(args):
     return {"deleted": _collection(row)}
 
 
+def _tagging(user):
+    return {"method": user["aiTaggingMethod"].lower(), "predefined_tags": user["aiPredefinedTags"]}
+
+
+def linkwarden_tagging(args):
+    _args(args, ())
+    return _tagging(_linkwarden("users/me")["response"])
+
+
+def linkwarden_tagging_update(args):
+    _args(args, (), ("method", "predefined_tags"))
+    need(args, "Nothing to change")
+    changes = {}
+    if "method" in args:
+        need(args["method"] in TAGGING_METHODS, f"method must be one of: {', '.join(TAGGING_METHODS)}")
+        changes["aiTaggingMethod"] = args["method"].upper()
+    if "predefined_tags" in args:
+        names = args["predefined_tags"]
+        need(isinstance(names, list) and len(names) <= 20, "predefined_tags must be a list of at most 20 names")
+        # Linkwarden's own limit for these, shorter than for other tags.
+        tags = [_text(name, "predefined_tags", 20).strip() for name in names]
+        changes["aiPredefinedTags"] = list(dict.fromkeys(tags))
+    user = _linkwarden("users/me")["response"]
+    after = {**user, **changes}
+    need(after["aiTaggingMethod"] != "PREDEFINED" or after["aiPredefinedTags"],
+         "The predefined method needs at least one predefined tag")
+    # This endpoint also changes the username, email and password. It requires the
+    # username, and keeps whatever else is left out.
+    body = {"username": user["username"], **changes}
+    updated = _linkwarden(f"users/{user['id']}", method="PUT", data=body)["response"]
+    return {"before": _tagging(user), "after": _tagging(updated)}
+
+
 ACTIONS = {
     "netbox_locations": netbox_locations,
     "paperless_search": paperless_search,
@@ -641,4 +675,6 @@ ACTIONS = {
     "linkwarden_collection_create": linkwarden_collection_create,
     "linkwarden_collection_update": linkwarden_collection_update,
     "linkwarden_collection_delete": linkwarden_collection_delete,
+    "linkwarden_tagging": linkwarden_tagging,
+    "linkwarden_tagging_update": linkwarden_tagging_update,
 }

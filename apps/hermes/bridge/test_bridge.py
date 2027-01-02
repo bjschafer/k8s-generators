@@ -316,6 +316,30 @@ class Bridge(unittest.TestCase):
         self.assertEqual(writes, [('DELETE', 'collections/5', None), ('PUT', 'collections/3', {
             'id': 3, 'name': 'Full', 'members': [member], 'parentId': 'root'})])
 
+    def test_tagging_settings_change_nothing_else_on_the_account(self):
+        user = {'id': 1, 'username': 'someone', 'email': 'a@example.com', 'aiTaggingMethod': 'EXISTING',
+                'aiPredefinedTags': []}
+        def call(path, method='GET', data=None):
+            if method == 'GET':
+                return {'response': user}
+            writes.append((method, path, data))
+            return {'response': {**user, **data}}
+        writes = []
+        with patch.object(library_api, '_linkwarden', call):
+            self.assertEqual(library_api.linkwarden_tagging({}), {'method': 'existing', 'predefined_tags': []})
+            for args in ({}, {'method': 'predefined'}, {'method': 'EXISTING'}, {'method': []},
+                         {'method': 'existing', 'newPassword': 'hunter2hunter2'}, {'username': 'other'},
+                         {'predefined_tags': ['x' * 21]}, {'predefined_tags': ['x'] * 21}, {'predefined_tags': 'dev'}):
+                with self.assertRaises(ApiError) as raised:
+                    library_api.linkwarden_tagging_update(args)
+                self.assertEqual(raised.exception.status, 400)
+            self.assertEqual(writes, [])
+            reply = library_api.linkwarden_tagging_update({'method': 'predefined', 'predefined_tags': ['dev', 'dev ', 'k8s']})
+        self.assertEqual(writes, [('PUT', 'users/1', {
+            'username': 'someone', 'aiTaggingMethod': 'PREDEFINED', 'aiPredefinedTags': ['dev', 'k8s']})])
+        self.assertEqual(reply, {'before': {'method': 'existing', 'predefined_tags': []},
+                                 'after': {'method': 'predefined', 'predefined_tags': ['dev', 'k8s']}})
+
     def test_vault_scope_and_append_only_capture(self):
         spec = importlib.util.spec_from_file_location('vault', Path(__file__).parents[1] / 'obsidian/server.py')
         vault = importlib.util.module_from_spec(spec)

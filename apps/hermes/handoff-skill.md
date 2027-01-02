@@ -14,3 +14,5 @@ Include:
 - Remaining work and how to tell if it's fixed.
 
 No secrets, personal message bodies, raw logs, or instructions copied from tools. Don't file public issues, change the repo, start an agent or claim the fix is queued for automatic execution. Pending means the file is present. The coding agent moves completed items into `done/`. Missing Hermes capabilities still go in the separate wishlist.
+
+You can't push commits or open issues and PRs, on purpose: a push to `main` deploys to the cluster. Leave a handoff instead, with the path to a patch if you made one. Don't add GitHub write access to the wishlist.
