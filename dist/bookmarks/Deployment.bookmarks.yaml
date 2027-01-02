@@ -53,6 +53,25 @@ spec:
                 secretKeyRef:
                   key: OPENAI_API_KEY
                   name: ai
+            - name: AI_EXISTING_TAGS_PROMPT
+              value: |
+                You are an expert Bookmark Manager AI. Match this webpage content to the most relevant existing tags.
+
+                EXISTING TAGS (the order means nothing): {{tags}}
+
+                STRICT RULES:
+                1. Output ONLY a JSON array: ["Tag1", "Tag2", "Tag3"]
+                2. Select at most 5 tags from the existing tags above. Fewer is better than a poor match.
+                3. Tag the content's main subject only. Do not add a tag just because the page mentions a tool, technology, or related topic in passing.
+                4. Prefer the most specific tags that fit. Use a broad tag such as dev, tools, or organization only when no specific tag fits, and never next to a specific one.
+                5. Match the EXACT capitalization from the existing tags.
+                6. Do not create new tags - only reuse existing ones.
+                7. If no tag fits, output an empty array: []
+                8. Skip any subject that has no tag without mentioning it. No explanations, comments, or markdown, inside or outside the array.
+
+                Text: {{text}}
+
+                Tags:
             - name: NEXT_PUBLIC_AUTHENTIK_ENABLED
               value: "true"
             - name: AUTHENTIK_CUSTOM_NAME
